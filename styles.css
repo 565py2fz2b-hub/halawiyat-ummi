@@ -234,3 +234,144 @@ footer{text-align:center; color:var(--muted); padding:24px; font-size:.95rem}
 .secret-card p{margin:0;line-height:1.9;color:var(--ink)}
 @media (max-width:560px){.detail-art{height:220px}.card .art{height:170px}}
 .trending-badge{position:absolute;top:10px;inset-inline-end:10px;background:linear-gradient(135deg,#c0392b,#e67e22);color:#fff;font-weight:800;font-size:.85rem;padding:5px 12px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.25);z-index:2}
+
+/* ===== ترقية احترافية + شغلي + مساعدات + ذكاء اصطناعي ===== */
+.topbar-actions{display:flex;gap:8px;flex-wrap:wrap}
+.hero{margin:4px 0 18px}
+.recipe-of-day{display:flex;gap:0;background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:var(--shadow);margin-bottom:14px;animation:fadeUp .45s ease}
+.rod-art{flex:0 0 42%;min-height:190px;position:relative}
+.rod-art img,.rod-art svg{width:100%;height:100%;object-fit:cover;display:block;position:absolute;inset:0}
+.rod-body{padding:18px 20px;display:flex;flex-direction:column;gap:8px;align-items:flex-start;justify-content:center}
+.rod-body h2{margin:0;color:var(--accent2);font-size:1.6rem}
+.rod-body p{margin:0;color:var(--muted);line-height:1.8}
+.rod-label{background:linear-gradient(135deg,var(--gold),var(--accent));color:#fff;font-weight:800;padding:4px 14px;border-radius:999px}
+.hero-add{width:100%;font-size:1.3rem;padding:18px;border-radius:18px}
+.hero-hint{text-align:center;color:var(--muted);margin:8px 0 0}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.card{animation:fadeUp .35s ease}
+.reminders{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.reminder{border-radius:14px;padding:12px 16px;font-weight:700;background:#fdf0dd;border:1.5px dashed var(--gold)}
+.reminder.urgent{background:#fde8e8;border-color:#e5989b;color:#8b2635}
+.reminder.warn{background:#fff3d6}
+.shortcuts{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:10px;margin-top:14px}
+.shortcuts button{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:14px 6px;font-weight:800;color:var(--accent2);box-shadow:var(--shadow);display:flex;flex-direction:column;gap:4px;align-items:center;font-size:.98rem}
+.shortcuts button span{font-size:1.6rem}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:-4px 0 18px}
+.filters select{padding:10px 14px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font-weight:700;color:var(--ink)}
+.mic-btn{border:1.5px solid var(--line);background:#fff;border-radius:999px;width:52px;font-size:1.25rem;flex:0 0 auto}
+.bottom-nav{display:none}
+@media (max-width:720px){
+  .bottom-nav{display:flex;position:fixed;bottom:0;inset-inline:0;z-index:40;background:var(--card);border-top:1.5px solid var(--line);box-shadow:0 -6px 24px rgba(122,74,33,.15);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+  .bottom-nav button{flex:1;background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:700;color:var(--muted);font-size:.82rem;padding:6px 2px;border-radius:12px}
+  .bottom-nav button span{font-size:1.35rem}
+  .bottom-nav button.active{color:var(--accent2);background:#fdf0dd}
+  body{padding-bottom:84px}
+  .recipe-of-day{flex-direction:column}
+  .rod-art{flex:none;height:200px}
+}
+/* المعالج */
+.wizard-sheet{max-width:620px}
+.wiz-progress{display:flex;gap:6px;margin:14px 0 6px}
+.wiz-dot{flex:1;height:9px;border-radius:99px;background:var(--line)}
+.wiz-dot.done{background:var(--gold)}
+.wiz-dot.on{background:var(--accent)}
+.wiz-step-label{color:var(--muted);font-weight:700;margin:0 0 12px}
+.wiz-q{font-size:1.35rem;font-weight:800;color:var(--accent2);line-height:1.7}
+.wiz-field{display:flex;gap:8px;align-items:stretch}
+.wiz-input{flex:1;width:100%;padding:13px 16px;border-radius:14px;border:1.5px solid var(--line);outline:none;background:#fff;color:var(--ink)}
+.wiz-input:focus{border-color:var(--gold)}
+.big-input{font-size:1.25rem;padding:16px}
+.wiz-photo{border-radius:18px;overflow:hidden;margin-bottom:14px;background:#fdf0dd;min-height:180px;display:flex;align-items:center;justify-content:center}
+.wiz-photo img{width:100%;max-height:320px;object-fit:cover;display:block}
+.wiz-photo-empty{text-align:center;color:var(--muted);font-size:1.15rem;padding:50px 10px;line-height:2}
+.file-label{display:inline-flex;align-items:center;justify-content:center;cursor:pointer;text-align:center}
+.wiz-label{display:block;font-weight:800;margin:14px 0 6px}
+.wiz-ing-row{display:grid;grid-template-columns:86px 128px 1fr 44px;gap:8px;margin-bottom:10px}
+.wiz-step-row{display:flex;gap:8px;align-items:flex-start;margin-bottom:10px}
+.wiz-step-num{background:var(--accent);color:#fff;font-weight:800;border-radius:50%;width:34px;height:34px;display:flex;align-items:center;justify-content:center;flex:0 0 auto;margin-top:6px}
+.wiz-nav{display:flex;gap:10px;margin-top:22px}
+.wiz-nav .wiz-next{flex:1;font-size:1.2rem;padding:16px}
+.wiz-preview img{width:100%;max-height:260px;object-fit:cover;border-radius:16px}
+.wiz-preview li{line-height:1.9}
+@media (max-width:560px){.wiz-ing-row{grid-template-columns:70px 108px 1fr 40px}}
+/* كتالوج وملصقات */
+.catalog-row{display:grid;grid-template-columns:1fr 120px 1fr;gap:10px;align-items:center;padding:10px 4px;border-bottom:1px dashed var(--line)}
+.catalog-check{display:flex;gap:10px;align-items:center;font-weight:800;font-size:1.05rem;cursor:pointer}
+.catalog-check input{width:26px;height:26px;accent-color:var(--accent)}
+.catalog-price,.catalog-note{padding:10px;border-radius:10px;border:1.5px solid var(--line);background:#fff;color:var(--ink)}
+.catalog-preview{margin-top:20px;background:#fdf6ea;border:1.5px dashed var(--gold);border-radius:16px;padding:18px}
+.catalog-preview-row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:1.08rem}
+@media (max-width:560px){.catalog-row{grid-template-columns:1fr 104px}.catalog-note{grid-column:1/-1}}
+.label-preview{display:flex;justify-content:center;margin:18px 0}
+.product-label{border:2px dashed var(--gold);border-radius:16px;padding:16px 22px;text-align:center;background:#fffdf6;color:#4a2f1b;min-width:230px}
+.pl-shop{font-weight:800;color:var(--accent2)}
+.pl-name{font-size:1.5rem;font-weight:900;margin:4px 0}
+.pl-price{font-size:1.3rem;font-weight:900;color:var(--accent)}
+.pl-dates{color:#8a6d52;line-height:1.7;font-size:.92rem}
+.pl-phone{font-weight:700}
+.labels-sheet{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.more-block{border-top:1px dashed var(--line);padding:16px 0}
+.more-block h3{color:var(--accent2)}
+/* شغلي */
+.biz-tabs{margin-bottom:16px}
+.biz-alert{border-radius:16px;padding:16px;margin:14px 0;background:#fff3d6;border:1.5px dashed var(--gold);line-height:1.9}
+.biz-alert.urgent{background:#fde8e8;border-color:#e5989b}
+.biz-line{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:9px 4px;border-bottom:1px dashed var(--line);line-height:1.8}
+.biz-line-meta{color:var(--muted);font-size:.9rem}
+.order-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center}
+.btn-soft.small{padding:8px 14px;font-size:.95rem}
+.low-stock{border-color:#e5989b;background:#fff5f5}
+.inv-qty{width:110px;padding:10px;border-radius:10px;border:1.5px solid var(--line);text-align:center;background:#fff;color:var(--ink)}
+.report-row{display:grid;grid-template-columns:130px 1fr auto;gap:12px;align-items:center;padding:8px 0}
+.report-label{font-weight:700}
+.report-bar{background:var(--line);border-radius:99px;height:20px;overflow:hidden;display:block}
+.report-bar span{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--accent));border-radius:99px}
+.prod-check{width:30px;height:30px;accent-color:var(--accent);flex:0 0 auto}
+.prod-done{opacity:.55}
+.prod-done .info b{text-decoration:line-through}
+.pin-entry{width:100%;font-size:2rem;text-align:center;letter-spacing:12px;padding:14px;border-radius:16px;border:1.5px solid var(--line);margin-top:10px}
+/* مساعدات */
+.pantry-chips{display:flex;gap:8px;flex-wrap:wrap}
+.pantry-chip{border:1.5px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:11px 18px;font-weight:800;font-size:1.02rem}
+.pantry-chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.smart-price{grid-column:1/-1;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;line-height:1.9}
+.multi-timers{margin-top:16px;border-top:1px dashed var(--line);padding-top:12px}
+.multi-timers input{padding:9px;border-radius:10px;border:1.5px solid var(--line)}
+.mt-row{display:flex;gap:12px;align-items:center;justify-content:center;padding:10px;margin-top:8px;background:#fff;border-radius:12px;border:1px solid var(--line);font-size:1.1rem}
+.mt-row.done{background:#fde8e8;color:#8b2635}
+/* مساعد ذكي */
+.ai-presets{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.ai-messages{display:flex;flex-direction:column;gap:10px;margin-bottom:14px}
+.ai-msg{max-width:88%;padding:14px 18px;border-radius:18px;line-height:1.95;white-space:pre-wrap;word-break:break-word}
+.ai-msg.me{align-self:flex-start;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-bottom-inline-start-radius:6px}
+.ai-msg.bot{align-self:flex-end;background:#fdf0dd;border:1px solid var(--line);border-bottom-inline-end-radius:6px}
+.ai-save-recipe,.ai-copy{align-self:flex-end}
+.ai-input-row input{font-size:1.05rem}
+/* وضع ليلي */
+body.dark{--bg:#1d140e;--card:#2a1d13;--ink:#f5e7d3;--muted:#c9a87f;--line:#4a3421;--shadow:0 6px 24px rgba(0,0,0,.45);background:linear-gradient(180deg,#241810 0%,var(--bg) 220px)}
+body.dark .btn-ghost,body.dark .tab,body.dark .search-row input,body.dark .filters select,
+body.dark .mic-btn,body.dark .fav-btn,body.dark .del-btn,body.dark .icon-btn,
+body.dark .wiz-input,body.dark .catalog-price,body.dark .catalog-note,body.dark .inv-qty,
+body.dark .pantry-chip,body.dark .order-form input,body.dark .order-form select,
+body.dark .order-card select,body.dark .cost-row input,body.dark .note-area,
+body.dark .timer-controls input,body.dark .multi-timers input{background:#342416;color:var(--ink)}
+body.dark .meta span,body.dark .servings-row,body.dark .timer-box,body.dark .btn-soft,
+body.dark .sales-summary .box,body.dark .pro-box,body.dark .catalog-preview,
+body.dark .ai-msg.bot,body.dark .reminder,body.dark .shortcuts button{background:#342416}
+body.dark .order-card,body.dark .secret-card,body.dark .cost-results .box,body.dark .smart-price,body.dark .mt-row{background:#2f2013}
+body.dark .bottom-nav button.active{background:#342416}
+body.dark .secrets-box{background:linear-gradient(180deg,#33220f,#2a1d13)}
+@media print{.labels-sheet .product-label{break-inside:avoid}}
+
+/* مكتبة فيديوهاتي */
+.videos-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px;margin-top:16px}
+.video-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column}
+.video-thumb{position:relative;height:170px;background:#fdf0dd}
+.video-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.video-thumb-empty{height:100%;display:flex;align-items:center;justify-content:center;font-size:3.4rem}
+.video-platform{position:absolute;top:10px;inset-inline-start:10px;background:rgba(74,47,27,.85);color:#fff;font-weight:800;font-size:.85rem;padding:5px 12px;border-radius:999px}
+.video-tag{position:absolute;top:10px;inset-inline-end:10px;background:linear-gradient(135deg,var(--gold),var(--accent));color:#fff;font-weight:800;font-size:.85rem;padding:5px 12px;border-radius:999px}
+.video-card h3{margin:0;font-size:1.15rem;line-height:1.6}
+.card-actions.wrap{flex-wrap:wrap}
+.video-embed{margin:10px 0}
+body.dark .video-thumb{background:#342416}

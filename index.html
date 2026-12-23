@@ -4,6 +4,15 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>حلويات أمي 🍰</title>
+<meta name="description" content="وصفات حلويات جزائرية وعالمية، وصفات العائلة، حاسبة تكلفة وطلبات زبائن">
+<meta name="theme-color" content="#a34d1f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="حلويات أمي">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -32,13 +41,60 @@
       <p>وصفات جزائرية وعالمية، بحب</p>
     </div>
   </div>
-  <button id="reshow-welcome" class="btn-ghost" title="إعادة عرض رسالة المفاجأة">💌 الرسالة</button>
+  <div class="topbar-actions">
+    <button id="theme-toggle" class="btn-ghost" title="الوضع الليلي" aria-label="تبديل الوضع الليلي">🌙</button>
+    <button id="install-btn" class="btn-ghost hidden" title="تثبيت التطبيق">📲 ثبّتي التطبيق</button>
+    <button id="reshow-welcome" class="btn-ghost" title="إعادة عرض رسالة المفاجأة">💌 الرسالة</button>
+  </div>
 </header>
 
 <main>
+  <section id="hero" class="hero">
+    <div id="recipe-of-day" class="recipe-of-day"></div>
+    <button id="add-recipe-btn" class="btn-primary hero-add">➕ أضيفي وصفتك يا أمي</button>
+    <p class="hero-hint">وصفاتك أنت هي الكنز 🌸 صوّريها، اكتبيها أو امليها بصوتك، واحفظيها هنا.</p>
+    <div id="reminders" class="reminders"></div>
+    <div class="shortcuts" aria-label="اختصارات سريعة">
+      <button data-shortcut="orders"><span>📦</span>طلب جديد</button>
+      <button data-shortcut="wizard"><span>➕</span>وصفتي</button>
+      <button data-shortcut="bigorder"><span>🎂</span>طلب كبير/عرس</button>
+      <button data-shortcut="pantry"><span>🧺</span>عندي مكونات</button>
+      <button data-shortcut="shopping"><span>🛒</span>قائمة التسوق</button>
+      <button data-shortcut="business"><span>💼</span>شغلي</button>
+      <button data-shortcut="ai"><span>🤖</span>مساعد ذكي</button>
+      <button data-shortcut="videos"><span>🎬</span>احفظي فيديو</button>
+    </div>
+  </section>
+
   <div class="search-row">
     <input id="search" type="search" placeholder="🔍 ابحثي عن وصفة… مقروط، كنافة، كوكيز" aria-label="بحث عن وصفة">
-    <button id="add-recipe-btn" class="btn-primary">➕ وصفتي الخاصة</button>
+    <button id="search-mic" class="mic-btn hidden" title="ابحثي بصوتك" aria-label="بحث صوتي">🎤</button>
+  </div>
+
+  <div class="filters" id="filters" aria-label="فلاتر الوصفات">
+    <select id="filter-time" aria-label="حسب الوقت">
+      <option value="">⏱ كل الأوقات</option>
+      <option value="fast">سريعة (≤ 45 د)</option>
+      <option value="medium">متوسطة (46–90 د)</option>
+      <option value="long">طويلة (&gt; 90 د)</option>
+    </select>
+    <select id="filter-diff" aria-label="حسب الصعوبة">
+      <option value="">📊 كل الصعوبات</option>
+      <option>سهلة</option><option>متوسطة</option><option>صعبة</option>
+    </select>
+    <select id="filter-sale" aria-label="للببيع">
+      <option value="">💰 الكل</option>
+      <option value="trending">🔥 رائجة للبيع</option>
+      <option value="secret">🤫 وصفات سرية</option>
+      <option value="sale">💰 رائجة أو سرية</option>
+    </select>
+    <select id="filter-sort" aria-label="الترتيب">
+      <option value="">↕ الترتيب الافتراضي</option>
+      <option value="name">بالاسم</option>
+      <option value="time-asc">الأسرع أولًا</option>
+      <option value="time-desc">الأطول أولًا</option>
+      <option value="servings-desc">الأكثر أشخاصًا</option>
+    </select>
   </div>
 
   <nav class="tabs" id="tabs" aria-label="أقسام الوصفات">
@@ -50,6 +106,13 @@
     <button data-tab="shopping" class="tab">🛒 قائمة التسوق</button>
     <button data-tab="orders" class="tab">📦 طلبات الزبائن</button>
     <button data-tab="secrets" class="tab">🤫 أسرار الشيف</button>
+    <button data-tab="business" class="tab">💼 شغلي</button>
+    <button data-tab="catalog" class="tab">🧾 كتالوج الأسعار</button>
+    <button data-tab="pantry" class="tab">🧺 عندي مكونات</button>
+    <button data-tab="bigorder" class="tab">🎂 طلب كبير</button>
+    <button data-tab="videos" class="tab">🎬 مكتبة فيديوهاتي</button>
+    <button data-tab="ai" class="tab">🤖 مساعد الشيف الذكي</button>
+    <button data-tab="more" class="tab">⚙️ المزيد</button>
   </nav>
 
   <section id="grid" class="grid" aria-live="polite"></section>
@@ -89,6 +152,9 @@
         <label>السعر (دج)
           <input name="price" type="number" min="0" step="any" placeholder="1500">
         </label>
+        <label>العربون المدفوع (دج)
+          <input name="deposit" type="number" min="0" step="any" placeholder="0">
+        </label>
         <label>الحالة
           <select name="status">
             <option>جديد</option><option>قيد التحضير</option>
@@ -107,7 +173,172 @@
     <p class="hint">نصائح المحترفين للجودة والبيع والتغليف والتسعير والحفظ.</p>
     <div id="secrets-list" class="secrets-grid"></div>
   </section>
+
+  <!-- شغلي: لوحة أعمالها التجارية -->
+  <section id="business-view" class="panel hidden">
+    <h2>💼 شغلي</h2>
+    <p class="hint">محلّك التجاري الخاص يا أمي: مبيعاتك وزبائنك ومخزونك وتقاريرك. بياناتك محفوظة على هذا الجوال فقط.</p>
+    <nav class="tabs biz-tabs" id="biz-nav" aria-label="أقسام الشغل">
+      <button data-biz="dashboard" class="tab active">🏠 لوحة التحكم</button>
+      <button data-biz="production" class="tab">👩‍🍳 خطة إنتاج اليوم</button>
+      <button data-biz="customers" class="tab">👩 الزبائن</button>
+      <button data-biz="inventory" class="tab">🧺 المخزون</button>
+      <button data-biz="reports" class="tab">📊 التقارير</button>
+      <button data-biz="settings" class="tab">🏪 إعدادات المحل</button>
+    </nav>
+    <div id="biz-content"></div>
+  </section>
+
+  <!-- كتالوج الأسعار -->
+  <section id="catalog-view" class="panel hidden">
+    <h2>🧾 كتالوج الأسعار</h2>
+    <p class="hint">اختاري الحلويات التي تبيعينها، وعدّلي السعر إن شئت (يُقترح من حاسبة التكلفة إن حسبتِها)، ثم اطبعي الكتالوج أو ابعثيه واتساب.</p>
+    <div id="catalog-list"></div>
+    <div class="panel-actions">
+      <button id="catalog-print" class="btn-primary">🖨 طباعة الكتالوج</button>
+      <button id="catalog-whatsapp" class="btn-soft">💬 إرسال واتساب</button>
+      <button id="catalog-copy" class="btn-soft">📋 نسخ النص</button>
+    </div>
+    <div id="catalog-preview" class="catalog-preview"></div>
+  </section>
+
+  <!-- عندي مكونات -->
+  <section id="pantry-view" class="panel hidden">
+    <h2>🧺 عندي مكونات… وش أعمل؟</h2>
+    <p class="hint">علّمي على المكونات الموجودة عندك في الدار، وسنقترح وصفات تقدرين تعملينها الآن.</p>
+    <div id="pantry-chips" class="pantry-chips"></div>
+    <div class="wiz-field" style="margin-top:12px">
+      <input id="pantry-custom" class="wiz-input" placeholder="مكون آخر عندك… اكتبيه واضغطي أضيفي">
+      <button id="pantry-add" class="btn-soft">أضيفي</button>
+    </div>
+    <div id="pantry-results"></div>
+  </section>
+
+  <!-- طلب كبير / عرس -->
+  <section id="bigorder-view" class="panel hidden">
+    <h2>🎂 حاسبة طلب كبير / عرس</h2>
+    <p class="hint">اختاري الوصفة وعدد الحبات المطلوبة، ونحسب لك الدفعات والمقادير كاملة والتكلفة وسعر البيع.</p>
+    <div class="form-row">
+      <label>الوصفة<select id="big-recipe" class="wiz-input"></select></label>
+      <label>عدد الحبات المطلوبة<input id="big-pieces" type="number" min="1" class="wiz-input" value="100"></label>
+      <label>حبات الدفعة الواحدة<input id="big-per-batch" type="number" min="1" class="wiz-input" value="20"></label>
+    </div>
+    <div id="big-results"></div>
+    <div class="panel-actions">
+      <button id="big-shopping" class="btn-primary">🛒 أضيفي المقادير لقائمة التسوق</button>
+    </div>
+  </section>
+
+  <!-- مكتبة فيديوهاتي -->
+  <section id="videos-view" class="panel hidden">
+    <h2>🎬 مكتبة فيديوهاتي</h2>
+    <p class="hint">شفتِ فيديو حلوى يعجبك في تيك توك أو يوتيوب أو فيسبوك؟ احفظيه هنا حتى لا يضيع.</p>
+    <div class="more-block">
+      <h3>كيف تحفظين فيديو؟</h3>
+      <p class="hint">في تيك توك/يوتيوب/فيسبوك/إنستغرام: اضغطي <b>مشاركة ⤴</b> ثم <b>نسخ الرابط</b>،
+      وارجعي هنا والصقيه في المربع أسفله. وإن ثبّتِّ التطبيق على أندرويد، قد يظهر «حلويات أمي» في قائمة المشاركة نفسها.</p>
+      <form id="video-form">
+        <div class="wiz-field">
+          <input id="video-url" class="wiz-input big-input" inputmode="url"
+            placeholder="الصقي رابط الفيديو هنا 🎬">
+        </div>
+        <div class="form-row" style="margin-top:10px">
+          <label>اسم الفيديو (اختياري)<input id="video-title" class="wiz-input" placeholder="مثال: مقروط اللوز بريستيج"></label>
+          <label>ملاحظتك<input id="video-note" class="wiz-input" placeholder="أجربه للعيد…"></label>
+          <label>التصنيف<select id="video-tag" class="wiz-input">
+            <option>أبغى أجربه</option><option>جربته</option><option>للبيع</option>
+          </select></label>
+          <label>اربطيه بوصفة (اختياري)<select id="video-recipe" class="wiz-input"></select></label>
+        </div>
+        <button type="submit" class="btn-primary big" id="video-save">🎬 احفظي الفيديو</button>
+        <p class="hint" id="video-status"></p>
+      </form>
+    </div>
+    <div class="search-row" style="margin-top:16px">
+      <input id="video-search" type="search" placeholder="🔍 ابحثي في فيديوهاتك…">
+      <select id="video-filter-tag" class="wiz-input" style="flex:0 0 auto;width:auto" aria-label="تصنيف">
+        <option value="">كل التصنيفات</option>
+        <option>أبغى أجربه</option><option>جربته</option><option>للبيع</option>
+      </select>
+    </div>
+    <div id="videos-list" class="videos-grid"></div>
+    <p id="videos-empty" class="empty hidden">لا فيديوهات محفوظة بعد 🎬<br>الصقي أول رابط فوق.</p>
+  </section>
+
+  <!-- مساعد الشيف الذكي -->
+  <section id="ai-view" class="panel hidden">
+    <h2>🤖 مساعد الشيف الذكي</h2>
+    <div id="ai-setup">
+      <p>مساعد ذكاء اصطناعي يساعدك في الوصفات والتسعير وكتابة إعلانات البيع.
+      يعمل بمفتاحك الخاص المجاني، ويبقى المفتاح على هذا الجوال فقط.</p>
+      <h3>كيف تحصلين على المفتاح؟ (مرة واحدة)</h3>
+      <ol class="steps">
+        <li>افتحي <a href="https://aistudio.google.com" target="_blank" rel="noopener">aistudio.google.com</a> وسجّلي الدخول بحساب Google.</li>
+        <li>اضغطي <b>Get API key</b> ثم <b>Create API key</b>.</li>
+        <li>انسخي المفتاح والصقيه هنا في الأسفل.</li>
+      </ol>
+      <p class="hint">🔒 المفتاح يُحفظ على جهازك فقط ولا يُرسل إلا إلى Google عند سؤال المساعد.
+      الطبقة المجانية لها حد يومي للأسئلة، وGoogle قد تستخدم بيانات الطبقة المجانية لتحسين منتجاتها،
+      فلا تكتبي أسرارًا شخصية في أسئلتك. بقية التطبيق يعمل عاديًا دون مفتاح.</p>
+      <div class="wiz-field">
+        <input id="ai-key-input" type="password" class="wiz-input" placeholder="الصقي مفتاح Gemini هنا" autocomplete="off">
+        <button id="ai-key-save" class="btn-primary">حفظ المفتاح</button>
+      </div>
+    </div>
+    <div id="ai-chat" class="hidden">
+      <div class="ai-presets">
+        <button class="btn-soft" data-ai-preset="ingredients">🧺 اقترح وصفة بمكوناتي</button>
+        <button class="btn-soft" data-ai-preset="recipe">🧁 اكتب لي وصفة جديدة</button>
+        <button class="btn-soft" data-ai-preset="pricing">💰 ساعدني في التسعير</button>
+        <button class="btn-soft" data-ai-preset="ad">📣 اكتب إعلان فيسبوك/واتساب</button>
+        <button class="btn-soft" data-ai-preset="problem">🛠 عندي مشكلة في وصفة</button>
+        <button class="btn-soft" data-ai-preset="improve">✨ حسّن وصفتي</button>
+      </div>
+      <div id="ai-messages" class="ai-messages" aria-live="polite"></div>
+      <div class="wiz-field ai-input-row">
+        <input id="ai-input" class="wiz-input" placeholder="اسألي المساعد أي شيء عن الحلويات والبيع…">
+        <button id="ai-mic" class="mic-btn hidden" title="املي بصوتك" aria-label="إملاء صوتي">🎤</button>
+        <button id="ai-send" class="btn-primary">اسألي 🤖</button>
+      </div>
+      <button id="ai-key-remove" class="btn-soft danger" style="margin-top:12px">حذف المفتاح من هذا الجوال</button>
+    </div>
+  </section>
+
+  <!-- المزيد: تثبيت ونسخة احتياطية -->
+  <section id="more-view" class="panel hidden">
+    <h2>⚙️ المزيد</h2>
+    <div class="more-block">
+      <h3>📲 ثبّتي التطبيق على جوالك</h3>
+      <p class="hint" id="install-hint">بعد التثبيت يفتح التطبيق من شاشتك الرئيسية ويعمل حتى دون إنترنت.</p>
+      <button id="install-btn-2" class="btn-primary hidden">📲 ثبّتي التطبيق الآن</button>
+      <p class="hint">📱 أندرويد: من قائمة المتصفح ⋮ اختاري «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».<br>
+      🍎 آيفون: في سفاري اضغطي زر المشاركة ⬆ ثم «إضافة إلى الشاشة الرئيسية».</p>
+    </div>
+    <div class="more-block">
+      <h3>💾 النسخة الاحتياطية</h3>
+      <p class="hint">وصفاتك وصورها والمفضلة والطلبات والأسعار محفوظة على هذا الجوال فقط. نزّلي نسخة احتياطية من حين لآخر واحتفظي بها في مكان آمن، حتى لا تضيع لو تغيّر الجوال.</p>
+      <div class="panel-actions">
+        <button id="backup-export" class="btn-primary">⬇ تنزيل النسخة الاحتياطية</button>
+        <label class="btn-soft file-label">⬆ استيراد نسخة احتياطية
+          <input id="backup-import" type="file" accept="application/json,.json" hidden>
+        </label>
+      </div>
+      <p class="hint" id="backup-status"></p>
+    </div>
+    <div class="more-block">
+      <h3>🌙 المظهر</h3>
+      <button id="theme-toggle-2" class="btn-soft">تبديل الوضع الليلي 🌙</button>
+    </div>
+  </section>
 </main>
+
+<nav class="bottom-nav" id="bottom-nav" aria-label="التنقل السريع">
+  <button data-nav="all"><span>🏠</span>الرئيسية</button>
+  <button data-nav="dz"><span>🧁</span>الوصفات</button>
+  <button data-nav="family"><span>👨‍👩‍👧</span>وصفاتي</button>
+  <button data-nav="business"><span>💼</span>شغلي</button>
+  <button data-nav="more"><span>⚙️</span>المزيد</button>
+</nav>
 
 <div id="print-area" class="print-only"></div>
 
@@ -127,43 +358,34 @@
   </div>
 </div>
 
-<!-- إضافة وصفة خاصة -->
+<!-- معالج إضافة / تعديل وصفة الأم -->
 <div id="addform" class="overlay hidden" role="dialog" aria-modal="true">
-  <div class="sheet">
+  <div class="sheet wizard-sheet">
     <button class="close" data-close="addform" aria-label="إغلاق">✕</button>
-    <h2>➕ أضيفي وصفتك الخاصة</h2>
-    <p class="hint">ستُحفظ في «وصفات العائلة» على هذا الجهاز.</p>
-    <form id="recipe-form">
-      <label>اسم الوصفة *
-        <input name="name" required placeholder="مثال: كعك النقاش تاع أمي">
-      </label>
-      <div class="form-row">
-        <label>القسم
-          <select name="category">
-            <option value="dz">جزائرية</option>
-            <option value="world">عالمية</option>
-          </select>
-        </label>
-        <label>الوقت (دقيقة)
-          <input name="time" type="number" min="1" value="45">
-        </label>
-        <label>الصعوبة
-          <select name="difficulty">
-            <option>سهلة</option><option selected>متوسطة</option><option>صعبة</option>
-          </select>
-        </label>
-        <label>عدد الأشخاص
-          <input name="servings" type="number" min="1" value="6">
-        </label>
-      </div>
-      <label>المكونات * <span class="hint">(سطر لكل مكون بصيغة: كمية وحدة اسم — مثال: 500 غ سميد)</span>
-        <textarea name="ingredients" rows="6" required placeholder="500 غ سميد&#10;150 غ سمن&#10;2 حبة بيض"></textarea>
-      </label>
-      <label>الخطوات * <span class="hint">(سطر لكل خطوة)</span>
-        <textarea name="steps" rows="6" required placeholder="اخلطي السميد مع السمن…&#10;اتركي العجينة ترتاح…"></textarea>
-      </label>
-      <button type="submit" class="btn-primary big">حفظ الوصفة 💾</button>
-    </form>
+    <div id="wizard-content"></div>
+  </div>
+</div>
+
+<!-- ملصق منتج -->
+<div id="labelform" class="overlay hidden" role="dialog" aria-modal="true">
+  <div class="sheet">
+    <button class="close" data-close="labelform" aria-label="إغلاق">✕</button>
+    <h2>🏷 ملصق المنتج</h2>
+    <p class="hint">عدّلي البيانات ثم اطبعي الملصقات والصقيها على العلب.</p>
+    <div id="label-content"></div>
+  </div>
+</div>
+
+<!-- قفل الرقم السري -->
+<div id="pin-lock" class="welcome hidden" role="dialog" aria-label="قفل التطبيق">
+  <div class="welcome-card">
+    <div class="welcome-emoji">🔒</div>
+    <h1>أهلًا أمي</h1>
+    <p class="welcome-msg">ادخلي رقمك السري لفتح تطبيقك.</p>
+    <input id="pin-entry" type="password" inputmode="numeric" maxlength="4"
+      class="pin-entry" placeholder="••••" aria-label="الرقم السري">
+    <p class="hint" id="pin-error" style="color:#b03a2e"></p>
+    <button id="pin-unlock" class="btn-primary big">افتحي 🔓</button>
   </div>
 </div>
 
