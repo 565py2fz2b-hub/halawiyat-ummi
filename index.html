@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>حلويات أمي 🍰</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- شاشة الترحيب / المفاجأة -->
+<div id="welcome" class="welcome hidden" role="dialog" aria-label="رسالة مفاجأة">
+  <div class="welcome-card">
+    <div class="welcome-emoji">🍰🌸🍯</div>
+    <h1>أهلًا أمي</h1>
+    <p class="welcome-msg">
+      هذه المفاجأة الصغيرة من ابنك الذي يفتخر بك دائمًا.<br>
+      جمعت لك هنا وصفات الحلويات التي تحبينها، جزائرية وعالمية،
+      لتساعدك في طريقك نحو الاحتراف وبيع حلوياتك الجميلة للناس.<br>
+      وهناك قسم خاص اسمه «وصفات العائلة» تنتظر وصفاتك أنت،
+      لأن وصفاتك هي الأصل، وهي سرّ البيت كله. ❤️
+    </p>
+    <button id="welcome-enter" class="btn-primary big">ادخلي مطبخك يا أمي ✨</button>
+  </div>
+</div>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-icon">🧁</span>
+    <div>
+      <h1>حلويات أمي</h1>
+      <p>وصفات جزائرية وعالمية، بحب</p>
+    </div>
+  </div>
+  <button id="reshow-welcome" class="btn-ghost" title="إعادة عرض رسالة المفاجأة">💌 الرسالة</button>
+</header>
+
+<main>
+  <div class="search-row">
+    <input id="search" type="search" placeholder="🔍 ابحثي عن وصفة… مقروط، كنافة، كوكيز" aria-label="بحث عن وصفة">
+    <button id="add-recipe-btn" class="btn-primary">➕ وصفتي الخاصة</button>
+  </div>
+
+  <nav class="tabs" id="tabs" aria-label="أقسام الوصفات">
+    <button data-tab="all" class="tab active">الكل</button>
+    <button data-tab="dz" class="tab">🇩🇿 جزائرية</button>
+    <button data-tab="world" class="tab">🌍 عالمية</button>
+    <button data-tab="fav" class="tab">❤️ المفضلة</button>
+    <button data-tab="family" class="tab">👨‍👩‍👧 وصفات العائلة</button>
+    <button data-tab="shopping" class="tab">🛒 قائمة التسوق</button>
+    <button data-tab="orders" class="tab">📦 طلبات الزبائن</button>
+  </nav>
+
+  <section id="grid" class="grid" aria-live="polite"></section>
+  <p id="empty" class="empty hidden"></p>
+
+  <!-- قائمة التسوق -->
+  <section id="shopping-view" class="panel hidden">
+    <h2>🛒 قائمة التسوق</h2>
+    <p class="hint">علّمي على ما اشتريتِه، واحذفي ما لا تحتاجينه.</p>
+    <ul id="shopping-list" class="shopping-list"></ul>
+    <p id="shopping-empty" class="empty hidden">القائمة فارغة 🌸<br>افتحي أي وصفة واضغطي «أضيفي المكونات لقائمة التسوق».</p>
+    <div class="panel-actions">
+      <button id="shopping-clear-done" class="btn-soft">مسح المشترى ✔</button>
+      <button id="shopping-clear-all" class="btn-soft danger">مسح الكل 🗑</button>
+    </div>
+  </section>
+
+  <!-- طلبات الزبائن -->
+  <section id="orders-view" class="panel hidden">
+    <h2>📦 طلبات الزبائن</h2>
+    <div class="sales-summary" id="sales-summary"></div>
+    <form id="order-form" class="order-form">
+      <h3>➕ طلب جديد</h3>
+      <div class="form-row">
+        <label>اسم الزبونة *
+          <input name="customer" required placeholder="مثال: خالتي فاطمة">
+        </label>
+        <label>الوصفة
+          <select name="recipe" id="order-recipe"></select>
+        </label>
+        <label>الكمية
+          <input name="qty" placeholder="مثال: علبة 20 حبة">
+        </label>
+        <label>تاريخ التسليم *
+          <input name="date" type="date" required>
+        </label>
+        <label>السعر (دج)
+          <input name="price" type="number" min="0" step="any" placeholder="1500">
+        </label>
+        <label>الحالة
+          <select name="status">
+            <option>جديد</option><option>قيد التحضير</option>
+            <option>جاهز</option><option>تم التسليم</option>
+          </select>
+        </label>
+      </div>
+      <button type="submit" class="btn-primary big">حفظ الطلب 💾</button>
+    </form>
+    <div id="orders-list"></div>
+    <p id="orders-empty" class="empty hidden">لا توجد طلبات بعد 🌸<br>أول زبونة قادمة بإذن الله، سجّلي طلبها هنا.</p>
+  </section>
+</main>
+
+<div id="print-area" class="print-only"></div>
+
+<!-- تفاصيل الوصفة -->
+<div id="detail" class="overlay hidden" role="dialog" aria-modal="true">
+  <div class="sheet">
+    <button class="close" data-close="detail" aria-label="إغلاق">✕</button>
+    <div id="detail-content"></div>
+  </div>
+</div>
+
+<!-- وضع الطبخ -->
+<div id="cook" class="overlay hidden" role="dialog" aria-modal="true">
+  <div class="sheet cook-sheet">
+    <button class="close" data-close="cook" aria-label="إغلاق وضع الطبخ">✕</button>
+    <div id="cook-content"></div>
+  </div>
+</div>
+
+<!-- إضافة وصفة خاصة -->
+<div id="addform" class="overlay hidden" role="dialog" aria-modal="true">
+  <div class="sheet">
+    <button class="close" data-close="addform" aria-label="إغلاق">✕</button>
+    <h2>➕ أضيفي وصفتك الخاصة</h2>
+    <p class="hint">ستُحفظ في «وصفات العائلة» على هذا الجهاز.</p>
+    <form id="recipe-form">
+      <label>اسم الوصفة *
+        <input name="name" required placeholder="مثال: كعك النقاش تاع أمي">
+      </label>
+      <div class="form-row">
+        <label>القسم
+          <select name="category">
+            <option value="dz">جزائرية</option>
+            <option value="world">عالمية</option>
+          </select>
+        </label>
+        <label>الوقت (دقيقة)
+          <input name="time" type="number" min="1" value="45">
+        </label>
+        <label>الصعوبة
+          <select name="difficulty">
+            <option>سهلة</option><option selected>متوسطة</option><option>صعبة</option>
+          </select>
+        </label>
+        <label>عدد الأشخاص
+          <input name="servings" type="number" min="1" value="6">
+        </label>
+      </div>
+      <label>المكونات * <span class="hint">(سطر لكل مكون بصيغة: كمية وحدة اسم — مثال: 500 غ سميد)</span>
+        <textarea name="ingredients" rows="6" required placeholder="500 غ سميد&#10;150 غ سمن&#10;2 حبة بيض"></textarea>
+      </label>
+      <label>الخطوات * <span class="hint">(سطر لكل خطوة)</span>
+        <textarea name="steps" rows="6" required placeholder="اخلطي السميد مع السمن…&#10;اتركي العجينة ترتاح…"></textarea>
+      </label>
+      <button type="submit" class="btn-primary big">حفظ الوصفة 💾</button>
+    </form>
+  </div>
+</div>
+
+<footer>صُنع بحب، من ابن يفتخر بأمه ❤️</footer>
+
+<script src="recipes.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
