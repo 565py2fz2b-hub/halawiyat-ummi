@@ -104,6 +104,12 @@ function artSVG(recipe) {
   </svg>`;
 }
 
+// صورة حقيقية إن وجدت، وإلا رسم SVG احتياطي
+function recipeArtHTML(r) {
+  if (r.image) return `<img class="recipe-photo" src="${r.image}" alt="${r.name}" loading="lazy" data-art-fallback="${r.id}">`;
+  return artSVG(r);
+}
+
 // ===== التطبيق =====
 if (typeof document !== "undefined") {
   const LS = {
@@ -139,17 +145,19 @@ if (typeof document !== "undefined") {
 
   // --- الشبكة ---
   function render() {
-    const isPanel = tab === "shopping" || tab === "orders";
+    const isPanel = tab === "shopping" || tab === "orders" || tab === "secrets";
     $("shopping-view").classList.toggle("hidden", tab !== "shopping");
     $("orders-view").classList.toggle("hidden", tab !== "orders");
+    $("secrets-view").classList.toggle("hidden", tab !== "secrets");
     $("grid").classList.toggle("hidden", isPanel);
     document.querySelector(".search-row").classList.toggle("hidden", isPanel);
     if (tab === "shopping") { renderShopping(); $("empty").classList.add("hidden"); return; }
     if (tab === "orders") { renderOrders(); $("empty").classList.add("hidden"); return; }
+    if (tab === "secrets") { renderSecrets(); $("empty").classList.add("hidden"); return; }
     const list = allRecipes().filter(r => recipeMatches(r, tab, query, favorites));
     $("grid").innerHTML = list.map(r => `
       <article class="card">
-        <div class="art">${artSVG(r)}</div>
+        <div class="art">${recipeArtHTML(r)}${r.secretBadge ? `<span class="secret-badge">🤫 وصفة سرية</span>` : ""}${r.trending ? `<span class="trending-badge">🔥 رائجة</span>` : ""}</div>
         <div class="card-body">
           <h3>${esc(r.name)}</h3>
           <p class="desc">${esc(r.desc || "وصفة من وصفات العائلة، محفوظة بحب.")}</p>
@@ -213,7 +221,7 @@ if (typeof document !== "undefined") {
     if (!r) return;
     current = r; currentServings = r.servings;
     $("detail-content").innerHTML = `
-      <div class="detail-art">${artSVG(r)}</div>
+      <div class="detail-art">${recipeArtHTML(r)}${r.secretBadge ? `<span class="secret-badge">🤫 وصفة سرية</span>` : ""}${r.trending ? `<span class="trending-badge">🔥 رائجة</span>` : ""}</div>
       <h2>${esc(r.name)}</h2>
       <p class="desc" style="color:var(--muted);line-height:1.8">${esc(r.desc || "وصفة من وصفات العائلة.")}</p>
       <div class="meta"><span>${catLabel(r)}</span><span>⏱ ${r.time} دقيقة</span><span>📊 ${esc(r.difficulty)}</span></div>
@@ -228,6 +236,15 @@ if (typeof document !== "undefined") {
       <ul class="ingredients" id="ing-list">${ingredientsHTML(r, currentServings)}</ul>
       <h3>👩‍🍳 الخطوات</h3>
       <ol class="steps">${r.steps.map(s => `<li>${esc(s)}</li>`).join("")}</ol>
+      ${r.video ? `<div class="video-box">
+        <h3>🎬 شاهدي الطريقة بالفيديو</h3>
+        <div class="video-frame"><iframe src="https://www.youtube-nocookie.com/embed/${r.video}" title="فيديو ${esc(r.name)}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+        <a class="btn-soft video-link" href="https://www.youtube.com/watch?v=${r.video}" target="_blank" rel="noopener">▶ شاهد الفيديو على يوتيوب</a>
+      </div>` : ""}
+      ${r.secrets && r.secrets.length ? `<div class="pro-box secrets-box">
+        <h3>🤫 سر المحترفين</h3>
+        <ul class="secrets-list">${r.secrets.map(s => `<li>${esc(s)}</li>`).join("")}</ul>
+      </div>` : ""}
       <div class="detail-actions">
         <button class="btn-primary" id="start-cook">👩‍🍳 ابدئي وضع الطبخ</button>
         <button class="btn-soft" id="detail-fav">${favorites.includes(r.id) ? "❤️ في المفضلة" : "🤍 أضيفي للمفضلة"}</button>
@@ -297,6 +314,21 @@ if (typeof document !== "undefined") {
       alert("حُفظت ملاحظتك 🌸");
     });
   }
+
+  // --- أسرار الشيف ---
+  function renderSecrets() {
+    const list = (typeof CHEF_SECRETS !== "undefined") ? CHEF_SECRETS : [];
+    $("secrets-list").innerHTML = list.map(s => `
+      <article class="secret-card"><h3>${esc(s.title)}</h3><p>${esc(s.text)}</p></article>`).join("");
+  }
+  // إن تعذّر تحميل صورة حقيقية، ارجع لرسم SVG
+  document.addEventListener("error", e => {
+    const img = e.target;
+    if (img && img.matches && img.matches("img[data-art-fallback]")) {
+      const r = allRecipes().find(x => x.id === img.dataset.artFallback);
+      if (r) img.outerHTML = artSVG(r);
+    }
+  }, true);
 
   // --- حاسبة التكلفة وسعر البيع ---
   function renderCostBox(r) {
