@@ -25,7 +25,8 @@ function parseIngredientLine(line) {
   return [qty, m[2], m[3].trim()];
 }
 function recipeMatches(recipe, tab, query, favorites) {
-  if (tab === "dz" || tab === "world") { if (recipe.category !== tab || recipe.family) return false; }
+  if (tab === "dz") { if (!["dz", "savory"].includes(recipe.category) || recipe.family) return false; }
+  else if (tab === "world" || tab === "savory") { if (recipe.category !== tab || recipe.family) return false; }
   else if (tab === "fav") { if (!favorites.includes(recipe.id)) return false; }
   else if (tab === "family") { if (!recipe.family) return false; }
   if (query) {
@@ -159,7 +160,10 @@ function cloneToFamily(recipe, newId) {
     art: recipe.art || { shape: "flower", bg: "#f9e8e8", main: "#f3d9c8", accent: "#b0526b" },
     ingredients: (recipe.ingredients || []).map(i => [i[0], i[1], i[2]]),
     steps: (recipe.steps || []).slice(),
-    secrets: (recipe.secrets || []).slice(), videoUrl: recipe.videoUrl || ""
+    secrets: (recipe.secrets || []).slice(), videoUrl: recipe.videoUrl || "",
+    tools: (recipe.tools || []).slice(), yield: recipe.yield || null,
+    shelfLife: recipe.shelfLife || "", result: recipe.result || "",
+    checks: (recipe.checks || []).slice()
   };
 }
 // أعمال: مبيعات شهرية وأفضل العناصر ومجموع فاتورة والتحقق من PIN
@@ -201,7 +205,7 @@ function suggestByIngredients(recipes, available) {
 }
 // حاسبة طلب كبير/عرس
 function bigOrderPlan(recipe, piecesWanted, piecesPerBatch) {
-  const per = Math.max(1, parseInt(piecesPerBatch) || recipe.servings || 1);
+  const per = Math.max(1, parseInt(piecesPerBatch) || (recipe.yield && recipe.yield.pieces) || recipe.servings || 1);
   const wanted = Math.max(1, parseInt(piecesWanted) || per);
   const batches = Math.ceil(wanted / per);
   return {
@@ -250,7 +254,14 @@ const SUBSTITUTES = [
   { match: /فراولة|فواكه موسمية/, text: "الفراولة موسمية وغالية خارج موسمها والكيوي والتوت مستوردان؛ للبيع استعملي فاكهة الموسم الجزائرية: فراولة في موسمها، برتقال، رمان، موز، أو مربى." },
   { match: /فانيليا/, text: "المقصود فانيليا بودرة أو سائلة من محلات الحلويات/السوبرات؛ أعواد الفانيليا الطبيعية غالية جدًا وغير لازمة للبيع." },
   { match: /سكر ناعم/, text: "السكر الناعم (سكر قلاصي) متوفر جاهزًا، أو سكر عادي مطحون في الخلاط مع ملعقة نشا." },
-  { match: /مكسرات مشكلة/, text: "المكسرات المشكلة غالية؛ للبيع اخلطي كاوكاو وزبيب وجوز هند مع قليل لوز/جوز فوق الوجه للمنظر." }
+  { match: /مكسرات مشكلة/, text: "المكسرات المشكلة غالية؛ للبيع اخلطي كاوكاو وزبيب وجوز هند مع قليل لوز/جوز فوق الوجه للمنظر." },
+  { match: /صدر دجاج|لحم مفروم|تونة/, text: "حشوات المالحات بالتبادل: صدر دجاج (الأكثر طلبًا) ↔ لحم مفروم (أغلى) ↔ تونة معلبة مصفاة جيدًا (اقتصادية) ↔ تشكتشوكة خضار فقط (الأرخص). سمّي كل نسخة باسمها وسعّريها على حسب كلفتها." },
+  { match: /جبن مبشور|جبن مثلثات/, text: "الجبن المبشور والجبن المثلثات متوفرة في كل السوبرات؛ المثلثات أرخص وتذوب كريميًا داخل السوفلي، والمبشور للوجه والمنظر. بلا جبن أصلًا تنقص الكلفة كثيرًا والطعم يبقى بنينًا." },
+  { match: /مارغرين توريق/, text: "مارغرين التوريق تباع في محلات لوازم الحلويات وهي مفتاح طبقات الكوكا والبان أو شوكولا بكلفة أقل بكثير من الزبدة؛ احفظيها باردة دائمًا واشتغلي بها باردة." },
+  { match: /زيتون/, text: "الزيتون الأسود والأخضر متوفر في السوق والسوبرات؛ الأخضر شرائح للحشو والأسود الكامل للتزيين، واغسلي الشرائح من ماء الحفظ حتى لا تملّح الحشو زيادة." },
+  { match: /هريسة|فلفل حار/, text: "الهريسة والفلفل الحار متوفرة عندنا؛ ابدئي بكمية صغيرة فالحرارة تزيد بعد الراحة، واعرضي نسخة حارة ونسخة عادية للزبائن." },
+  { match: /طماطم مصبرة/, text: "الطماطم المصبرة متوفرة في كل مكان وتعمّق لون الصلصة وطعمها؛ ملعقة كبيرة تكفي ولا تكثري حتى لا تصبح الصلصة حامضة." },
+  { match: /خميرة خبز/, text: "خميرة الخبز الفورية متوفرة في السوبرات؛ اختبريها في ماء دافئ مع سكر: إن لم ترغِ في 5 دقائق فهي ميتة ولا تستعمليها." }
 ];
 function substitutesFor(recipe) {
   const names = recipe.ingredients.map(i => i[2]).join(" ");
@@ -325,7 +336,7 @@ function parseRecipeJSON(text) {
   if (!ingredients.length || !steps.length) return null;
   return {
     name: String(obj.name).trim(),
-    category: obj.category === "world" ? "world" : "dz",
+    category: ["world", "savory"].includes(obj.category) ? obj.category : "dz",
     time: Math.max(1, parseInt(obj.time) || 45),
     difficulty: ["سهلة", "متوسطة", "صعبة"].includes(obj.difficulty) ? obj.difficulty : "متوسطة",
     servings: Math.max(1, parseInt(obj.servings) || 6),
@@ -498,7 +509,7 @@ if (typeof document !== "undefined") {
 
   const $ = id => document.getElementById(id);
   const allRecipes = () => RECIPES.concat(familyRecipes);
-  const catLabel = r => r.family ? "وصفات العائلة 👨‍👩‍👧" : (r.category === "dz" ? "جزائرية 🇩🇿" : "عالمية 🌍");
+  const catLabel = r => r.family ? "وصفات العائلة 👨‍👩‍👧" : (r.category === "savory" ? "مالحات جزائرية 🍕" : r.category === "dz" ? "جزائرية 🇩🇿" : "عالمية 🌍");
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
   // --- الترحيب ---
@@ -669,10 +680,20 @@ if (typeof document !== "undefined") {
         <button class="stepper" id="srv-plus" aria-label="زيادة">+</button>
         <span class="hint">المقادير تتعدل وحدها</span>
       </div>
-      <h3>🧾 المكونات</h3>
+      <h3>🧾 المواد (المكونات والأدوات)</h3>
+      <p class="hint">المقادير بالأوزان الدقيقة للدفعة الأساسية${r.yield ? ` — المردود: ${r.yield.pieces} ${esc(r.yield.unit)} (${esc(r.yield.weight)})` : ""}. البيضة نحو 50 غ، الصفار 18 غ، البياض 30 غ.</p>
       <ul class="ingredients" id="ing-list">${ingredientsHTML(r, currentServings)}</ul>
-      <h3>👩‍🍳 الخطوات</h3>
+      ${r.tools && r.tools.length ? `<div class="pro-box"><h3>🔧 الأدوات اللازمة</h3>
+        <ul class="secrets-list">${r.tools.map(t => `<li>${esc(t)}</li>`).join("")}</ul></div>` : ""}
+      <h3>👩‍🍳 الطريقة</h3>
       <ol class="steps">${r.steps.map(s => `<li>${esc(s)}</li>`).join("")}</ol>
+      ${r.checks && r.checks.length ? `<div class="pro-box"><h3>🎯 ضبط الجودة وأخطاء شائعة</h3>
+        <ul class="secrets-list">${r.checks.map(c => `<li>${esc(c)}</li>`).join("")}</ul></div>` : ""}
+      ${r.result ? `<div class="pro-box result-box"><h3>🏆 النتيجة</h3>
+        <p style="line-height:1.9">${esc(r.result)}</p>
+        ${r.yield ? `<p><b>المردود:</b> ${r.yield.pieces} ${esc(r.yield.unit)} — ${esc(r.yield.weight)}</p>` : ""}
+        ${r.shelfLife ? `<p><b>الحفظ:</b> ${esc(r.shelfLife)}</p>` : ""}
+      </div>` : ""}
       ${r.video ? `<div class="video-box">
         <h3>🎬 شاهدي الطريقة بالفيديو</h3>
         <div class="video-frame"><iframe src="https://www.youtube-nocookie.com/embed/${r.video}" title="فيديو ${esc(r.name)}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
@@ -791,7 +812,7 @@ if (typeof document !== "undefined") {
 
   // --- حاسبة التكلفة وسعر البيع ---
   function renderCostBox(r) {
-    const c = costs[r.id] || { prices: {}, extra: "", margin: 40, pieces: r.servings };
+    const c = costs[r.id] || { prices: {}, extra: "", margin: 40, pieces: (r.yield && r.yield.pieces) || r.servings };
     $("cost-box").innerHTML = `
       <h3>💰 حاسبة التكلفة وسعر البيع (بالدينار)</h3>
       <p class="hint">اكتبي سعر كل مكون كما اشتريتِه لهذه الكمية، واتركي ما لا تعرفينه فارغًا. الأسعار تُحفظ وحدها.</p>
@@ -802,7 +823,7 @@ if (typeof document !== "undefined") {
       <div class="cost-row"><span>تعبئة + غاز/كهرباء + نقل</span>
         <input type="number" min="0" step="any" inputmode="decimal" id="cost-extra" placeholder="دج" value="${c.extra ?? ""}"></div>
       <div class="cost-row"><span>عدد الحبات في الدفعة</span>
-        <input type="number" min="1" id="cost-pieces" value="${c.pieces || r.servings}"></div>
+        <input type="number" min="1" id="cost-pieces" value="${c.pieces || (r.yield && r.yield.pieces) || r.servings}"></div>
       <div class="cost-row"><span>هامش الربح ٪</span>
         <input type="number" min="0" step="any" id="cost-margin" value="${c.margin ?? 40}"></div>
       <div class="cost-results" id="cost-results"></div>`;
@@ -839,17 +860,23 @@ if (typeof document !== "undefined") {
     const ings = r.ingredients.map(([q, u, n]) =>
       `- ${n}: ${formatQty(scaleQty(q, r.servings, currentServings), u)} ${u}`).join("\n");
     const steps = r.steps.map((s, i) => `${i + 1}. ${s}`).join("\n");
-    return `${r.name} 🧁\nالوقت: ${r.time} دقيقة | الصعوبة: ${r.difficulty} | لعدد ${currentServings} أشخاص\n\nالمكونات:\n${ings}\n\nالخطوات:\n${steps}`;
+    const tools = r.tools && r.tools.length ? `\nالأدوات: ${r.tools.join("، ")}` : "";
+    const result = r.result ? `\n\nالنتيجة:\n${r.result}${r.yield ? `\nالمردود: ${r.yield.pieces} ${r.yield.unit} (${r.yield.weight})` : ""}${r.shelfLife ? `\nالحفظ: ${r.shelfLife}` : ""}` : "";
+    return `${r.name} 🧁\nالوقت: ${r.time} دقيقة | الصعوبة: ${r.difficulty} | لعدد ${currentServings} أشخاص\n\nالمواد:\n${ings}${tools}\n\nالطريقة:\n${steps}${result}`;
   }
   function printRecipe(r) {
     $("print-area").innerHTML = `
       <h1>${esc(r.name)} 🧁</h1>
       <p class="meta">الوقت: ${r.time} دقيقة | الصعوبة: ${esc(r.difficulty)} | لعدد ${currentServings} أشخاص</p>
-      <h2>المكونات</h2>
+      <h2>المواد (المكونات والأدوات)</h2>
       <ul>${r.ingredients.map(([q, u, n]) =>
         `<li>${esc(n)}: ${formatQty(scaleQty(q, r.servings, currentServings), u)} ${esc(u)}</li>`).join("")}</ul>
-      <h2>الخطوات</h2>
+      ${r.tools && r.tools.length ? `<p><b>الأدوات:</b> ${r.tools.map(esc).join("، ")}</p>` : ""}
+      <h2>الطريقة</h2>
       <ol>${r.steps.map(s => `<li>${esc(s)}</li>`).join("")}</ol>
+      ${r.result ? `<h2>النتيجة</h2><p>${esc(r.result)}</p>
+      ${r.yield ? `<p><b>المردود:</b> ${r.yield.pieces} ${esc(r.yield.unit)} (${esc(r.yield.weight)})</p>` : ""}
+      ${r.shelfLife ? `<p><b>الحفظ:</b> ${esc(r.shelfLife)}</p>` : ""}` : ""}
       <p class="meta">من تطبيق «حلويات أمي» ❤️</p>`;
     window.print();
   }
@@ -1190,7 +1217,8 @@ if (typeof document !== "undefined") {
       <div class="form-row">
         <label>القسم<select id="wiz-category" class="wiz-input">
           <option value="dz" ${d.category === "dz" ? "selected" : ""}>🇩🇿 جزائرية</option>
-          <option value="world" ${d.category === "world" ? "selected" : ""}>🌍 عالمية</option></select></label>
+          <option value="world" ${d.category === "world" ? "selected" : ""}>🌍 عالمية</option>
+          <option value="savory" ${d.category === "savory" ? "selected" : ""}>🍕 مالحات</option></select></label>
         <label>الوقت (دقيقة)<input id="wiz-time" type="number" min="1" class="wiz-input" value="${d.time}"></label>
         <label>الصعوبة<select id="wiz-difficulty" class="wiz-input">
           ${["سهلة", "متوسطة", "صعبة"].map(x => `<option ${d.difficulty === x ? "selected" : ""}>${x}</option>`).join("")}
@@ -1240,7 +1268,7 @@ if (typeof document !== "undefined") {
       <div class="wiz-preview">
         ${d.image ? `<img src="${d.image}" alt="">` : ""}
         <h3>${esc(d.name)}</h3>
-        <div class="meta"><span>${d.category === "dz" ? "جزائرية 🇩🇿" : "عالمية 🌍"}</span>
+        <div class="meta"><span>${d.category === "savory" ? "مالحات جزائرية 🍕" : d.category === "dz" ? "جزائرية 🇩🇿" : "عالمية 🌍"}</span>
           <span>⏱ ${d.time} دقيقة</span><span>📊 ${esc(d.difficulty)}</span><span>👥 ${d.servings}</span></div>
         <h4>المكونات</h4>
         <ul>${ings.map(([q, u, n]) => `<li>${esc(n)}: ${formatQty(q, u)} ${esc(u)}</li>`).join("")}</ul>
@@ -1869,7 +1897,9 @@ if (typeof document !== "undefined") {
   // --- عندي مكونات ---
   const PANTRY_COMMON = ["سميد", "دقيق", "سكر", "سكر ناعم", "زبدة", "سمن", "بيض", "حليب",
     "لوز", "جوز", "كاوكاو", "تمر", "عسل", "شوكولاتة", "كاكاو", "جبن كريمي", "كريمة",
-    "ماء زهر", "قرفة", "سمسم", "خميرة", "نشا", "فانيليا", "ليمون", "جوز هند", "بسكويت"];
+    "ماء زهر", "قرفة", "سمسم", "خميرة", "نشا", "فانيليا", "ليمون", "جوز هند", "بسكويت",
+    "طماطم", "بصل", "فلفل", "زيتون", "جبن مبشور", "جبن مثلثات", "دجاج", "تونة",
+    "لحم مفروم", "هريسة", "مارغرين", "ثوم", "معدنوس"];
   let pantryHave = load(LS.pantry, []);
   function renderPantry() {
     $("pantry-chips").innerHTML = PANTRY_COMMON.map(name => `
@@ -1951,7 +1981,7 @@ if (typeof document !== "undefined") {
   $("big-recipe").addEventListener("change", () => {
     const r = allRecipes().find(x => x.id === $("big-recipe").value);
     const c = r && costs[r.id];
-    $("big-per-batch").value = (c && c.pieces) || (r && r.servings) || 20;
+    $("big-per-batch").value = (c && c.pieces) || (r && r.yield && r.yield.pieces) || (r && r.servings) || 20;
     updateBigOrder();
   });
   $("big-shopping").addEventListener("click", () => {

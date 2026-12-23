@@ -1,5 +1,5 @@
 // خدمة العمل دون إنترنت — حلويات أمي
-const CACHE = "halawiyat-ummi-v2";
+const CACHE = "halawiyat-ummi-v3";
 const ASSETS = [
   "./",
   "index.html",
@@ -41,7 +41,11 @@ const ASSETS = [
   "images/tcharak.jpg",
   "images/tiramisu.jpg",
   "images/umm-ali.jpg",
-  "images/zlabia.jpg"
+  "images/zlabia.jpg",
+  "images/pizza-carre.jpg",
+  "images/souffle.jpg",
+  "images/mhajeb.jpg",
+  "images/coca.jpg"
 ];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));

@@ -166,3 +166,22 @@
 وكريمة سائلة للخفق، أسعار اللوز والجوز والفستق والكاوكاو والكاكاو والعسيلة،
 فيلو وكنافة وديول وموزاريلا، حب ملوك ورقائق شوكولاتة وملونات وبات آ غلاسي،
 وأسعار العسل الحر — روابطها كاملة في نهاية `INGREDIENTS_DZ.md`.
+
+## المالحات الجزائرية (23 ديسمبر 2026)
+
+أُضيفت 4 وصفات مالحة: بيتزا كاري، سوفلي، محاجب، كوكا — بصياغتنا الخاصة
+وبنية تجارية (المواد بأوزان دقيقة وأدوات، الطريقة بخطوات مفصلة وعلامات
+نضج وضبط جودة، النتيجة بالمردود والحفظ والتغليف للبيع)، وهي البنية نفسها
+التي طُبقت على الوصفات الـ32 السابقة.
+
+### الصور الحقيقية
+- `pizza-carre` — المصدر: https://recetasbyoumbilal.com/en/pizza-carree-argelian-pizza-2/ — الصورة: https://recetasbyoumbilal.com/wp-content/uploads/2023/07/IMG_5738-1-scaled.jpg
+- `souffle` — المصدر: https://ulysse.com/news/tag/voyage-gastronomique/page/2 — الصورة: https://ulysse.com/news/wp-content/uploads/2024/06/Des-souffles-algeriens-.jpg
+- `mhajeb` — المصدر: https://recette-cuisine.net/author/arawn/page/190 — الصورة: https://recette-cuisine.net/wp-content/uploads/2023/02/mahjouba-ou-crepes-fourrees-franco-algerienne-768x402.jpg
+- `coca` — المصدر: https://www.artofit.org/ideas/cuisine-les-poivrons — الصورة: https://i.pinimg.com/originals/54/d8/33/54d83346be34b8a899a7e5ff4e2963d9.jpg (محاولة 196flavors رُفضت بـ415 عند الجلب فاستُبدلت)
+
+### الفيديوهات (موثقة عبر YouTube oEmbed، 200 وعنوان مطابق)
+- بيتزا كاري: https://www.youtube.com/watch?v=9Mo5UNExHqc
+- سوفلي: https://www.youtube.com/watch?v=zC7cSiRkhUk
+- محاجب: https://www.youtube.com/watch?v=20g2r-LQCMs
+- كوكا: https://www.youtube.com/watch?v=M4M-OA2VD5k
