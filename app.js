@@ -1092,8 +1092,9 @@ if (typeof document !== "undefined") {
   function setTab(next) {
     tab = next;
     document.querySelectorAll(".tab").forEach(t => { const on = t.dataset.tab === tab; t.classList.toggle("active", on); if (on) t.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" }); });
+    const homeTabs = ["all", "dz", "world", "savory", "seasonal", "fav"];
     document.querySelectorAll("#bottom-nav [data-nav]").forEach(b =>
-      b.classList.toggle("active", b.dataset.nav === tab));
+      b.classList.toggle("active", b.dataset.nav === tab || (b.dataset.nav === "all" && homeTabs.includes(tab))));
     render();
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -1168,7 +1169,10 @@ if (typeof document !== "undefined") {
     $("alerts-view").classList.toggle("hidden", tab !== "alerts");
     $("grid").classList.toggle("hidden", isPanel);
     document.querySelector(".search-row").classList.toggle("hidden", isPanel);
+    document.querySelector(".search-wrap").classList.toggle("hidden", isPanel);
     $("filters").classList.toggle("hidden", isPanel);
+    const fold = $("filters-fold"); if (fold) fold.classList.toggle("hidden", isPanel);
+    $("tabs").classList.toggle("hidden", isPanel);
     $("hero").classList.toggle("hidden", isPanel || tab !== "all" || !!query);
     if (tab === "all" && !query) renderRecipeOfDay();
     if (tab === "shopping") { renderShopping(); $("empty").classList.add("hidden"); return; }
@@ -1187,7 +1191,7 @@ if (typeof document !== "undefined") {
     let list = applyFilters(allRecipes().filter(r => recipeMatches(r, tab, query, favorites)), filters);
     if (tab === "seasonal" && seasonFilter) list = list.filter(r => (r.seasons || []).includes(seasonFilter));
     $("grid").innerHTML = list.map(r => `
-      <article class="card">
+      <article class="card" data-open="${r.id}">
         <div class="art">${recipeArtHTML(r)}${r.secretBadge ? `<span class="secret-badge">🤫 وصفة سرية</span>` : ""}${r.trending ? `<span class="trending-badge">🔥 رائجة</span>` : ""}${(r.seasons || []).length ? `<span class="season-badge">${r.seasons.map(x => SEASON_LABELS[x] || x).join(" · ")}</span>` : ""}</div>
         <div class="card-body">
           <h3>${esc(r.name)}</h3>

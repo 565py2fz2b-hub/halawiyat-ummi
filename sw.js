@@ -1,5 +1,5 @@
 // خدمة العمل دون إنترنت — دار موح
-const CACHE = "halawiyat-ummi-v8";
+const CACHE = "halawiyat-ummi-v9";
 const ASSETS = [
   "./",
   "index.html",

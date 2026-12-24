@@ -40,7 +40,7 @@
     <span class="brand-icon">🧁</span>
     <div>
       <h1>دار موح</h1>
-      <p>حلويات ومالحات جزائرية وعالمية</p>
+      <p>مطبخ الدار، على كيفك</p>
     </div>
   </div>
   <div class="topbar-actions">
@@ -54,21 +54,13 @@
 <main>
   <section id="hero" class="hero">
     <div id="recipe-of-day" class="recipe-of-day"></div>
-    <button id="add-recipe-btn" class="btn-primary hero-add">➕ أضيفي وصفة</button>
-    <p class="hero-hint">أضيفي وصفاتك الخاصة: صوّريها، اكتبيها أو امليها بصوتك، واحفظيها هنا.</p>
     <div id="reminders" class="reminders"></div>
     <div id="recent-viewed" class="recent-viewed hidden"></div>
     <div class="shortcuts" aria-label="اختصارات سريعة">
-      <button data-shortcut="orders"><span>📦</span>طلب جديد</button>
-      <button data-shortcut="wizard"><span>➕</span>وصفتي</button>
-      <button data-shortcut="bigorder"><span>🎂</span>طلب كبير/عرس</button>
-      <button data-shortcut="pantry"><span>🧺</span>عندي مكونات</button>
-      <button data-shortcut="shopping"><span>🛒</span>قائمة التسوق</button>
-      <button data-shortcut="business"><span>💼</span>شغلي</button>
-      <button data-shortcut="ai"><span>🤖</span>مساعد ذكي</button>
-      <button data-shortcut="videos"><span>🎬</span>احفظي فيديو</button>
-      <button data-shortcut="seasonal"><span>🌙</span>موسمية وبوكسات</button>
-      <button data-shortcut="kitchen"><span>⏱️</span>كرونو ومؤقتات</button>
+      <button id="add-recipe-btn" type="button"><span>＋</span>وصفة جديدة</button>
+      <button data-shortcut="shopping" type="button"><span>🛒</span>التسوق</button>
+      <button data-shortcut="kitchen" type="button"><span>⏱</span>المؤقت</button>
+      <button data-shortcut="pantry" type="button"><span>🧺</span>عندي مكونات</button>
     </div>
   </section>
 
@@ -80,6 +72,8 @@
     <div id="search-suggestions" class="search-suggestions hidden" role="listbox" aria-label="اقتراحات البحث"></div>
   </div>
 
+  <details class="fold filters-fold" id="filters-fold">
+    <summary>صفّي الوصفات</summary>
   <div class="filters" id="filters" aria-label="فلاتر الوصفات">
     <select id="filter-time" aria-label="حسب الوقت">
       <option value="">⏱ كل الأوقات</option>
@@ -105,27 +99,15 @@
       <option value="servings-desc">الأكثر أشخاصًا</option>
     </select>
   </div>
+  </details>
 
   <nav class="tabs" id="tabs" aria-label="أقسام الوصفات">
-    <button data-tab="all" class="tab active">الكل</button>
-    <button data-tab="dz" class="tab">🇩🇿 جزائرية</button>
-    <button data-tab="world" class="tab">🌍 عالمية</button>
-    <button data-tab="savory" class="tab">🍕 مالحات</button>
-    <button data-tab="seasonal" class="tab">🌙 موسمية</button>
-    <button data-tab="kitchen" class="tab">⏱️ أدوات الطبخ</button>
-    <button data-tab="alerts" class="tab">🔔 التنبيهات</button>
-    <button data-tab="fav" class="tab">❤️ المفضلة</button>
-    <button data-tab="family" class="tab">👨‍👩‍👧 وصفات العائلة</button>
-    <button data-tab="shopping" class="tab">🛒 قائمة التسوق</button>
-    <button data-tab="orders" class="tab">📦 طلبات الزبائن</button>
-    <button data-tab="secrets" class="tab">🤫 أسرار الشيف</button>
-    <button data-tab="business" class="tab">💼 شغلي</button>
-    <button data-tab="catalog" class="tab">🧾 كتالوج الأسعار</button>
-    <button data-tab="pantry" class="tab">🧺 عندي مكونات</button>
-    <button data-tab="bigorder" class="tab">🎂 طلب كبير</button>
-    <button data-tab="videos" class="tab">🎬 مكتبة فيديوهاتي</button>
-    <button data-tab="ai" class="tab">🤖 مساعد الشيف الذكي</button>
-    <button data-tab="more" class="tab">⚙️ المزيد</button>
+    <button data-tab="all" class="tab active" type="button">الكل</button>
+    <button data-tab="dz" class="tab" type="button">جزائرية</button>
+    <button data-tab="world" class="tab" type="button">عالمية</button>
+    <button data-tab="savory" class="tab" type="button">مالحات</button>
+    <button data-tab="seasonal" class="tab" type="button">موسمية</button>
+    <button data-tab="fav" class="tab" type="button">المفضلة</button>
   </nav>
 
 
@@ -421,7 +403,22 @@
 
   <!-- المزيد: تثبيت ونسخة احتياطية -->
   <section id="more-view" class="panel hidden">
-    <h2>⚙️ المزيد</h2>
+    <h2>المزيد</h2>
+    <p class="hint">كل أدوات المطبخ والشغل هنا. الوصفات تبقى في الرئيسية.</p>
+    <div class="tool-grid" aria-label="أدوات التطبيق">
+      <button type="button" data-goto="orders">طلبات الزبائن</button>
+      <button type="button" data-goto="shopping">قائمة التسوق</button>
+      <button type="button" data-goto="business">شغلي</button>
+      <button type="button" data-goto="catalog">كتالوج الأسعار</button>
+      <button type="button" data-goto="bigorder">طلب عرس</button>
+      <button type="button" data-goto="pantry">عندي مكونات</button>
+      <button type="button" data-goto="kitchen">مؤقت وكرونو</button>
+      <button type="button" data-goto="secrets">أسرار الشيف</button>
+      <button type="button" data-goto="videos">فيديوهاتي</button>
+      <button type="button" data-goto="ai">مساعد الشيف</button>
+      <button type="button" data-goto="alerts">التنبيهات</button>
+      <button type="button" data-goto="family">وصفاتي</button>
+    </div>
     <div class="more-block">
       <h3>🧭 وش كاين في كل قسم؟</h3>
       <ul class="guide-list">
@@ -484,11 +481,11 @@
 </main>
 
 <nav class="bottom-nav" id="bottom-nav" aria-label="التنقل السريع">
-  <button data-nav="all"><span>🏠</span>الرئيسية</button>
-  <button data-nav="dz"><span>🧁</span>الوصفات</button>
-  <button data-nav="family"><span>👨‍👩‍👧</span>وصفاتي</button>
-  <button data-nav="business"><span>💼</span>شغلي</button>
-  <button data-nav="more"><span>⚙️</span>المزيد</button>
+  <button type="button" data-nav="all"><span>⌂</span>الوصفات</button>
+  <button type="button" data-nav="family"><span>✎</span>وصفاتي</button>
+  <button type="button" data-nav="orders"><span>▢</span>الطلبات</button>
+  <button type="button" data-nav="business"><span>◈</span>شغلي</button>
+  <button type="button" data-nav="more"><span>⋯</span>المزيد</button>
 </nav>
 
 <div id="print-area" class="print-only"></div>
