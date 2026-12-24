@@ -1442,9 +1442,9 @@ if (typeof document !== "undefined") {
   // --- الطريقة والتزيين بالصور خطوة بخطوة (7 وصفات رائدة) ---
   const STEP_PHOTOS = {
     makrout: [
-      "افركي السميد مع السمن الذايب بصبعانك حتى يولي كي الرمل، وخليه يرتاح.",
+      "افركي السميد المتوسط مع السمن الدافي (ماشي سخون) بكفيك حتى كل حبة تتغلف: كمشة مضغوطة تتماسك وتتفتت بلمسة، وغطيه يرتاح ساعة.",
       "اعجني التمر مع القرفة وماء الزهر وشكليه صبعان طوال ورقاق.",
-      "حلي العجينة مستطيل، حطي صبع التمر على الطرف ولفي، وقطعي معينات مايلين.",
+      "رشي الماء وماء الزهر ملعقة ملعقة ولمّي بالكف بلا عجن حتى تولي طرية ما تلصقش وما تتشققش، من بعد حليها مستطيل 1 سم، لفي على صبع التمر وقطعي معينات مايلين.",
       "زيّني كل حبة بـ pince à décorer — ملقط التزيين، قرصات صغيرة على الوجه.",
       "اقلي في زيت سخون على نار متوسطة حتى تولي الحبات ذهبية من الجهتين.",
       "غطسي وهي سخونة في العسل الدافي، رشي سمسم محمص وقدميها تلمع."
@@ -1805,6 +1805,7 @@ if (typeof document !== "undefined") {
       </div>
       <h1>${esc(r.name)} 🧁</h1>
       <p class="meta">الوقت: ${r.time} دقيقة | الصعوبة: ${esc(r.difficulty)} | لعدد ${currentServings} أشخاص</p>
+      ${r.image && !isPhotoRef(r.image) ? `<img class="print-main-photo" src="${esc(r.image)}" alt="${esc(r.name)}">` : ""}
       <h2>المواد (المكونات والأدوات)</h2>
       <ul>${r.ingredients.map(ing => {
         const [q, u, n] = ing;
@@ -1817,6 +1818,12 @@ if (typeof document !== "undefined") {
       ${r.result ? `<h2>النتيجة</h2><p>${esc(r.result)}</p>
       ${r.yield ? `<p><b>المردود:</b> ${r.yield.pieces} ${esc(r.yield.unit)} (${esc(r.yield.weight)})</p>` : ""}
       ${r.shelfLife ? `<p><b>الحفظ:</b> ${esc(r.shelfLife)}</p>` : ""}` : ""}
+      ${STEP_PHOTOS[r.id] ? `<h2>📸 الطريقة والتزيين بالصور خطوة بخطوة</h2>
+      <div class="print-step-photos">${STEP_PHOTOS[r.id].map((c, i) => `
+        <figure class="print-step-photo">
+          <img src="images/steps/${r.id}-${i + 1}.jpg" alt="${esc(r.name)} — الخطوة ${i + 1}">
+          <figcaption><b>الخطوة ${i + 1}:</b> ${esc(c)}</figcaption>
+        </figure>`).join("")}</div>` : ""}
       <p class="meta">من تطبيق «دار موح»</p>`;
     window.print();
   }
@@ -1853,6 +1860,17 @@ if (typeof document !== "undefined") {
     if (shopping.length && confirm("مسح قائمة التسوق كلها؟")) {
       shopping = []; save(LS.shopping, shopping); renderShopping();
     }
+  });
+  $("shopping-print").addEventListener("click", () => {
+    if (!shopping.length) { toast("قائمة التسوق فارغة.", "warn"); return; }
+    $("print-area").innerHTML = `
+      <div class="print-head">
+        <div class="print-shop">🍰 ${esc(shop.name || "دار موح")}</div>
+        ${shop.phone ? `<div class="print-phone">📞 ${esc(shop.phone)}</div>` : ""}
+      </div>
+      <h1>🛒 قائمة التسوق</h1>
+      <ul>${shopping.map(it => `<li>${it.done ? "✔" : "☐"} <b>${esc(it.qty)} ${esc(it.unit)}</b> ${esc(it.name)}${it.optional ? " (اختياري)" : ""}${it.from ? ` <span class="meta">(${esc(it.from)})</span>` : ""}</li>`).join("")}</ul>`;
+    window.print();
   });
 
   // --- طلبات الزبائن ---
@@ -2456,7 +2474,7 @@ if (typeof document !== "undefined") {
     if (!items.length) { toast("اختاري حلوى واحدة على الأقل أولًا.", "warn"); return; }
     const src = "https://api.qrserver.com/v1/create-qr-code/?size=420x420&margin=12&data=" + encodeURIComponent(catalogQrData());
     $("print-area").innerHTML = `<h1>🍰 ${esc(shop.name || "دار موح")}</h1><p class="meta">قائمة الأسعار — امسحي QR</p>
-      <p style="text-align:center"><img src="${src}" alt="QR الكتالوج" width="300" height="300"></p>
+      <img class="print-qr" src="${src}" alt="QR الكتالوج" width="300" height="300">
       <ul>${items.map(i => `<li>${esc(i.name)}${i.note ? " (" + esc(i.note) + ")" : ""} — <b>${i.price ? money(parseFloat(i.price)) : ""}</b></li>`).join("")}</ul>
       ${shop.phone ? `<p class="meta">📞 للطلب: ${esc(shop.phone)}</p>` : ""}`;
     window.print();

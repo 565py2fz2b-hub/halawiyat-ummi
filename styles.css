@@ -744,3 +744,76 @@ body.dark .conv-result{background:#342416}
 .cook-step-photo img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:18px;box-shadow:0 6px 20px rgba(122,74,33,.18)}
 .cook-step-photo figcaption{line-height:1.7;margin-top:8px;color:var(--muted)}
 @media(max-width:720px){.step-photos{grid-template-columns:repeat(2,1fr)}}
+
+/* ===== طباعة بيضاء مقروءة دائمًا (إصلاح الطباعة السوداء) =====
+   السبب: خلفية body الداكنة في الوضع الليلي كانت تُطبع لأن قاعدة
+   الطباعة القديمة تخفي أبناء body فقط ولا تصفّر خلفية html/body،
+   فيظهر نص داكن فوق أسود. هذه الكتلة في آخر الملف وتلغي كل ألوان
+   الشاشة عند الطباعة مهما كان الوضع الليلي أو النهاري. */
+@media print{
+  @page{margin:12mm}
+  :root,html,body,body.dark{
+    color-scheme:light !important;
+    --bg:#ffffff; --card:#ffffff; --ink:#1a1a1a; --muted:#444444;
+    --accent:#7a3b12; --accent2:#7a3b12; --pink:#ffffff; --gold:#b98a2f;
+    --line:#cccccc; --shadow:none;
+    background:#ffffff !important; background-image:none !important;
+    color:#1a1a1a !important;
+  }
+  html,body{margin:0 !important;padding:0 !important;min-height:auto !important}
+  body>*:not(#print-area){display:none !important}
+  .bottom-nav,.topbar,.tabs,button,.toast,.overlay,.sheet,.lock-screen,
+  .photo-lightbox,#alerts-center{display:none !important}
+  #print-area{
+    display:block !important; position:static !important;
+    width:auto !important; max-width:none !important; margin:0 !important;
+    padding:0 !important; background:#ffffff !important;
+    background-image:none !important; color:#1a1a1a !important;
+    font-family:Tahoma,Arial,sans-serif; font-size:15px; line-height:1.9;
+    box-shadow:none !important; border:0 !important;
+  }
+  #print-area *,#print-area *::before,#print-area *::after{
+    background:transparent !important; background-image:none !important;
+    box-shadow:none !important; text-shadow:none !important;
+    color:#1a1a1a !important; border-color:#bbbbbb !important;
+    animation:none !important; transition:none !important; transform:none !important;
+  }
+  #print-area h1{font-size:26px;margin:10px 0 4px;color:#7a3b12 !important;break-after:avoid}
+  #print-area h2{font-size:19px;margin:18px 0 6px;color:#7a3b12 !important;
+    border-bottom:2px solid #d8c3a5 !important;padding-bottom:4px;break-after:avoid}
+  #print-area h3{break-after:avoid}
+  #print-area p,#print-area li{font-size:15px;line-height:1.9;orphans:3;widows:3}
+  #print-area ul,#print-area ol{margin:6px 0;padding-inline-start:1.4em}
+  #print-area .meta{font-size:13px;color:#555555 !important}
+  #print-area .print-head{
+    text-align:center;padding:12px;margin-bottom:14px;border-radius:12px;
+    background:#ffffff !important;border:1.5px dashed #b98a2f !important;
+    break-inside:avoid;
+  }
+  #print-area .print-shop{font-size:24px;font-weight:900;color:#7a3b12 !important}
+  #print-area .print-phone{font-size:15px;color:#444444 !important;margin-top:4px}
+  /* الصور تبقى ملونة بحجم معقول وبلا قص بين الصفحات */
+  #print-area img{
+    max-width:100% !important;height:auto !important;
+    -webkit-print-color-adjust:exact;print-color-adjust:exact;
+    break-inside:avoid;
+  }
+  #print-area .print-main-photo{display:block;width:78%;max-height:62mm;
+    object-fit:cover;border-radius:10px;margin:8px auto}
+  #print-area .print-step-photos{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+  #print-area .print-step-photo{margin:0;break-inside:avoid;text-align:center}
+  #print-area .print-step-photo img{width:100%;max-height:58mm;object-fit:cover;border-radius:8px}
+  #print-area .print-step-photo figcaption{font-size:13px;line-height:1.7;margin-top:4px;text-align:start}
+  /* ملصقات وQR */
+  #print-area .labels-sheet{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  #print-area .product-label{
+    border:2px dashed #b98a2f !important;border-radius:14px;padding:14px 18px;
+    text-align:center;background:#ffffff !important;break-inside:avoid;min-width:0;
+  }
+  #print-area .pl-shop{font-weight:800;color:#7a3b12 !important}
+  #print-area .pl-name{font-size:22px;font-weight:900;margin:4px 0}
+  #print-area .pl-price{font-size:19px;font-weight:900;color:#7a3b12 !important}
+  #print-area .pl-dates{color:#444444 !important;line-height:1.7;font-size:13px}
+  #print-area .print-qr{display:block;width:64mm;height:64mm;margin:10px auto}
+  a{color:#1a1a1a !important;text-decoration:none !important}
+}
