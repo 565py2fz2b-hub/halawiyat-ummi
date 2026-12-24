@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>دار موح 🍰</title>
 <meta name="description" content="وصفات حلويات جزائرية وعالمية، وصفات العائلة، حاسبة تكلفة وطلبات زبائن">
 <meta name="theme-color" content="#a34d1f">
@@ -16,6 +16,21 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* حرج للآيفون: الشريط السفلي ثابت أسفل الشاشة دائمًا حتى لو تأخرت ورقة الأنماط */
+.bottom-nav{display:none}
+@media (max-width:720px){
+  .bottom-nav{display:flex;position:fixed;left:0;right:0;bottom:0;width:100%;z-index:45;
+    padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));
+    transform:translateZ(0);-webkit-transform:translateZ(0)}
+  body{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+  main{padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))}
+}
+.card{display:flex;flex-direction:column;overflow:hidden}
+.card .art{order:0;flex:0 0 auto;width:100%}
+.card-body{order:1;flex:1 1 auto}
+.card .art img{width:100%;height:100%;object-fit:cover;display:block}
+</style>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -29,6 +44,7 @@
     </div>
   </div>
   <div class="topbar-actions">
+    <button id="alerts-bell" class="btn-ghost bell-btn" title="التنبيهات الذكية" aria-label="فتح التنبيهات الذكية">🔔<span id="alerts-count" class="bell-count hidden">0</span></button>
     <button id="font-toggle" class="btn-ghost" title="تكبير الخط" aria-label="تكبير الخط">🔤 خط عادي</button>
     <button id="theme-toggle" class="btn-ghost" title="الوضع الليلي" aria-label="تبديل الوضع الليلي">🌙</button>
     <button id="install-btn" class="btn-ghost hidden" title="تثبيت التطبيق">📲 ثبّتي التطبيق</button>
@@ -51,6 +67,8 @@
       <button data-shortcut="business"><span>💼</span>شغلي</button>
       <button data-shortcut="ai"><span>🤖</span>مساعد ذكي</button>
       <button data-shortcut="videos"><span>🎬</span>احفظي فيديو</button>
+      <button data-shortcut="seasonal"><span>🌙</span>موسمية وبوكسات</button>
+      <button data-shortcut="kitchen"><span>⏱️</span>كرونو ومؤقتات</button>
     </div>
   </section>
 
@@ -93,6 +111,9 @@
     <button data-tab="dz" class="tab">🇩🇿 جزائرية</button>
     <button data-tab="world" class="tab">🌍 عالمية</button>
     <button data-tab="savory" class="tab">🍕 مالحات</button>
+    <button data-tab="seasonal" class="tab">🌙 موسمية</button>
+    <button data-tab="kitchen" class="tab">⏱️ أدوات الطبخ</button>
+    <button data-tab="alerts" class="tab">🔔 التنبيهات</button>
     <button data-tab="fav" class="tab">❤️ المفضلة</button>
     <button data-tab="family" class="tab">👨‍👩‍👧 وصفات العائلة</button>
     <button data-tab="shopping" class="tab">🛒 قائمة التسوق</button>
@@ -107,6 +128,21 @@
     <button data-tab="more" class="tab">⚙️ المزيد</button>
   </nav>
 
+
+  <!-- وصفات موسمية وبوكسات -->
+  <section id="seasonal-view" class="panel hidden">
+    <h2>🌙 وصفات موسمية وبوكسات جاهزة</h2>
+    <p class="hint">وصفات رمضان والعيد والأعراس، مع بوكسات مقترحة للبيع. التواريخ الدينية تقريبية والهلال هو اللي يحسم.</p>
+    <div class="season-chips" role="group" aria-label="اختيار الموسم">
+      <button class="season-chip active" data-season-filter="">الكل</button>
+      <button class="season-chip" data-season-filter="ramadan">🌙 رمضان</button>
+      <button class="season-chip" data-season-filter="eid">🎉 عيد</button>
+      <button class="season-chip" data-season-filter="wedding">💍 أعراس</button>
+    </div>
+    <div id="season-boxes"></div>
+    <h3>وصفات الموسم</h3>
+  </section>
+
   <section id="grid" class="grid" aria-live="polite">
     <div class="card skeleton" aria-hidden="true"><div class="sk-art"></div><div class="sk-line w70"></div><div class="sk-line"></div><div class="sk-line w50"></div></div>
     <div class="card skeleton" aria-hidden="true"><div class="sk-art"></div><div class="sk-line w70"></div><div class="sk-line"></div><div class="sk-line w50"></div></div>
@@ -114,6 +150,76 @@
     <div class="card skeleton" aria-hidden="true"><div class="sk-art"></div><div class="sk-line w70"></div><div class="sk-line"></div><div class="sk-line w50"></div></div>
   </section>
   <p id="empty" class="empty hidden"></p>
+
+
+
+  <!-- مركز التنبيهات -->
+  <section id="alerts-view" class="panel hidden">
+    <h2>🔔 التنبيهات الذكية</h2>
+    <p class="hint">طلبات اليوم وغدًا والمتأخرة، المخزون، النسخة الاحتياطية، وتجهيز المواسم. تتجدد عند فتح التطبيق وعند تغيير بياناتك.</p>
+    <div id="alerts-list"></div>
+    <div class="more-block">
+      <h3>إعدادات التنبيه</h3>
+      <div id="alert-settings"></div>
+      <p class="hint">إشعارات المتصفح تصل والتطبيق مفتوح أو مثبّت وشغال في الخلفية حسب الجوال. الإشعار المضمون والتطبيق مسكر تمامًا يحتاج خادم دفع خاص، وهذا ماشي مفعّل هنا.</p>
+    </div>
+  </section>
+
+  <!-- أدوات الطبخ: كرونو ومؤقتات ومحولات -->
+  <section id="kitchen-view" class="panel hidden">
+    <h2>⏱️ أدوات الطبخ والكرونو</h2>
+    <div class="kitchen-grid">
+      <div class="more-block chrono-box">
+        <h3>⏱️ كرونومتر — chronomètre</h3>
+        <div id="chrono-display" class="chrono-display">00:00.0</div>
+        <div class="panel-actions">
+          <button id="chrono-start" class="btn-primary">▶ ابدئي</button>
+          <button id="chrono-lap" class="btn-soft">🏁 لفة</button>
+          <button id="chrono-reset" class="btn-soft danger">↺ صفّري</button>
+        </div>
+        <ol id="chrono-laps" class="chrono-laps"></ol>
+      </div>
+      <div class="more-block">
+        <h3>🔔 مؤقتات العد التنازلي</h3>
+        <div class="timer-quick" aria-label="مؤقتات سريعة">
+          <button class="btn-soft" data-quick-timer="5">5 دقائق</button>
+          <button class="btn-soft" data-quick-timer="10">10 دقائق</button>
+          <button class="btn-soft" data-quick-timer="15">15 دقيقة</button>
+          <button class="btn-soft" data-quick-timer="30">30 دقيقة</button>
+        </div>
+        <div class="form-row" style="margin-top:12px">
+          <label>اسم المؤقت<input id="kitchen-timer-name" class="wiz-input"></label>
+          <label>الدقائق<input id="kitchen-timer-min" type="number" min="0.1" step="any" class="wiz-input" value="10"></label>
+          <label>صوت التنبيه<select id="kitchen-timer-sound" class="wiz-input">
+            <option value="bell">جرس</option><option value="soft">هادئ</option><option value="alarm">منبه قوي</option>
+          </select></label>
+        </div>
+        <button id="kitchen-timer-add" class="btn-primary big">➕ شغّلي المؤقت</button>
+        <div id="kitchen-timers" class="kitchen-timers"></div>
+      </div>
+      <div class="more-block">
+        <h3>🥄 محولات مطبخ سريعة</h3>
+        <div class="form-row">
+          <label>الكمية<input id="conv-qty" type="number" min="0" step="any" class="wiz-input" value="250"></label>
+          <label>من<select id="conv-from" class="wiz-input">
+            <option value="g-flour">غرام دقيق</option><option value="g-semolina">غرام سميد</option>
+            <option value="g-sugar">غرام سكر</option><option value="g-butter">غرام زبدة/سمن</option>
+            <option value="ml">مل سائل</option><option value="cup">كوب</option><option value="tbsp">ملعقة كبيرة</option>
+          </select></label>
+        </div>
+        <div id="conv-result" class="conv-result" aria-live="polite"></div>
+        <div class="form-row" style="margin-top:14px">
+          <label>حرارة الفور العادي °C<input id="oven-temp" type="number" class="wiz-input" value="180"></label>
+          <label>قالب أصلي — قطر/طول سم<input id="pan-from-a" type="number" min="1" step="any" class="wiz-input" value="22"></label>
+          <label>عرضه إن كان مستطيلًا سم<input id="pan-from-b" type="number" min="0" step="any" class="wiz-input" value="0"></label>
+          <label>قالب جديد — قطر/طول سم<input id="pan-to-a" type="number" min="1" step="any" class="wiz-input" value="26"></label>
+          <label>عرضه إن كان مستطيلًا سم<input id="pan-to-b" type="number" min="0" step="any" class="wiz-input" value="0"></label>
+        </div>
+        <div id="oven-pan-result" class="conv-result" aria-live="polite"></div>
+        <p class="hint">إلا خليتي العرض 0، الحساب يكون لقالب دائري بالقطر المكتوب.</p>
+      </div>
+    </div>
+  </section>
 
   <!-- قائمة التسوق -->
   <section id="shopping-view" class="panel hidden">
@@ -329,6 +435,10 @@
         <li><b>مكتبة فيديوهاتي:</b> احفظي فيديوهات تيك توك ويوتيوب وفيسبوك اللي تعجبك.</li>
         <li><b>مساعد الشيف الذكي:</b> اسأليه على الوصفات والتسعير وإعلانات البيع.</li>
         <li><b>أسرار الشيف:</b> نصائح المحترفين في البيع والتغليف والحفظ.</li>
+        <li><b>موسمية:</b> وصفات رمضان والعيد والأعراس وبوكسات جاهزة للبيع.</li>
+        <li><b>التنبيهات:</b> طلبات ومخزون ومواسم، باش ما يفوتك حتى شيء.</li>
+        <li><b>أدوات الطبخ:</b> كرونو ومؤقتات ومحولات مقادير وحرارة وقوالب.</li>
+        <li><b>حسابي والمزامنة:</b> اختيارية، تحفظ نسخة مشفرة من بياناتك باش تفتحيها من جهاز آخر.</li>
       </ul>
     </div>
     <div class="more-block">
@@ -337,6 +447,11 @@
       <button id="install-btn-2" class="btn-primary hidden">📲 ثبّتي التطبيق الآن</button>
       <p class="hint">📱 أندرويد: من قائمة المتصفح ⋮ اختاري «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».<br>
       🍎 آيفون: في سفاري اضغطي زر المشاركة ⬆ ثم «إضافة إلى الشاشة الرئيسية».</p>
+    </div>
+
+    <div class="more-block" id="sync-block">
+      <h3>☁️ حسابي والمزامنة</h3>
+      <div id="sync-ui"></div>
     </div>
     <div class="more-block">
       <h3>💾 النسخة الاحتياطية</h3>

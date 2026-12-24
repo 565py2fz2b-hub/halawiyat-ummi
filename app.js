@@ -71,6 +71,7 @@ function recipeMatches(recipe, tab, query, favorites) {
   else if (tab === "world" || tab === "savory") { if (recipe.category !== tab || recipe.family) return false; }
   else if (tab === "fav") { if (!favorites.includes(recipe.id)) return false; }
   else if (tab === "family") { if (!recipe.family) return false; }
+  else if (tab === "seasonal") { if (!(recipe.seasons || []).length) return false; }
   if (query) {
     const hay = normalizeArabic(recipe.name + " " + (recipe.desc || "") + " " +
       recipe.ingredients.map(i => i[2]).join(" "));
@@ -171,7 +172,8 @@ function makeBackup(data, now) {
     orders: data.orders || [], costs: data.costs || {},
     notes: data.notes || {}, shopping: data.shopping || [],
     catalog: data.catalog || {}, customers: data.customers || [],
-    inventory: data.inventory || [], shop: data.shop || {}, videos: data.videos || []
+    inventory: data.inventory || [], shop: data.shop || {}, videos: data.videos || [],
+    alertSettings: data.alertSettings || {}
   };
 }
 function validateBackup(obj) {
@@ -484,8 +486,267 @@ const RECIPE_JSON_INSTRUCTION = "\n\nأجب بوصفة كاملة بصيغة JSO
   '"steps":["خطوة 1","خطوة 2"],"secrets":["سر صغير"]}' +
   " والمكون غير الأساسي (تزيين/نكهة/إضافة ذوق) علّمه اختياريًا هكذا: " +
   '[50,"غ","فستق للتزيين",{"optional":true,"note":"للتزيين برك، الوصفة تنجح بلاه"}]';
+// ===== موسمية وبوكسات وتنبيهات وكرونو ومزامنة (منطق نقي) =====
+const SEASON_LABELS = { ramadan: "🌙 رمضان", eid: "🎉 عيد", wedding: "💍 أعراس" };
+const SEASONAL_BOXES = [
+  { id: "box-ramadan", name: "بوكس رمضان", season: "ramadan",
+    desc: "تشكيلة سهرة رمضانية: قطايف وزلابية وصامصة وقلب اللوز.",
+    items: [["qatayef", 12], ["zlabia", 10], ["samsa", 12], ["kalb-ellouz", 8]] },
+  { id: "box-eid", name: "بوكس عيد", season: "eid",
+    desc: "تشكيلة عيد للضيوف: معمول وتشاراك وغريبية وصابلي وحلوة الطابع.",
+    items: [["maamoul", 16], ["tcharak", 10], ["ghribia", 12], ["sable", 14], ["halwat-ettaba", 12]] },
+  { id: "box-wedding", name: "بوكس عرس بريستيج", season: "wedding",
+    desc: "قطع بريستيج للأعراس: بقلاوة وعرايش ومخبز ودزيريات وكعب غزال.",
+    items: [["baklawa", 12], ["arayech", 10], ["mkhabez", 10], ["dziriyat", 12], ["kaab-el-ghazal", 12]] }
+];
+function boxPlan(box, recipes, costs) {
+  const byId = {}; (recipes || []).forEach(r => { byId[r.id] = r; });
+  let totalPieces = 0, knownCost = 0, knownSell = 0, missingCost = [];
+  const lines = (box.items || []).map(([id, pieces]) => {
+    const r = byId[id];
+    if (!r) return { id, pieces, missingRecipe: true };
+    const perBatch = (r.yield && r.yield.pieces) || r.servings || 1;
+    const batches = Math.ceil(pieces / perBatch);
+    totalPieces += pieces;
+    const c = costs && costs[id];
+    let lineCost = null, lineSell = null;
+    if (c) {
+      const res = calcCost(includedCostPrices(r, c), c.extra, c.margin, c.pieces);
+      if (res.batch > 0) {
+        // تكلفة الحبة من الحاسبة × حبات البوكس، لا دفعات كاملة زائدة
+        lineCost = res.perPiece * pieces; lineSell = res.sellPerPiece * pieces;
+        knownCost += lineCost; knownSell += lineSell;
+      }
+    }
+    if (lineCost === null) missingCost.push(r.name);
+    return { id, name: r.name, pieces, batches, perBatch, lineCost, lineSell };
+  });
+  return { lines, totalPieces, knownCost, knownSell, missingCost,
+    completeCost: missingCost.length === 0 && knownCost > 0 };
+}
+// تواريخ موسمية تقريبية (الهلال يحسم) — تُحدّث من المصادر في SOURCES.md
+const SEASON_DATES = [
+  { id: "ramadan-2027", season: "ramadan", name: "رمضان", date: "2027-02-08" },
+  { id: "eid-fitr-2027", season: "eid", name: "عيد الفطر", date: "2027-03-09" },
+  { id: "eid-adha-2027", season: "eid", name: "عيد الأضحى", date: "2027-05-16" }
+];
+function daysBetweenISO(fromISO, toISO) {
+  const a = Date.parse(fromISO + "T00:00:00Z"), b = Date.parse(toISO + "T00:00:00Z");
+  if (isNaN(a) || isNaN(b)) return NaN;
+  return Math.round((b - a) / 86400000);
+}
+function upcomingSeasons(todayISO, prepDays) {
+  const prep = Math.max(0, parseInt(prepDays) || 21);
+  return SEASON_DATES.map(s => Object.assign({}, s, { daysLeft: daysBetweenISO(todayISO, s.date) }))
+    .filter(s => s.daysLeft >= -3 && s.daysLeft <= prep)
+    .sort((a, b) => a.daysLeft - b.daysLeft);
+}
+const DEFAULT_ALERT_SETTINGS = {
+  orders: true, late: true, stock: true, backup: true, seasons: true,
+  browserNotify: false, reminderTime: "08:00", seasonPrepDays: 21, stockWarnFactor: 1.5
+};
+function smartAlerts(input) {
+  const o = input || {}, settings = Object.assign({}, DEFAULT_ALERT_SETTINGS, o.settings || {});
+  const orders = o.orders || [], inventory = o.inventory || [];
+  const today = o.today, tomorrow = o.tomorrow, out = [];
+  const open = orders.filter(x => x.status !== "تم التسليم");
+  if (settings.late) {
+    const late = open.filter(x => x.date && x.date < today);
+    if (late.length) out.push({ id: "late", kind: "urgent", tab: "orders",
+      title: `⏰ ${late.length} طلب فات تاريخ تسليمه`,
+      text: late.slice(0, 4).map(x => `${x.customer} — ${x.recipe} (${x.date})`).join("، ") });
+  }
+  if (settings.orders) {
+    const dueToday = open.filter(x => x.date === today);
+    const dueTomorrow = open.filter(x => x.date === tomorrow);
+    if (dueToday.length) out.push({ id: "due-today", kind: "urgent", tab: "orders",
+      title: `📦 ${dueToday.length} طلب تسليمه اليوم`,
+      text: dueToday.map(x => `${x.customer} — ${x.recipe}`).join("، ") });
+    if (dueTomorrow.length) out.push({ id: "due-tomorrow", kind: "info", tab: "orders",
+      title: `📅 ${dueTomorrow.length} طلب تسليمه غدًا`,
+      text: dueTomorrow.map(x => `${x.customer} — ${x.recipe}`).join("، ") + ". جهّزي المكونات من اليوم." });
+  }
+  if (settings.stock) {
+    const factor = Math.max(1, parseFloat(settings.stockWarnFactor) || 1.5);
+    const low = inventory.filter(i => (parseFloat(i.qty) || 0) <= (parseFloat(i.alertAt) || 0));
+    const near = inventory.filter(i => {
+      const q = parseFloat(i.qty) || 0, a = parseFloat(i.alertAt) || 0;
+      return a > 0 && q > a && q <= a * factor;
+    });
+    if (low.length) out.push({ id: "stock-low", kind: "warn", tab: "business",
+      title: "⚠️ مخزون وصل لحد التنبيه",
+      text: low.map(i => `${i.name} (${i.qty} ${i.unit})`).join("، ") });
+    if (near.length) out.push({ id: "stock-near", kind: "info", tab: "business",
+      title: "🧺 مخزون قارب يخلص",
+      text: near.map(i => `${i.name} (${i.qty} ${i.unit})`).join("، ") + ". زيديهم لقائمة التسوق." });
+  }
+  if (settings.backup) {
+    const last = o.lastBackupISO ? Date.parse(o.lastBackupISO) : NaN;
+    const now = o.now ? o.now.getTime() : Date.now();
+    const days = isNaN(last) ? Infinity : Math.floor((now - last) / 86400000);
+    if (days >= 14) out.push({ id: "backup", kind: "info", tab: "more",
+      title: "💾 النسخة الاحتياطية قديمة",
+      text: isNaN(last) ? "ما درتيش نسخة احتياطية بعد. نزّلي وحدة من «المزيد» باش تحفظي وصفاتك وطلباتك."
+        : `فاتو ${days} يوم على آخر نسخة احتياطية. نزّلي نسخة جديدة من «المزيد».` });
+  }
+  if (settings.seasons) {
+    upcomingSeasons(today, settings.seasonPrepDays).forEach(s => {
+      out.push({ id: "season-" + s.id, kind: s.daysLeft <= 7 ? "warn" : "info", tab: "seasonal",
+        title: s.daysLeft > 0 ? `${SEASON_LABELS[s.season] || "🌙"} ${s.name} قرب: بقاو نحو ${s.daysLeft} يوم`
+          : s.daysLeft === 0 ? `${SEASON_LABELS[s.season] || "🌙"} ${s.name} اليوم تقريبًا`
+          : `${SEASON_LABELS[s.season] || "🌙"} ${s.name} بدا تقريبًا`,
+        text: `التاريخ المتوقع نحو ${s.date}، والهلال هو اللي يحسم. شوفي وصفات الموسم والبوكسات وجهّزي مكوناتك وأسعارك من دروك.` });
+    });
+  }
+  const rank = { urgent: 0, warn: 1, info: 2 };
+  return out.sort((a, b) => (rank[a.kind] ?? 3) - (rank[b.kind] ?? 3));
+}
+// استخراج أوقات خطوة الطبخ: دقائق/ساعات/ثواني ونطاقات ونصف/ربع ساعة
+function extractStepTimers(text) {
+  const s = String(text || "").replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
+  const out = [], seen = new Set();
+  const add = (seconds, label) => {
+    seconds = Math.round(seconds);
+    if (seconds > 0 && seconds <= 12 * 3600 && !seen.has(seconds)) {
+      seen.add(seconds); out.push({ seconds, label });
+    }
+  };
+  if (/ساعة ونصف|ساعه ونصف/.test(s)) add(5400, "ساعة ونصف");
+  if (/نصف ساعة|نص ساعة/.test(s)) add(1800, "نصف ساعة");
+  if (/ربع ساعة/.test(s)) add(900, "ربع ساعة");
+  if (/ثلاثة أرباع الساعة|ثلاث ارباع الساعة/.test(s)) add(2700, "ثلاثة أرباع الساعة");
+  const range = /(\d+(?:[.,]\d+)?)\s*(?:-|–|إلى|الى|حتى)\s*(\d+(?:[.,]\d+)?)\s*(ساعة|ساعات|دقيقة|دقائق|دقايق|ثانية|ثواني)/g;
+  let m;
+  while ((m = range.exec(s))) {
+    const unit = /ساعة|ساعات/.test(m[3]) ? 3600 : /ثانية|ثواني/.test(m[3]) ? 1 : 60;
+    const hi = parseFloat(m[2].replace(",", ".")) * unit;
+    add(hi, m[0].trim() + " (نأخذ الأطول)");
+  }
+  const single = /(\d+(?:[.,]\d+)?)\s*(ساعة|ساعات|دقيقة|دقائق|دقايق|ثانية|ثواني)/g;
+  while ((m = single.exec(s))) {
+    const unit = /ساعة|ساعات/.test(m[2]) ? 3600 : /ثانية|ثواني/.test(m[2]) ? 1 : 60;
+    add(parseFloat(m[1].replace(",", ".")) * unit, m[0].trim());
+  }
+  if (/(^|\s)ساعة(\s|$|[.،])/.test(s) && !/\d\s*ساعة/.test(s) &&
+      !/(نصف|نص|ربع|أرباع|ارباع)\s+(ال)?ساعة/.test(s) && !/ساعة ونصف/.test(s))
+    add(3600, "ساعة");
+  return out.slice(0, 4);
+}
+function formatClock(seconds, tenths) {
+  const total = Math.max(0, Math.floor(seconds));
+  const h = Math.floor(total / 3600), m = Math.floor((total % 3600) / 60), sec = total % 60;
+  const base = (h ? String(h).padStart(2, "0") + ":" : "") +
+    String(m).padStart(2, "0") + ":" + String(sec).padStart(2, "0");
+  return tenths ? base + "." + Math.floor((seconds - total) * 10) : base;
+}
+// محولات مطبخ
+const KITCHEN_CUP_GRAMS = { "g-flour": ["دقيق", 120], "g-semolina": ["سميد", 160],
+  "g-sugar": ["سكر", 200], "g-butter": ["زبدة/سمن", 220] };
+function kitchenConvert(qty, from) {
+  const q = parseFloat(qty) || 0;
+  if (q <= 0) return "اكتبي كمية أكبر من صفر.";
+  if (KITCHEN_CUP_GRAMS[from]) {
+    const [name, perCup] = KITCHEN_CUP_GRAMS[from];
+    return `${formatQty(q, "غ")} غ ${name} ≈ ${formatQty(q / perCup, "كوب")} كوب ≈ ${formatQty(q / (perCup / 16), "ملعقة")} ملعقة كبيرة.`;
+  }
+  if (from === "ml") return `${formatQty(q, "مل")} مل ≈ ${formatQty(q / 240, "كوب")} كوب ≈ ${formatQty(q / 15, "ملعقة")} ملعقة كبيرة ≈ ${formatQty(q / 5, "ملعقة")} ملعقة صغيرة.`;
+  if (from === "cup") return `${formatQty(q, "كوب")} كوب = ${formatQty(q * 240, "مل")} مل = ${formatQty(q * 16, "ملعقة")} ملعقة كبيرة. بالغرام يتبدل حسب المكون: دقيق ${formatQty(q * 120, "غ")} غ، سميد ${formatQty(q * 160, "غ")} غ، سكر ${formatQty(q * 200, "غ")} غ.`;
+  if (from === "tbsp") return `${formatQty(q, "ملعقة")} ملعقة كبيرة = ${formatQty(q * 15, "مل")} مل = ${formatQty(q * 3, "ملعقة")} ملعقة صغيرة.`;
+  return "";
+}
+function ovenConvert(celsius) {
+  const c = parseFloat(celsius);
+  if (isNaN(c)) return "";
+  const fan = c - 20;
+  const gasTable = [[120, "½"], [140, "1"], [150, "2"], [160, "3"], [180, "4"], [190, "5"], [200, "6"], [220, "7"], [230, "8"], [250, "9"]];
+  let gas = gasTable[0][1], best = Infinity;
+  gasTable.forEach(([t, g]) => { if (Math.abs(t - c) < best) { best = Math.abs(t - c); gas = g; } });
+  return `فور عادي ${Math.round(c)}° = فور بالمروحة نحو ${Math.round(fan)}° = غاز مارك ${gas} تقريبًا.`;
+}
+function panArea(a, b) {
+  const x = parseFloat(a) || 0, y = parseFloat(b) || 0;
+  if (x <= 0) return 0;
+  return y > 0 ? x * y : Math.PI * Math.pow(x / 2, 2);
+}
+function panScale(fromA, fromB, toA, toB) {
+  const from = panArea(fromA, fromB), to = panArea(toA, toB);
+  if (!from || !to) return null;
+  return { ratio: to / from, fromArea: from, toArea: to };
+}
+// ===== مزامنة مشفرة (Supabase اختياري) — منطق قابل للاختبار =====
+function syncBundle(data, updatedAt) {
+  return { app: "dar-mouh", version: 2, updatedAt: updatedAt || new Date().toISOString(), data: data || {} };
+}
+function chooseSync(localUpdatedAt, remoteUpdatedAt, lastSyncedAt) {
+  const local = Date.parse(localUpdatedAt || "") || 0;
+  const remote = Date.parse(remoteUpdatedAt || "") || 0;
+  const last = Date.parse(lastSyncedAt || "") || 0;
+  if (!remote) return { action: "upload", conflict: false };
+  if (!local) return { action: "download", conflict: false };
+  const localChanged = local > last, remoteChanged = remote > last;
+  if (localChanged && remoteChanged && local !== remote)
+    return { action: local > remote ? "upload" : "download", conflict: true };
+  if (remote > local) return { action: "download", conflict: false };
+  if (local > remote) return { action: "upload", conflict: false };
+  return { action: "none", conflict: false };
+}
+function bytesToBase64(bytes) {
+  let bin = "";
+  bytes.forEach(b => { bin += String.fromCharCode(b); });
+  return btoa(bin);
+}
+function base64ToBytes(text) {
+  const bin = atob(String(text || ""));
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+async function deriveSyncKey(secret, saltBytes) {
+  const material = await crypto.subtle.importKey("raw",
+    new TextEncoder().encode(String(secret || "")), "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey(
+    { name: "PBKDF2", salt: saltBytes, iterations: 150000, hash: "SHA-256" },
+    material, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+}
+async function encryptSyncBundle(bundle, secret) {
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const key = await deriveSyncKey(secret, salt);
+  const cipher = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key,
+    new TextEncoder().encode(JSON.stringify(bundle)));
+  return { v: 1, alg: "AES-GCM", updatedAt: bundle.updatedAt,
+    salt: bytesToBase64(salt), iv: bytesToBase64(iv),
+    cipher: bytesToBase64(new Uint8Array(cipher)) };
+}
+async function decryptSyncBundle(envelope, secret) {
+  if (!envelope || envelope.alg !== "AES-GCM" || !envelope.cipher)
+    throw new Error("بيانات المزامنة غير مفهومة.");
+  const key = await deriveSyncKey(secret, base64ToBytes(envelope.salt));
+  let plain;
+  try {
+    plain = await crypto.subtle.decrypt(
+      { name: "AES-GCM", iv: base64ToBytes(envelope.iv) }, key, base64ToBytes(envelope.cipher));
+  } catch (e) {
+    throw new Error("رمز المزامنة غير صحيح، ما قدرناش نفكو التشفير.");
+  }
+  const bundle = JSON.parse(new TextDecoder().decode(plain));
+  if (!bundle || bundle.app !== "dar-mouh" || !bundle.data)
+    throw new Error("حزمة المزامنة ليست من دار موح.");
+  return bundle;
+}
+async function syncRowId(secret) {
+  const buf = await crypto.subtle.digest("SHA-256",
+    new TextEncoder().encode("dar-mouh-sync:" + String(secret || "")));
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+}
+function supabaseSyncUrl(projectUrl, rowId) {
+  const base = String(projectUrl || "").trim().replace(/\/+$/, "");
+  return base + "/rest/v1/dar_mouh_sync" +
+    (rowId ? "?id=eq." + encodeURIComponent(rowId) + "&select=payload,updated_at" : "?on_conflict=id");
+}
+
 if (typeof module !== "undefined" && module.exports) {
-  module.exports = { searchSuggestions, pushRecent, FONT_LEVELS, ingOptional, ingNote, copyIngredient, includedCostPrices, normalizeArabic, scaleQty, formatQty, parseIngredientLine, recipeMatches, convertApprox, calcCost, sortOrders, deliveredTotal, applyFilters, recipeOfDay, ordersStats, catalogText, makeBackup, validateBackup, imageSizePlan, cloneToFamily, monthlySales, topEntries, invoiceTotals, isValidPin, lowStockItems, suggestByIngredients, bigOrderPlan, productionPlan, substitutesFor, smartPrice, remindersList, SUBSTITUTES, GEMINI_MODELS, buildGeminiRequest, aiErrorMessage, parseRecipeJSON, geminiFetch, detectPlatform, extractSharedUrl, searchVideos, RECIPE_JSON_INSTRUCTION };
+  module.exports = { searchSuggestions, pushRecent, FONT_LEVELS, ingOptional, ingNote, copyIngredient, includedCostPrices, normalizeArabic, scaleQty, formatQty, parseIngredientLine, recipeMatches, convertApprox, calcCost, sortOrders, deliveredTotal, applyFilters, recipeOfDay, ordersStats, catalogText, makeBackup, validateBackup, imageSizePlan, cloneToFamily, monthlySales, topEntries, invoiceTotals, isValidPin, lowStockItems, suggestByIngredients, bigOrderPlan, productionPlan, substitutesFor, smartPrice, remindersList, SUBSTITUTES, GEMINI_MODELS, buildGeminiRequest, aiErrorMessage, parseRecipeJSON, geminiFetch, detectPlatform, extractSharedUrl, searchVideos, RECIPE_JSON_INSTRUCTION, SEASON_LABELS, SEASONAL_BOXES, boxPlan, SEASON_DATES, daysBetweenISO, upcomingSeasons, DEFAULT_ALERT_SETTINGS, smartAlerts, extractStepTimers, formatClock, kitchenConvert, ovenConvert, panArea, panScale, syncBundle, chooseSync, encryptSyncBundle, decryptSyncBundle, syncRowId, supabaseSyncUrl };
 }
 
 // ===== رسم SVG توضيحي لكل وصفة (بدون صور خارجية) =====
@@ -533,11 +794,20 @@ if (typeof document !== "undefined") {
     production: "halawiyat_production_done", lastBackup: "halawiyat_last_backup",
     pantry: "halawiyat_pantry", videos: "halawiyat_videos",
     font: "halawiyat_font_level",
-    recentSearches: "halawiyat_recent_searches", recentRecipes: "halawiyat_recent_recipes"
+    recentSearches: "halawiyat_recent_searches", recentRecipes: "halawiyat_recent_recipes",
+    alertSettings: "dar_mouh_alert_settings", notified: "dar_mouh_notified_alerts",
+    syncConfig: "dar_mouh_sync_config", syncMeta: "dar_mouh_sync_meta"
   };
   const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch { return d; } };
+  let syncApplying = false;
   const save = (k, v) => {
-    try { localStorage.setItem(k, JSON.stringify(v)); return true; }
+    try {
+      localStorage.setItem(k, JSON.stringify(v));
+      const noSync = [LS.syncConfig, LS.syncMeta, LS.pin, LS.theme, LS.font,
+        LS.recentSearches, LS.recentRecipes, LS.notified];
+      if (!syncApplying && !noSync.includes(k) && typeof markSyncDirty === "function") markSyncDirty();
+      return true;
+    }
     catch (e) {
       alert("امتلأت ذاكرة الجوال المخصصة للتطبيق 😔\nاحذفي بعض الوصفات المصورة القديمة أو نزّلي نسخة احتياطية ثم احذفي ما لا تحتاجينه.");
       return false;
@@ -555,6 +825,8 @@ if (typeof document !== "undefined") {
   let inventory = load(LS.inventory, []);
   let shop = load(LS.shop, { name: "دار موح", phone: "" });
   if (!shop.name || shop.name === "دار موح") { shop.name = "دار موح"; save(LS.shop, shop); }
+  let alertSettings = Object.assign({}, DEFAULT_ALERT_SETTINGS, load(LS.alertSettings, {}));
+  let seasonFilter = "";
   const money = v => formatQty(Math.round(v), "دج") + " دج";
   let tab = "all", query = "";
   let filters = { time: "", difficulty: "", sale: "", sort: "" };
@@ -614,12 +886,19 @@ if (typeof document !== "undefined") {
   }
 
   // --- وصفة اليوم ---
+  function currentAlerts() {
+    return smartAlerts({ orders, inventory, lastBackupISO: load(LS.lastBackup, ""),
+      today: new Date().toISOString().slice(0, 10),
+      tomorrow: new Date(Date.now() + 86400000).toISOString().slice(0, 10),
+      now: new Date(), settings: alertSettings });
+  }
   function renderReminders() {
-    const list = remindersList(orders, inventory, load(LS.lastBackup, ""),
-      new Date().toISOString().slice(0, 10),
-      new Date(Date.now() + 86400000).toISOString().slice(0, 10), new Date());
-    $("reminders").innerHTML = list.map(r =>
-      `<div class="reminder ${r.kind}">${esc(r.text)}</div>`).join("");
+    const list = currentAlerts();
+    $("reminders").innerHTML = list.slice(0, 4).map(r =>
+      `<button class="reminder ${r.kind}" data-alert-tab="${r.tab || "alerts"}"><b>${esc(r.title)}</b><span>${esc(r.text)}</span></button>`).join("");
+    const badge = $("alerts-count");
+    if (badge) { badge.textContent = String(list.length); badge.classList.toggle("hidden", !list.length); }
+    maybeBrowserNotify(list);
   }
   let recentRecipes = load(LS.recentRecipes, []);
   function renderRecentViewed() {
@@ -660,7 +939,7 @@ if (typeof document !== "undefined") {
 
   // --- الشبكة ---
   function render() {
-    const isPanel = ["shopping", "orders", "secrets", "catalog", "more", "business", "pantry", "bigorder", "ai", "videos"].includes(tab);
+    const isPanel = ["shopping", "orders", "secrets", "catalog", "more", "business", "pantry", "bigorder", "ai", "videos", "kitchen", "alerts"].includes(tab);
     $("shopping-view").classList.toggle("hidden", tab !== "shopping");
     $("orders-view").classList.toggle("hidden", tab !== "orders");
     $("secrets-view").classList.toggle("hidden", tab !== "secrets");
@@ -671,6 +950,9 @@ if (typeof document !== "undefined") {
     $("ai-view").classList.toggle("hidden", tab !== "ai");
     $("videos-view").classList.toggle("hidden", tab !== "videos");
     $("more-view").classList.toggle("hidden", tab !== "more");
+    $("seasonal-view").classList.toggle("hidden", tab !== "seasonal");
+    $("kitchen-view").classList.toggle("hidden", tab !== "kitchen");
+    $("alerts-view").classList.toggle("hidden", tab !== "alerts");
     $("grid").classList.toggle("hidden", isPanel);
     document.querySelector(".search-row").classList.toggle("hidden", isPanel);
     $("filters").classList.toggle("hidden", isPanel);
@@ -685,11 +967,15 @@ if (typeof document !== "undefined") {
     if (tab === "bigorder") { renderBigOrder(); $("empty").classList.add("hidden"); return; }
     if (tab === "ai") { renderAI(); $("empty").classList.add("hidden"); return; }
     if (tab === "videos") { renderVideos(); $("empty").classList.add("hidden"); return; }
-    if (tab === "more") { $("empty").classList.add("hidden"); return; }
-    const list = applyFilters(allRecipes().filter(r => recipeMatches(r, tab, query, favorites)), filters);
+    if (tab === "more") { renderSyncUI(); $("empty").classList.add("hidden"); return; }
+    if (tab === "kitchen") { $("empty").classList.add("hidden"); return; }
+    if (tab === "alerts") { renderAlertsCenter(); $("empty").classList.add("hidden"); return; }
+    if (tab === "seasonal") renderSeasonalBoxes();
+    let list = applyFilters(allRecipes().filter(r => recipeMatches(r, tab, query, favorites)), filters);
+    if (tab === "seasonal" && seasonFilter) list = list.filter(r => (r.seasons || []).includes(seasonFilter));
     $("grid").innerHTML = list.map(r => `
       <article class="card">
-        <div class="art">${recipeArtHTML(r)}${r.secretBadge ? `<span class="secret-badge">🤫 وصفة سرية</span>` : ""}${r.trending ? `<span class="trending-badge">🔥 رائجة</span>` : ""}</div>
+        <div class="art">${recipeArtHTML(r)}${r.secretBadge ? `<span class="secret-badge">🤫 وصفة سرية</span>` : ""}${r.trending ? `<span class="trending-badge">🔥 رائجة</span>` : ""}${(r.seasons || []).length ? `<span class="season-badge">${r.seasons.map(x => SEASON_LABELS[x] || x).join(" · ")}</span>` : ""}</div>
         <div class="card-body">
           <h3>${esc(r.name)}</h3>
           <p class="desc">${esc(r.desc || "وصفة من وصفات العائلة، محفوظة بحب.")}</p>
@@ -850,7 +1136,7 @@ if (typeof document !== "undefined") {
       <div class="detail-art">${recipeArtHTML(r)}${r.secretBadge ? `<span class="secret-badge">🤫 وصفة سرية</span>` : ""}${r.trending ? `<span class="trending-badge">🔥 رائجة</span>` : ""}</div>
       <h2>${esc(r.name)}</h2>
       <p class="desc" style="color:var(--muted);line-height:1.8">${esc(r.desc || "وصفة من وصفات العائلة.")}</p>
-      <div class="meta"><span>${catLabel(r)}</span><span>⏱ ${r.time} دقيقة</span><span>📊 ${esc(r.difficulty)}</span></div>
+      <div class="meta"><span>${catLabel(r)}</span><span>⏱ ${r.time} دقيقة</span><span>📊 ${esc(r.difficulty)}</span>${(r.seasons || []).map(x => `<span>${SEASON_LABELS[x] || esc(x)}</span>`).join("")}</div>
       <div class="servings-row">
         <strong>👥 عدد الأشخاص:</strong>
         <button class="stepper" id="srv-minus" aria-label="إنقاص">−</button>
@@ -1207,12 +1493,14 @@ if (typeof document !== "undefined") {
   });
 
   // --- وضع الطبخ والمؤقت ---
-  function beep() {
+  function beep(kind) {
+    const freq = kind === "soft" ? 620 : kind === "alarm" ? 1180 : 880;
+    const hits = kind === "soft" ? [0, .5] : kind === "alarm" ? [0, .3, .6, .9, 1.2] : [0, .45, .9];
     try {
       const ctx = new (window.AudioContext || window.webkitAudioContext)();
-      [0, .45, .9].forEach(t => {
+      hits.forEach(t => {
         const o = ctx.createOscillator(), g = ctx.createGain();
-        o.frequency.value = 880; o.connect(g); g.connect(ctx.destination);
+        o.frequency.value = freq; o.connect(g); g.connect(ctx.destination);
         g.gain.setValueAtTime(.25, ctx.currentTime + t);
         g.gain.exponentialRampToValueAtTime(.001, ctx.currentTime + t + .4);
         o.start(ctx.currentTime + t); o.stop(ctx.currentTime + t + .42);
@@ -1248,7 +1536,9 @@ if (typeof document !== "undefined") {
     $("cook-content").innerHTML = `
       <h2>👩‍🍳 ${esc(r.name)} — وضع الطبخ</h2>
       <div class="cook-step-num" id="cook-num"></div>
+      <div class="cook-progress" aria-hidden="true"><span id="cook-progress-bar"></span></div>
       <div class="cook-step" id="cook-step"></div>
+      <div id="cook-step-timers" class="cook-step-timers"></div>
       <div class="cook-nav">
         <button class="btn-soft" id="cook-prev">⬅ السابق</button>
         <button class="btn-soft" id="cook-speak">🔊 اقرئي لي الخطوة</button>
@@ -1281,6 +1571,13 @@ if (typeof document !== "undefined") {
       $("cook-num").textContent = `الخطوة ${cookStep + 1} من ${r.steps.length}`;
       $("cook-step").textContent = r.steps[cookStep];
       $("cook-prev").disabled = cookStep === 0;
+      $("cook-progress-bar").style.width = Math.round((cookStep + 1) / r.steps.length * 100) + "%";
+      const found = extractStepTimers(r.steps[cookStep]);
+      $("cook-step-timers").innerHTML = found.map(t =>
+        `<button class="btn-primary" data-step-timer="${t.seconds}" data-step-label="${esc(t.label)}">⏲ شغّلي مؤقت هذي الخطوة (${esc(t.label)})</button>`).join("");
+      $("cook-step-timers").querySelectorAll("[data-step-timer]").forEach(b =>
+        b.addEventListener("click", () =>
+          startKitchenTimer("خطوة " + (cookStep + 1) + " — " + r.name, parseInt(b.dataset.stepTimer), "bell", $("mt-list"))));
       $("cook-next").textContent = cookStep === r.steps.length - 1 ? "🎉 بالهناء والشفاء!" : "التالي ➡";
     };
     show();
@@ -1716,7 +2013,7 @@ if (typeof document !== "undefined") {
 
   // --- النسخة الاحتياطية ---
   $("backup-export").addEventListener("click", () => {
-    const data = makeBackup({ family: familyRecipes, favorites, orders, costs, notes, shopping, catalog, customers, inventory, shop, videos }, new Date());
+    const data = makeBackup({ family: familyRecipes, favorites, orders, costs, notes, shopping, catalog, customers, inventory, shop, videos, alertSettings }, new Date());
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
@@ -1741,9 +2038,11 @@ if (typeof document !== "undefined") {
       notes = obj.notes || {}; shopping = obj.shopping || []; catalog = obj.catalog || {};
       customers = obj.customers || []; inventory = obj.inventory || []; videos = obj.videos || [];
       if (obj.shop) shop = obj.shop;
+      if (obj.alertSettings) alertSettings = Object.assign({}, DEFAULT_ALERT_SETTINGS, obj.alertSettings);
       save(LS.family, familyRecipes); save(LS.fav, favorites); save(LS.orders, orders);
       save(LS.costs, costs); save(LS.notes, notes); save(LS.shopping, shopping); save(LS.catalog, catalog);
       save(LS.customers, customers); save(LS.inventory, inventory); save(LS.shop, shop); save(LS.videos, videos);
+      save(LS.alertSettings, alertSettings);
       $("backup-status").textContent = "استُوردت النسخة بنجاح ✔";
       setTab("family");
       toast("رجعت بياناتك كلها 🌸");
@@ -2542,7 +2841,521 @@ if (typeof document !== "undefined") {
       }
     });
   });
+
+  // ===== موسمية وبوكسات + تنبيهات + كرونو + مزامنة =====
+  function renderSeasonalBoxes() {
+    document.querySelectorAll("[data-season-filter]").forEach(b =>
+      b.classList.toggle("active", b.dataset.seasonFilter === seasonFilter));
+    const boxes = SEASONAL_BOXES.filter(b => !seasonFilter || b.season === seasonFilter);
+    $("season-boxes").innerHTML = boxes.map(box => {
+      const plan = boxPlan(box, allRecipes(), costs);
+      return `<article class="season-box">
+        <h3>${esc(box.name)}</h3>
+        <p class="hint">${esc(box.desc)}</p>
+        <ul>${plan.lines.map(l => `<li><b>${esc(l.name || l.id)}</b>: ${l.pieces} حبة
+          <span class="hint">(تحتاجي ${l.batches} دفعة، والدفعة تعطي ${l.perBatch} حبة)</span></li>`).join("")}</ul>
+        <div class="box-price">المجموع: ${plan.totalPieces} حبة<br>
+        ${plan.completeCost
+          ? `التكلفة التقديرية: <b>${money(plan.knownCost)}</b><br>سعر البيع المقترح: <b>${money(plan.knownSell)}</b>`
+          : plan.knownCost > 0
+            ? `تكلفة الجزء المحسوب: <b>${money(plan.knownCost)}</b> وسعر بيعه المقترح: <b>${money(plan.knownSell)}</b><br>
+               <span class="hint">مازال خاصك تحسبي تكلفة: ${esc(plan.missingCost.join("، "))} من حاسبة كل وصفة باش يخرج سعر البوكس كامل.</span>`
+            : `<span class="hint">احسبي تكلفة كل وصفة من حاسبتها داخل الوصفة، ومن بعد يبان هنا سعر البوكس كامل وحدو.</span>`}
+        </div>
+        <div class="box-actions">
+          <button class="btn-primary" data-box-shopping="${box.id}">🛒 مكونات البوكس للتسوق</button>
+          <button class="btn-soft" data-box-order="${box.id}">📦 سجّلي طلب بوكس</button>
+        </div>
+      </article>`;
+    }).join("");
+  }
+  document.querySelectorAll("[data-season-filter]").forEach(b =>
+    b.addEventListener("click", () => { seasonFilter = b.dataset.seasonFilter; render(); }));
+  $("season-boxes").addEventListener("click", e => {
+    const shopBtn = e.target.closest("[data-box-shopping]");
+    const orderBtn = e.target.closest("[data-box-order]");
+    const box = SEASONAL_BOXES.find(b => b.id === (shopBtn || orderBtn || {}).dataset?.[shopBtn ? "boxShopping" : "boxOrder"]);
+    if (!box) return;
+    if (shopBtn) {
+      const plan = boxPlan(box, allRecipes(), costs);
+      const totals = new Map();
+      plan.lines.forEach(line => {
+        const r = allRecipes().find(x => x.id === line.id); if (!r) return;
+        r.ingredients.forEach(ing => {
+          if (ingOptional(ing)) return;
+          const key = ing[2] + "|" + ing[1];
+          const cur = totals.get(key) || { name: ing[2], unit: ing[1], qty: 0, from: [] };
+          cur.qty += ing[0] * line.batches;
+          if (!cur.from.includes(r.name)) cur.from.push(r.name);
+          totals.set(key, cur);
+        });
+      });
+      let added = 0;
+      totals.forEach(it => shopping.push({ id: "shop-" + Date.now() + "-" + (added++),
+        name: it.name, qty: formatQty(it.qty, it.unit) + " " + it.unit,
+        from: box.name + " — " + it.from.join("، "), done: false }));
+      save(LS.shopping, shopping);
+      toast("زيدنا مكونات " + box.name + " لقائمة التسوق 🛒 المكونات الاختيارية ما دخلناهاش.");
+      setTab("shopping");
+    } else if (orderBtn) {
+      const plan = boxPlan(box, allRecipes(), costs);
+      setTab("orders");
+      const recipeSel = $("order-recipe");
+      if (recipeSel) {
+        const names = plan.lines.map(l => l.name).join(" + ");
+        recipeSel.innerHTML = `<option>${esc(box.name + " (" + names + ")")}</option>` + recipeSel.innerHTML;
+        recipeSel.selectedIndex = 0;
+      }
+      const form = $("order-form");
+      if (form) {
+        form.elements.qty.value = plan.totalPieces + " حبة";
+        if (plan.completeCost) form.elements.price.value = Math.round(plan.knownSell);
+        form.elements.customer.focus();
+      }
+      toast("وجدنا طلب " + box.name + " 📦 كمّلي اسم الزبونة وتاريخ التسليم واحفظي.");
+    }
+  });
+
+  const ALERT_ICONS = { late: "⏰", "due-today": "📦", "due-tomorrow": "📅",
+    "stock-low": "⚠️", "stock-near": "🧺", backup: "💾" };
+  function alertIcon(a) {
+    return ALERT_ICONS[a.id] || (String(a.id).startsWith("season-") ? "🌙" : "🔔");
+  }
+  function renderAlertsCenter() {
+    const list = currentAlerts();
+    renderReminders();
+    $("alerts-list").innerHTML = list.length ? list.map(a => `
+      <button class="alert-item ${a.kind}" data-alert-tab="${a.tab || "alerts"}">
+        <span class="alert-icon">${alertIcon(a)}</span>
+        <span><b>${esc(a.title.replace(/^[^\p{L}\p{N}]+/u, ""))}</b><small>${esc(a.text)}</small></span>
+      </button>`).join("")
+      : `<div class="empty-box"><div class="empty-icon">🌸</div>
+         <p>ما كان حتى تنبيه دروك. طلباتك ومخزونك ونسختك الاحتياطية في أمان.</p></div>`;
+    const s = alertSettings;
+    const check = (key, label) => `<div class="alert-setting">
+      <label><input type="checkbox" data-alert-setting="${key}" ${s[key] ? "checked" : ""}> ${label}</label></div>`;
+    $("alert-settings").innerHTML =
+      check("orders", "📦 طلبات اليوم وغدًا") +
+      check("late", "⏰ الطلبات المتأخرة") +
+      check("stock", "🧺 المخزون الناقص والقارب يخلص") +
+      check("backup", "💾 النسخة الاحتياطية القديمة") +
+      check("seasons", "🌙 تجهيز رمضان والعيد") +
+      `<div class="alert-setting"><label><input type="checkbox" data-alert-setting="browserNotify"
+          ${s.browserNotify ? "checked" : ""}> 📲 إشعارات المتصفح</label>
+        <p class="hint">${"Notification" in window
+          ? "الإذن الحالي: " + ({ granted: "مسموح ✔", denied: "مرفوض من إعدادات الجوال", default: "مازال ما طلبناهش" }[Notification.permission] || Notification.permission)
+          : "هذا المتصفح ما يدعمش إشعارات المتصفح."}</p></div>
+       <div class="alert-setting"><label for="alert-reminder-time">🕗 وقت تذكير الطلبات</label>
+         <input id="alert-reminder-time" type="time" value="${esc(s.reminderTime || "08:00")}">
+         <p class="hint">من هذا الوقت يبان تنبيه طلبات اليوم في الجرس وإشعار المتصفح.</p></div>
+       <div class="alert-setting"><label for="alert-season-days">🌙 التجهيز قبل الموسم (أيام)</label>
+         <input id="alert-season-days" type="number" min="1" max="90" value="${parseInt(s.seasonPrepDays) || 21}"></div>
+       <div class="alert-setting"><label for="alert-stock-factor">🧺 تحذير قبل حد المخزون (مرات)</label>
+         <input id="alert-stock-factor" type="number" min="1" max="5" step="0.1" value="${parseFloat(s.stockWarnFactor) || 1.5}">
+         <p class="hint">1.5 معناها ننبهوك كي يقرب المخزون لمرة ونص حد التنبيه.</p></div>`;
+  }
+  function saveAlertSettings() {
+    save(LS.alertSettings, alertSettings);
+    renderReminders();
+    if (tab === "alerts") renderAlertsCenter();
+  }
+  $("alert-settings").addEventListener("change", async e => {
+    const box = e.target.closest("[data-alert-setting]");
+    if (box) {
+      const key = box.dataset.alertSetting;
+      alertSettings[key] = box.checked;
+      if (key === "browserNotify" && box.checked) {
+        if (!("Notification" in window)) {
+          alertSettings.browserNotify = false;
+          toast("هذا المتصفح ما يدعمش الإشعارات 📲 التنبيهات تبقى داخل التطبيق.", "warn");
+        } else if (Notification.permission === "default") {
+          const permission = await Notification.requestPermission().catch(() => "denied");
+          if (permission !== "granted") {
+            alertSettings.browserNotify = false;
+            toast("ما عطيتيناش إذن الإشعارات 📲 التنبيهات تبقى في الجرس داخل التطبيق.", "warn");
+          } else toast("تفعّلت إشعارات المتصفح 🔔");
+        } else if (Notification.permission === "denied") {
+          alertSettings.browserNotify = false;
+          toast("الإشعارات مرفوضة من إعدادات الجوال 📲 فعّليها من إعدادات المتصفح إذا حبيتي.", "warn");
+        }
+      }
+      saveAlertSettings();
+      return;
+    }
+    if (e.target.id === "alert-reminder-time") alertSettings.reminderTime = e.target.value || "08:00";
+    if (e.target.id === "alert-season-days")
+      alertSettings.seasonPrepDays = Math.min(90, Math.max(1, parseInt(e.target.value) || 21));
+    if (e.target.id === "alert-stock-factor")
+      alertSettings.stockWarnFactor = Math.min(5, Math.max(1, parseFloat(e.target.value) || 1.5));
+    saveAlertSettings();
+  });
+  function goAlertTarget(target) {
+    if (target === "business") { bizView = "inventory"; setTab("business"); }
+    else setTab(target || "alerts");
+  }
+  $("alerts-bell").addEventListener("click", () => setTab("alerts"));
+  $("alerts-list").addEventListener("click", e => {
+    const b = e.target.closest("[data-alert-tab]"); if (b) goAlertTarget(b.dataset.alertTab);
+  });
+  $("reminders").addEventListener("click", e => {
+    const b = e.target.closest("[data-alert-tab]"); if (b) goAlertTarget(b.dataset.alertTab);
+  });
+  function maybeBrowserNotify(list) {
+    if (!alertSettings.browserNotify || !("Notification" in window) ||
+        Notification.permission !== "granted" || !list.length) return;
+    const now = new Date();
+    const reminder = String(alertSettings.reminderTime || "08:00").split(":").map(Number);
+    const afterReminder = now.getHours() * 60 + now.getMinutes() >=
+      (reminder[0] || 0) * 60 + (reminder[1] || 0);
+    const todayKey = now.toISOString().slice(0, 10);
+    const notified = load(LS.notified, {});
+    let changed = false;
+    list.forEach(a => {
+      if (a.id === "due-today" && !afterReminder) return;
+      const key = todayKey + ":" + a.id + ":" + a.title;
+      if (notified[key]) return;
+      try {
+        const n = new Notification("دار موح — " + a.title.replace(/^[^\p{L}\p{N}]+/u, ""), { body: a.text });
+        n.onclick = () => { window.focus(); goAlertTarget(a.tab); n.close(); };
+        notified[key] = true; changed = true;
+      } catch (err) { /* الإشعار اختياري */ }
+    });
+    if (changed) {
+      Object.keys(notified).forEach(k => { if (!k.startsWith(todayKey)) delete notified[k]; });
+      save(LS.notified, notified);
+    }
+  }
+
+  // --- كرونومتر ومؤقتات متعددة ---
+  const chrono = { running: false, startedAt: 0, elapsed: 0, handle: null, laps: [], lastLap: 0 };
+  function chronoSeconds() {
+    return chrono.elapsed + (chrono.running ? (Date.now() - chrono.startedAt) / 1000 : 0);
+  }
+  function drawChrono() { $("chrono-display").textContent = formatClock(chronoSeconds(), true); }
+  function stopChrono() {
+    if (chrono.running) chrono.elapsed = chronoSeconds();
+    chrono.running = false;
+    clearInterval(chrono.handle); chrono.handle = null;
+    $("chrono-start").textContent = chrono.elapsed > 0 ? "▶ كمّلي" : "▶ ابدئي";
+    drawChrono();
+  }
+  $("chrono-start").addEventListener("click", () => {
+    if (chrono.running) { stopChrono(); return; }
+    chrono.running = true; chrono.startedAt = Date.now();
+    $("chrono-start").textContent = "⏸ وقّفي";
+    clearInterval(chrono.handle);
+    chrono.handle = setInterval(drawChrono, 100);
+    keepScreenOn();
+  });
+  $("chrono-lap").addEventListener("click", () => {
+    const total = chronoSeconds(); if (total <= 0) return;
+    chrono.laps.push({ total, split: total - chrono.lastLap });
+    chrono.lastLap = total;
+    $("chrono-laps").innerHTML = chrono.laps.map((lap, i) =>
+      `<li>لفة ${i + 1}: <b dir="ltr">${formatClock(lap.split, true)}</b>
+       <span class="hint">(المجموع <span dir="ltr">${formatClock(lap.total, true)}</span>)</span></li>`).join("");
+  });
+  $("chrono-reset").addEventListener("click", () => {
+    stopChrono(); chrono.elapsed = 0; chrono.laps = []; chrono.lastLap = 0;
+    $("chrono-laps").innerHTML = ""; drawChrono();
+  });
+  const kitchenTimers = [];
+  function renderKitchenTimers() {
+    const box = $("kitchen-timers"); if (!box) return;
+    box.innerHTML = kitchenTimers.map(t => `
+      <div class="kitchen-timer ${t.done ? "done" : ""}" data-timer-row="${t.id}">
+        <div class="kitchen-timer-head"><span>⏲ ${esc(t.name)}</span>
+          <span class="kitchen-timer-time">${t.done ? "انتهى! 🎉" : formatClock(t.left)}</span></div>
+        <div class="kitchen-timer-actions">
+          ${t.done ? "" : `<button class="btn-soft" data-timer-pause="${t.id}">${t.running ? "⏸ وقّفي" : "▶ كمّلي"}</button>`}
+          <button class="btn-soft danger" data-timer-cancel="${t.id}">إلغاء</button>
+        </div>
+      </div>`).join("");
+  }
+  function startKitchenTimer(name, seconds, sound) {
+    const total = Math.max(1, Math.round(seconds) || 60);
+    const item = { id: "timer-" + Date.now() + "-" + Math.random().toString(36).slice(2, 7),
+      name: String(name || "مؤقت").trim() || "مؤقت", left: total, total,
+      sound: sound || "bell", running: true, done: false, handle: null, endsAt: Date.now() + total * 1000 };
+    const tick = () => {
+      if (!item.running) return;
+      item.left = Math.max(0, Math.ceil((item.endsAt - Date.now()) / 1000));
+      renderKitchenTimers();
+      const mt = $("mt-list");
+      if (mt && document.querySelector("[data-step-timer]")) {
+        let row = mt.querySelector(`[data-cook-timer="${item.id}"]`);
+        if (!row) {
+          row = document.createElement("div"); row.className = "mt-row";
+          row.dataset.cookTimer = item.id; mt.appendChild(row);
+        }
+        row.innerHTML = `<span>⏲ ${esc(item.name)}</span><b>${item.done ? "انتهى! 🎉" : formatClock(item.left)}</b>`;
+        row.classList.toggle("done", item.done);
+      }
+      if (item.left <= 0 && !item.done) {
+        item.done = true; item.running = false; clearInterval(item.handle);
+        beep(item.sound);
+        if (navigator.vibrate) navigator.vibrate([400, 150, 400, 150, 600]);
+        speakStep("انتهى مؤقت " + item.name);
+        toast("⏲ انتهى مؤقت «" + item.name + "»");
+        renderKitchenTimers();
+      }
+    };
+    item.handle = setInterval(tick, 500);
+    kitchenTimers.unshift(item);
+    keepScreenOn();
+    renderKitchenTimers(); tick();
+    return item;
+  }
+  $("kitchen-timers").addEventListener("click", e => {
+    const pause = e.target.closest("[data-timer-pause]");
+    const cancel = e.target.closest("[data-timer-cancel]");
+    const item = kitchenTimers.find(t => t.id === (pause || cancel || {}).dataset?.[pause ? "timerPause" : "timerCancel"]);
+    if (!item) return;
+    if (cancel) {
+      clearInterval(item.handle);
+      kitchenTimers.splice(kitchenTimers.indexOf(item), 1);
+    } else if (item.running) {
+      item.left = Math.max(0, Math.ceil((item.endsAt - Date.now()) / 1000));
+      item.running = false; clearInterval(item.handle);
+    } else {
+      item.running = true; item.endsAt = Date.now() + item.left * 1000;
+      clearInterval(item.handle);
+      item.handle = setInterval(() => {
+        item.left = Math.max(0, Math.ceil((item.endsAt - Date.now()) / 1000));
+        renderKitchenTimers();
+        if (item.left <= 0 && !item.done) {
+          item.done = true; item.running = false; clearInterval(item.handle);
+          beep(item.sound); speakStep("انتهى مؤقت " + item.name);
+          toast("⏲ انتهى مؤقت «" + item.name + "»"); renderKitchenTimers();
+        }
+      }, 500);
+    }
+    renderKitchenTimers();
+  });
+  document.querySelectorAll("[data-quick-timer]").forEach(b =>
+    b.addEventListener("click", () =>
+      startKitchenTimer("مؤقت " + b.dataset.quickTimer + " دقائق",
+        parseInt(b.dataset.quickTimer) * 60, $("kitchen-timer-sound").value)));
+  $("kitchen-timer-add").addEventListener("click", () => {
+    const mins = parseFloat($("kitchen-timer-min").value) || 0;
+    if (mins <= 0) { toast("اكتبي عدد دقائق أكبر من صفر ⏲", "warn"); return; }
+    startKitchenTimer($("kitchen-timer-name").value, mins * 60, $("kitchen-timer-sound").value);
+    $("kitchen-timer-name").value = "";
+  });
+  function drawConverters() {
+    $("conv-result").textContent = kitchenConvert($("conv-qty").value, $("conv-from").value);
+    const pan = panScale($("pan-from-a").value, $("pan-from-b").value,
+      $("pan-to-a").value, $("pan-to-b").value);
+    $("oven-pan-result").innerHTML = esc(ovenConvert($("oven-temp").value)) +
+      (pan ? `<br>القالب الجديد أكبر/أصغر بـ <b>${formatQty(pan.ratio, "مرة")}</b> مرة:
+        اضربي كل مقادير الوصفة في ${formatQty(pan.ratio, "مرة")} باش يبقى نفس السمك.
+        <span class="hint">(مساحة الأصلي ${Math.round(pan.fromArea)} سم²، الجديد ${Math.round(pan.toArea)} سم²)</span>` : "");
+  }
+  ["conv-qty", "conv-from", "oven-temp", "pan-from-a", "pan-from-b", "pan-to-a", "pan-to-b"]
+    .forEach(id => $(id).addEventListener("input", drawConverters));
+  drawConverters(); drawChrono();
+
+  // --- حساب ومزامنة مشفرة اختيارية ---
+  const SYNC_SQL = `create table if not exists public.dar_mouh_sync (
+  id text primary key,
+  payload jsonb not null,
+  updated_at timestamptz not null default now()
+);
+alter table public.dar_mouh_sync enable row level security;
+create policy "dar mouh sync read" on public.dar_mouh_sync
+  for select to anon using (true);
+create policy "dar mouh sync insert" on public.dar_mouh_sync
+  for insert to anon with check (true);
+create policy "dar mouh sync update" on public.dar_mouh_sync
+  for update to anon using (true) with check (true);`;
+  let syncConfig = load(LS.syncConfig, null);
+  let syncMeta = load(LS.syncMeta, { lastSyncedAt: "", localUpdatedAt: "", status: "" });
+  let syncTimer = null, syncBusy = false;
+  function collectSyncData() {
+    return { family: familyRecipes, favorites, orders, costs, notes, shopping, catalog,
+      customers, inventory, shop, videos, alertSettings, pantry: pantryHave,
+      production: load(LS.production, {}) };
+  }
+  function applySyncData(data) {
+    syncApplying = true;
+    try {
+      familyRecipes = data.family || []; favorites = data.favorites || [];
+      orders = data.orders || []; costs = data.costs || {}; notes = data.notes || {};
+      shopping = data.shopping || []; catalog = data.catalog || {};
+      customers = data.customers || []; inventory = data.inventory || [];
+      if (data.shop) shop = data.shop;
+      videos = data.videos || [];
+      if (data.alertSettings)
+        alertSettings = Object.assign({}, DEFAULT_ALERT_SETTINGS, data.alertSettings);
+      pantryHave = data.pantry || [];
+      save(LS.family, familyRecipes); save(LS.fav, favorites); save(LS.orders, orders);
+      save(LS.costs, costs); save(LS.notes, notes); save(LS.shopping, shopping);
+      save(LS.catalog, catalog); save(LS.customers, customers);
+      save(LS.inventory, inventory); save(LS.shop, shop); save(LS.videos, videos);
+      save(LS.alertSettings, alertSettings); save(LS.pantry, pantryHave);
+      save(LS.production, data.production || {});
+    } finally { syncApplying = false; }
+    rodCacheKey = "";
+    render(); renderReminders();
+  }
+  function setSyncStatus(text, kind) {
+    syncMeta.status = text;
+    save(LS.syncMeta, syncMeta);
+    const box = $("sync-status");
+    if (box) { box.textContent = text; box.className = "sync-status" + (kind ? " " + kind : ""); }
+  }
+  function markSyncDirty() {
+    syncMeta.localUpdatedAt = new Date().toISOString();
+    save(LS.syncMeta, syncMeta);
+    if (!syncConfig) return;
+    clearTimeout(syncTimer);
+    syncTimer = setTimeout(() => syncNow(false), 2500);
+  }
+  async function syncNow(manual) {
+    if (!syncConfig) {
+      if (manual) toast("فعّلي المزامنة أولًا من إعدادات «حسابي والمزامنة» ☁️", "warn");
+      return { action: "off" };
+    }
+    if (syncBusy) return { action: "busy" };
+    if (!navigator.onLine) {
+      setSyncStatus("ما كانش إنترنت دروك 📶 بياناتك محفوظة في الجوال، ونزامنوها كي ترجع الشبكة.", "error");
+      return { action: "offline" };
+    }
+    syncBusy = true;
+    try {
+      const rowId = await syncRowId(syncConfig.secret);
+      const headers = { apikey: syncConfig.anonKey,
+        Authorization: "Bearer " + syncConfig.anonKey, "Content-Type": "application/json" };
+      const getRes = await fetch(supabaseSyncUrl(syncConfig.projectUrl, rowId), { headers });
+      if (!getRes.ok) throw new Error("Supabase رد بـ " + getRes.status + ". تأكدي من الرابط والمفتاح والجدول.");
+      const rows = await getRes.json();
+      const remote = rows && rows[0] ? rows[0] : null;
+      const localUpdatedAt = syncMeta.localUpdatedAt || syncMeta.lastSyncedAt || "";
+      const decision = chooseSync(localUpdatedAt,
+        remote ? (remote.payload && remote.payload.updatedAt) || remote.updated_at : "",
+        syncMeta.lastSyncedAt);
+      if (decision.action === "download") {
+        const bundle = await decryptSyncBundle(remote.payload, syncConfig.secret);
+        applySyncData(bundle.data);
+        syncMeta.lastSyncedAt = bundle.updatedAt;
+        syncMeta.localUpdatedAt = bundle.updatedAt;
+        save(LS.syncMeta, syncMeta);
+        setSyncStatus((decision.conflict
+          ? "⚠️ لقينا تعديلات في جهازين، وخذينا الأحدث من الجهاز الآخر. "
+          : "نزّلنا أحدث بياناتك من السحابة ✔ ") +
+          "آخر مزامنة: " + new Date(bundle.updatedAt).toLocaleString("ar-DZ"), decision.conflict ? "" : "ok");
+        if (manual || decision.conflict) toast("تمت المزامنة ☁️✔");
+        return decision;
+      }
+      if (decision.action === "upload") {
+        const updatedAt = localUpdatedAt || new Date().toISOString();
+        const envelope = await encryptSyncBundle(
+          syncBundle(collectSyncData(), updatedAt), syncConfig.secret);
+        const postRes = await fetch(supabaseSyncUrl(syncConfig.projectUrl, ""), {
+          method: "POST",
+          headers: Object.assign({}, headers,
+            { Prefer: "resolution=merge-duplicates,return=minimal" }),
+          body: JSON.stringify({ id: rowId, payload: envelope, updated_at: updatedAt })
+        });
+        if (!postRes.ok) throw new Error("ما قدرناش نرفعو البيانات، Supabase رد بـ " + postRes.status + ".");
+        syncMeta.lastSyncedAt = updatedAt;
+        syncMeta.localUpdatedAt = updatedAt;
+        save(LS.syncMeta, syncMeta);
+        setSyncStatus((decision.conflict
+          ? "⚠️ لقينا تعديلات في جهازين، ورفعنا تعديل هذا الجوال خاطر هو الأحدث. "
+          : "رفعنا بياناتك مشفرة للسحابة ✔ ") +
+          "آخر مزامنة: " + new Date(updatedAt).toLocaleString("ar-DZ"), decision.conflict ? "" : "ok");
+        if (manual || decision.conflict) toast("تمت المزامنة ☁️✔");
+        return decision;
+      }
+      setSyncStatus("بياناتك متزامنة أصلًا ✔ آخر مزامنة: " +
+        (syncMeta.lastSyncedAt ? new Date(syncMeta.lastSyncedAt).toLocaleString("ar-DZ") : "—"), "ok");
+      if (manual) toast("كلش متزامن ☁️✔");
+      return decision;
+    } catch (err) {
+      setSyncStatus("تعذّرت المزامنة: " + err.message +
+        " بياناتك ما ضاعتش، مازالت محفوظة في هذا الجوال.", "error");
+      if (manual) toast("تعذّرت المزامنة ☁️ شوفي السبب في «المزيد».", "error");
+      return { action: "error", error: err };
+    } finally { syncBusy = false; }
+  }
+  function renderSyncUI() {
+    const box = $("sync-ui"); if (!box) return;
+    const c = syncConfig || { projectUrl: "", anonKey: "", secret: "" };
+    box.innerHTML = `
+      <p class="hint">المزامنة اختيارية. بلا بيها كلش يبقى في جوالك كيما قبل.
+      بيها تقدري تفتحي نفس وصفاتك وطلباتك وزبائنك ومخزونك وأسعارك وفيديوهاتك من جوال آخر.
+      البيانات تتتشفر في جوالك برمزك السري قبل ما تطلع، والسحابة تشوف غير نص مشفر ما يتقراش.</p>
+      <ol class="sync-steps">
+        <li>افتحي <b>supabase.com</b> واعملي حساب مجاني ومشروع جديد — هذي خطوة وحدة يديرها صاحب المحل مرة برك.</li>
+        <li>في المشروع، روحي لـ <b>SQL Editor</b>، الصقي الكود اللي لتحت واضغطي <b>Run</b> باش يتصنع جدول واحد.</li>
+        <li>من <b>Project Settings ← API</b> انسخي <b>Project URL</b> و<b>anon public key</b> والصقيهم هنا.</li>
+        <li>اختاري <b>رمز مزامنة سري</b> طويل تعرفيه غير انت، واستعملي نفس الرمز في كل جهاز. إلا نسيتيه، البيانات المشفرة في السحابة ما تتفكش.</li>
+      </ol>
+      <pre class="sync-sql" dir="ltr">${esc(SYNC_SQL)}</pre>
+      <div class="sync-actions">
+        <button class="btn-soft" id="sync-copy-sql">📋 انسخي كود SQL</button>
+        <a class="btn-soft" href="https://supabase.com/dashboard" target="_blank" rel="noopener"
+          style="text-decoration:none;display:inline-flex;align-items:center">افتحي Supabase ↗</a>
+      </div>
+      <div class="sync-form">
+        <label>Project URL<input id="sync-url" dir="ltr" autocomplete="off" value="${esc(c.projectUrl)}"></label>
+        <label>anon public key<input id="sync-anon" dir="ltr" autocomplete="off" value="${esc(c.anonKey)}"></label>
+        <label>رمز المزامنة السري<input id="sync-secret" class="secret-input" type="password"
+          autocomplete="new-password" value="${esc(c.secret)}"></label>
+      </div>
+      <div class="sync-actions">
+        <button class="btn-primary" id="sync-save">💾 احفظي وفعّلي المزامنة</button>
+        <button class="btn-soft" id="sync-now" ${syncConfig ? "" : "disabled"}>☁️ زامني الآن</button>
+        ${syncConfig ? `<button class="btn-soft danger" id="sync-remove">أوقفي المزامنة في هذا الجوال</button>` : ""}
+      </div>
+      <div id="sync-status" class="sync-status">${esc(syncMeta.status ||
+        (syncConfig ? "المزامنة مفعّلة في هذا الجوال ☁️" :
+          "المزامنة ماشي مفعّلة؛ بياناتك محلية في هذا الجوال برك."))}</div>
+      <p class="hint">الرقم السري تاع قفل التطبيق ومفتاح مساعد الشيف ما يتزامنوش وما يطلعوش للسحابة.
+      إلا عدّلتي في جهازين في نفس الوقت، الأحدث هو اللي يربح ويبان لك تنبيه بالتعارض.</p>`;
+    $("sync-copy-sql").addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(SYNC_SQL); toast("تنسخ كود SQL 📋 الصقيه في Supabase واضغطي Run."); }
+      catch (e) { toast("ما قدرناش ننسخو وحدنا 📋 حددي الكود وانسخيه بيدك.", "warn"); }
+    });
+    $("sync-save").addEventListener("click", async () => {
+      const projectUrl = $("sync-url").value.trim().replace(/\/+$/, "");
+      const anonKey = $("sync-anon").value.trim();
+      const secret = $("sync-secret").value.trim();
+      if (!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(projectUrl)) {
+        toast("رابط المشروع ما يبانش صحيح ☁️ لازم يكون من Supabase ويبدا بـ https.", "warn"); return;
+      }
+      if (anonKey.length < 30) { toast("مفتاح anon قصير بزاف ☁️ انسخيه كامل من Supabase.", "warn"); return; }
+      if (secret.length < 10) {
+        toast("اختاري رمز مزامنة سري فيه 10 حروف ولا أرقام على الأقل 🔐", "warn"); return;
+      }
+      syncConfig = { projectUrl, anonKey, secret };
+      save(LS.syncConfig, syncConfig);
+      if (!syncMeta.localUpdatedAt) syncMeta.localUpdatedAt = new Date().toISOString();
+      save(LS.syncMeta, syncMeta);
+      renderSyncUI();
+      await syncNow(true);
+      renderSyncUI();
+    });
+    const nowBtn = $("sync-now");
+    if (nowBtn) nowBtn.addEventListener("click", async () => { await syncNow(true); renderSyncUI(); });
+    const removeBtn = $("sync-remove");
+    if (removeBtn) removeBtn.addEventListener("click", () => {
+      if (!confirm("نوقفو المزامنة في هذا الجوال؟ بياناتك المحلية تبقى، والنسخة المشفرة تبقى في السحابة.")) return;
+      syncConfig = null;
+      localStorage.removeItem(LS.syncConfig);
+      setSyncStatus("المزامنة موقوفة في هذا الجوال؛ بياناتك محلية برك.");
+      renderSyncUI();
+    });
+  }
+  window.addEventListener("online", () => { if (syncConfig) syncNow(false); });
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) { renderReminders(); if (syncConfig) syncNow(false); }
+  });
+
   checkPinLock();
   render();
+  renderReminders();
+  if (syncConfig) syncNow(false);
   handleSharedUrl();
 }

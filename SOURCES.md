@@ -185,3 +185,28 @@
 - سوفلي: https://www.youtube.com/watch?v=zC7cSiRkhUk
 - محاجب: https://www.youtube.com/watch?v=20g2r-LQCMs
 - كوكا: https://www.youtube.com/watch?v=M4M-OA2VD5k
+
+## الوصفات الموسمية الأربع وتواريخ المواسم (24 ديسمبر 2026)
+
+أُضيفت قطايف بالقشطة والمكسرات، معمول بالتمر، كعك مزخرف بالتمر، وحلوة
+الترك (الشامية) بصياغتنا الخاصة وبنفس البنية التجارية.
+
+### الصور الحقيقية (نُزّلت محليًا وفُحصت بصريًا)
+- `qatayef` — المصدر: https://www.aljamila.com/node/723801/%D9%85%D8%B7%D8%A8%D8%AE/%D9%85%D8%B7%D8%A8%D8%AE-%D8%B1%D9%85%D8%B6%D8%A7%D9%86/%D9%82%D8%B7%D8%A7%D9%8A%D9%81-%D8%A8%D8%A7%D9%84%D9%85%D9%83%D8%B3%D8%B1%D8%A7%D8%AA-%D8%AD%D9%84%D9%89-%D9%84%D8%B0%D9%8A%D8%B0%D8%A9-%D8%A8%D8%B9%D8%AF-%D8%A7%D9%84%D8%A7%D9%81%D8%B7%D8%A7%D8%B1 — الصورة: https://static.aljamila.com/styles/1100x732/public/2023-03/5053976-746931654.jpeg?h=82f92a78
+- `maamoul` — المصدر: https://egyptianrecipe.com/maamoul-date-cookies/ — الصورة: https://egyptianrecipe.com/wp-content/uploads/2024/09/Maamoul-Date-Cookies.jpg
+- `kaak-mzakhraf` — المصدر: https://www.tekadz.com/ — الصورة: https://www.tekadz.com/wp-content/uploads/2023/11/nk2-768x1152.png (أساور كعك جزائري مزخرفة بحشو تمر)
+- `halwat-etturk` — المصدر: https://www.bennasafi.com/fr/3-desserts/163-halwa-chamya — الصورة: https://www.bennasafi.com/media/medium/1578068029_halwa.chamia.png
+
+### الفيديوهات (موثقة عبر YouTube oEmbed، 200 وعنوان مطابق)
+- قطايف بالمكسرات: https://www.youtube.com/watch?v=lz2MwjROIuA
+- معمول بالتمر: https://www.youtube.com/watch?v=g3I5jAzMXrI
+- كعك جزائري مزخرف: https://www.youtube.com/watch?v=mfRUa0-yUnc
+- حلوة الترك/الشامية: https://www.youtube.com/watch?v=Y7hI3z3duTQ
+
+### تواريخ رمضان والعيدين 2027 (تقريبية — الهلال يحسم)
+رمضان نحو 8 فبراير 2027، عيد الفطر نحو 9–10 مارس 2027، عيد الأضحى نحو
+16–17 مايو 2027؛ التأكيد النهائي بإعلان تحري الهلال في الجزائر.
+- https://www.timeanddate.com/holidays/algeria/2027
+- https://thehijri.com/algeria/
+- https://dailyramadan.com/ramadan-2027/dates-by-country/
+- https://winalco.dz/ar/actualites/al-otal-ar-rasmiya-al-jazair

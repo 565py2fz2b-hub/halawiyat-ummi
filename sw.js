@@ -1,5 +1,5 @@
 // خدمة العمل دون إنترنت — دار موح
-const CACHE = "halawiyat-ummi-v6";
+const CACHE = "halawiyat-ummi-v7";
 const ASSETS = [
   "./",
   "index.html",
@@ -45,7 +45,11 @@ const ASSETS = [
   "images/pizza-carre.jpg",
   "images/souffle.jpg",
   "images/mhajeb.jpg",
-  "images/coca.jpg"
+  "images/coca.jpg",
+  "images/qatayef.jpg",
+  "images/maamoul.jpg",
+  "images/kaak-mzakhraf.jpg",
+  "images/halwat-etturk.jpg"
 ];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
