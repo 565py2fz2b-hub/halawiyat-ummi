@@ -1439,6 +1439,104 @@ if (typeof document !== "undefined") {
       return `<li class="${ingOptional(ing) ? "ing-optional" : ""}"><span>${esc(name)}${optionalBadgeHTML(ing)}</span><span class="qty">${formatQty(q, unit)} ${esc(unit)}${conv ? `<small>${conv}</small>` : ""}</span></li>`;
     }).join("");
   }
+  // --- الطريقة والتزيين بالصور خطوة بخطوة (7 وصفات رائدة) ---
+  const STEP_PHOTOS = {
+    makrout: [
+      "افركي السميد مع السمن الذايب بصبعانك حتى يولي كي الرمل، وخليه يرتاح.",
+      "اعجني التمر مع القرفة وماء الزهر وشكليه صبعان طوال ورقاق.",
+      "حلي العجينة مستطيل، حطي صبع التمر على الطرف ولفي، وقطعي معينات مايلين.",
+      "زيّني كل حبة بـ pince à décorer — ملقط التزيين، قرصات صغيرة على الوجه.",
+      "اقلي في زيت سخون على نار متوسطة حتى تولي الحبات ذهبية من الجهتين.",
+      "غطسي وهي سخونة في العسل الدافي، رشي سمسم محمص وقدميها تلمع."
+    ],
+    baklawa: [
+      "خلطي اللوز والجوز مع السكر والقرفة وماء الزهر حتى يترطب شوية برك.",
+      "حطي أوراق الفيلو ورقة بورقة في الصينية، وكل ورقة ادهنيها بالسمن.",
+      "فرقي الحشو بالتساوي وغطيه بباقي الأوراق مدهونة وحدة بوحدة.",
+      "قطعي معينات بموس حاد قبل الفور، واغرسي حبة لوز في وسط كل قطعة.",
+      "طيبي على 170° حتى تولي ذهبية ومقرمشة، الطبقات باينة ومورقة.",
+      "اسقي بالعسل الدافي غير تخرج، وخليها تشرب وتبرد قبل التقديم في العلبة."
+    ],
+    "kalb-ellouz": [
+      "وجدي الشربات في الأول وخليه يبرد، والسميد والسكر واجدين بجنبو.",
+      "افركي السميد مع السمن، زيدي اللبن ولمّي بلا عجن، وخليه يشرب ساعة.",
+      "حطي نصف الخليط، طبقة اللوز المرحي، ومن بعد النصف الثاني وسوي السطح.",
+      "قطعي مربعات بموس مبلول، وحطي حبة لوز في وسط كل مربع.",
+      "طيبي على 180° حتى يحمر الوجه مليح ويولي ذهبي غامق.",
+      "اسقي بالشربات البارد على مراحل وهي سخونة، وخليها تشرب ساعات."
+    ],
+    tcharak: [
+      "لمّي الفرينة والسكر والسمن وصفار البيض بماء الزهر، بلا ما تعجني بقوة.",
+      "خلطي اللوز والسكر وماء الزهر وشكلي الحشو صبعان صغار.",
+      "حلي العجينة، حطي الحشو ولفي، وقوسيها هلال وسكري الطرفين مليح.",
+      "رتّبي الهلالات في الصينية كلها مقوسة في نفس الاتجاه، كيما موجة وحدة.",
+      "طيبي على 170° وخليه فاتح تقريبًا، ما لازمش يتحمر.",
+      "فوتيه وهو دافي في ماء زهر خفيف، وغلفيه بسخاء بالسكر الناعم."
+    ],
+    arayech: [
+      "اعجني الفرينة والسمن بماء الزهر حتى تولي عجينة طرية وملساء، وخليها ترتاح.",
+      "خلطي اللوز والسكر وماء الزهر وشكلي الحشوة كويرات صغار.",
+      "حلي العجينة رقيقة، قطعي دوائر، وغلقي على الكويرة بثلاثة أطراف مدببة.",
+      "قرصي الأطراف الثلاثة بصبعيك باش يبان الشكل، ورتّبي الحبات بمسافة بيناتهم.",
+      "طيبي على 170° بلا ما تتلون، وضربي طلاء السكر وبياض البيض حتى يلمع.",
+      "غطسي الحبة باردة في الطلاء، وزيّني بوردة صغيرة ولؤلؤة في الوسط."
+    ],
+    mkhabez: [
+      "خلطي اللوز والسكر الناعم والبيض وماء الزهر حتى تولي عجينة لوز طرية.",
+      "حليها بسماكة 1.5 سم وقطعي بقوالب الأشكال: معين ووردة وهلال.",
+      "رتّبي الأشكال في الصينية بمسافة صغيرة، واجمعي البقايا وعاودي حليها.",
+      "طيبي على 160° وقت قصير برك، باش يبقى طري وفاتح.",
+      "غطسي الحبات وهم باردين في طلاء السكر والليمون، وخلي الزايد يقطر.",
+      "زيّني بوردة عجينة سكر ولؤلؤة في الوسط، ورتّبي في قوالب ورقية داخل العلبة."
+    ],
+    dziriyat: [
+      "اعجني الفرينة والسمن والبيض بماء الزهر حتى تولي عجينة طرية وملسة.",
+      "خلطي اللوز والسكر والقرفة وماء الزهر والبيض حتى تولي حشوة شادة روحها.",
+      "لبسي قوالب التارت الصغار بالعجينة، وجعدي الحواف بـ pince à décorer — ملقط التزيين بتلات منتظمة.",
+      "عمري كل سلة حتى ثلاثة أرباعها، ارسمي خطوط شعاعية وحطي لوزة واقفة في القلب.",
+      "طيبي على 170° حتى يوليو الحواف ذهبيين والحشوة تشد روحها.",
+      "ادهني الوجه بالعسل الدافي للمعان، ورتّبي في قوالب ورقية بيضاء وذهبية."
+    ]
+  };
+  function stepPhotosHTML(r) {
+    const caps = STEP_PHOTOS[r.id];
+    if (!caps) return "";
+    return `<div class="pro-box step-photos-box"><h3>📸 الطريقة والتزيين بالصور خطوة بخطوة</h3>
+      <p class="hint">اضغطي على أي صورة باش تكبر وتشوفي التفاصيل مليح.</p>
+      <div class="step-photos">${caps.map((c, i) => `
+        <figure class="step-photo">
+          <button type="button" class="step-photo-btn" data-step-photo="${i}" aria-label="تكبير صورة الخطوة ${i + 1}">
+            <img src="images/steps/${r.id}-${i + 1}.jpg" alt="${esc(r.name)} — الخطوة ${i + 1}" loading="lazy" decoding="async">
+            <span class="step-photo-num">${i + 1}</span>
+          </button>
+          <figcaption><b>الخطوة ${i + 1}:</b> ${esc(c)}</figcaption>
+        </figure>`).join("")}</div></div>`;
+  }
+  function openStepPhoto(r, idx) {
+    const caps = STEP_PHOTOS[r.id] || [];
+    let lb = $("photo-lightbox");
+    if (!lb) {
+      lb = document.createElement("div");
+      lb.id = "photo-lightbox"; lb.className = "photo-lightbox hidden";
+      lb.setAttribute("role", "dialog"); lb.setAttribute("aria-modal", "true");
+      document.body.appendChild(lb);
+    }
+    const show = (i) => {
+      i = Math.max(0, Math.min(caps.length - 1, i));
+      lb.innerHTML = `<button class="photo-lb-close" aria-label="إغلاق">✕</button>
+        <figure><img src="images/steps/${r.id}-${i + 1}.jpg" alt="${esc(r.name)} — الخطوة ${i + 1}">
+        <figcaption><b>الخطوة ${i + 1} من ${caps.length}:</b> ${esc(caps[i])}</figcaption></figure>
+        <div class="photo-lb-nav">
+          <button class="btn-soft" data-lb="-1" ${i === 0 ? "disabled" : ""}>⬅ السابق</button>
+          <button class="btn-primary" data-lb="1" ${i === caps.length - 1 ? "disabled" : ""}>التالي ➡</button>
+        </div>`;
+      lb.querySelector(".photo-lb-close").addEventListener("click", () => lb.classList.add("hidden"));
+      lb.querySelectorAll("[data-lb]").forEach(b => b.addEventListener("click", () => show(i + Number(b.dataset.lb))));
+    };
+    lb.onclick = (e) => { if (e.target === lb) lb.classList.add("hidden"); };
+    show(idx);
+    lb.classList.remove("hidden");
+  }
   function openDetail(rawRecipe) {
     const r = rawRecipe ? normalizeRecipe(rawRecipe, 0) : null;
     if (!r) { toast("ما لقيناش هذي الوصفة، يمكن تحذفت. ارجعي للقائمة وجرّبي أخرى.", "warn"); return; }
@@ -1482,6 +1580,7 @@ if (typeof document !== "undefined") {
       <ol class="steps">${r.steps.map(s => `<li>${esc(s)}</li>`).join("")}</ol>
       ${r.decoration && r.decoration.length ? `<div class="pro-box decoration-box"><h3>🎀 التزيين والتقديم</h3>
         <ol class="steps decoration-steps">${r.decoration.map(d => `<li>${esc(d)}</li>`).join("")}</ol></div>` : ""}
+      ${stepPhotosHTML(r)}
       ${r.checks && r.checks.length ? `<div class="pro-box"><h3>🎯 ضبط الجودة وأخطاء شائعة</h3>
         <ul class="secrets-list">${r.checks.map(c => `<li>${esc(c)}</li>`).join("")}</ul></div>` : ""}
       ${r.result ? `<div class="pro-box result-box"><h3>🏆 النتيجة</h3>
@@ -1553,6 +1652,8 @@ if (typeof document !== "undefined") {
       $("detail").classList.add("hidden");
       renderRecentViewed();
     });
+    document.querySelectorAll("[data-step-photo]").forEach(b =>
+      b.addEventListener("click", () => openStepPhoto(r, Number(b.dataset.stepPhoto))));
     const upd = () => { $("srv-num").textContent = currentServings; $("ing-list").innerHTML = ingredientsHTML(r, currentServings); };
     $("srv-plus").addEventListener("click", () => { currentServings = Math.min(100, currentServings + 1); upd(); });
     $("srv-minus").addEventListener("click", () => { currentServings = Math.max(1, currentServings - 1); upd(); });
@@ -1890,6 +1991,7 @@ if (typeof document !== "undefined") {
       <h2>👩‍🍳 ${esc(r.name)} — وضع الطبخ</h2>
       <div class="cook-step-num" id="cook-num"></div>
       <div class="cook-progress" aria-hidden="true"><span id="cook-progress-bar"></span></div>
+      <div id="cook-photo"></div>
       <div class="cook-step" id="cook-step"></div>
       <div id="cook-step-timers" class="cook-step-timers"></div>
       <div class="cook-nav">
@@ -1923,6 +2025,12 @@ if (typeof document !== "undefined") {
     const show = () => {
       $("cook-num").textContent = `الخطوة ${cookStep + 1} من ${cookSteps.length}`;
       $("cook-step").textContent = cookSteps[cookStep];
+      const caps = STEP_PHOTOS[r.id];
+      $("cook-photo").innerHTML = caps ? (() => {
+        const pi = Math.min(caps.length - 1, Math.floor(cookStep / cookSteps.length * caps.length));
+        return `<figure class="cook-step-photo"><img src="images/steps/${r.id}-${pi + 1}.jpg" alt="${esc(r.name)} — صورة الخطوة ${pi + 1}" loading="lazy">
+          <figcaption>📸 ${esc(caps[pi])}</figcaption></figure>`;
+      })() : "";
       $("cook-prev").disabled = cookStep === 0;
       $("cook-progress-bar").style.width = Math.round((cookStep + 1) / cookSteps.length * 100) + "%";
       const found = extractStepTimers(cookSteps[cookStep]);

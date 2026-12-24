@@ -725,3 +725,22 @@ body.dark .conv-result{background:#342416}
 .card .art[data-open],.card h3[data-open]{cursor:pointer}
 .card .art[data-open]:focus-visible,.card h3[data-open]:focus-visible{outline:3px solid var(--accent,#a34d1f);outline-offset:3px}
 @media(max-width:720px){.inv-expiry{width:100%}.catalog-qr-img{width:200px;height:200px}}
+
+/* الطريقة والتزيين بالصور خطوة بخطوة */
+.step-photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-top:10px}
+.step-photo{margin:0;background:var(--card,#fff);border-radius:16px;overflow:hidden;box-shadow:0 4px 16px rgba(122,74,33,.12)}
+.step-photo-btn{position:relative;display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in}
+.step-photo-btn img{width:100%;aspect-ratio:4/5;object-fit:cover;display:block}
+.step-photo-num{position:absolute;top:8px;inset-inline-start:8px;background:var(--accent,#a34d1f);color:#fff;font-weight:800;border-radius:999px;min-width:30px;height:30px;display:flex;align-items:center;justify-content:center;padding:0 8px;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.step-photo figcaption{padding:10px 12px;line-height:1.7;font-size:.95rem}
+.photo-lightbox{position:fixed;inset:0;z-index:120;background:rgba(20,10,5,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;gap:12px}
+.photo-lightbox.hidden{display:none}
+.photo-lightbox figure{margin:0;max-width:min(94vw,560px);text-align:center}
+.photo-lightbox img{max-width:100%;max-height:72vh;border-radius:18px;object-fit:contain}
+.photo-lightbox figcaption{color:#fff;line-height:1.8;margin-top:10px}
+.photo-lb-close{position:absolute;top:14px;inset-inline-end:14px;width:44px;height:44px;border-radius:999px;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:1.2rem;cursor:pointer}
+.photo-lb-nav{display:flex;gap:10px}
+.cook-step-photo{margin:10px auto;max-width:420px;text-align:center}
+.cook-step-photo img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:18px;box-shadow:0 6px 20px rgba(122,74,33,.18)}
+.cook-step-photo figcaption{line-height:1.7;margin-top:8px;color:var(--muted)}
+@media(max-width:720px){.step-photos{grid-template-columns:repeat(2,1fr)}}
