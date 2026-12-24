@@ -1,0 +1,1104 @@
+[
+  {
+    "id": "pizza-carre",
+    "sources": [
+      {
+        "title": "بيتزا كاري جزائرية - Cookpad",
+        "url": "https://cookpad.com/dz/%D9%88%D8%B5%D9%81%D8%A7%D8%AA/16415207?via=see_link"
+      },
+      {
+        "title": "بيتزا كاري هشيشة ومقرمشة - Cookpad",
+        "url": "https://cookpad.com/sy/%D9%88%D8%B5%D9%81%D8%A7%D8%AA/14570175"
+      },
+      {
+        "title": "بيتزا كاري بسميد القمح الكامل - Cookpad",
+        "url": "https://cookpad.com/kw/%D9%88%D8%B5%D9%81%D8%A7%D8%AA/15898491"
+      },
+      {
+        "title": "بيتزا كاري جزائرية بالسميد - Cookpad",
+        "url": "https://cookpad.com/mr/%D9%88%D8%B5%D9%81%D8%A7%D8%AA/25219853"
+      },
+      {
+        "title": "بيتزا كاري بالسميد والفرينة - Cookpad",
+        "url": "https://cookpad.com/ae/%D9%88%D8%B5%D9%81%D8%A7%D8%AA/16859202"
+      },
+      {
+        "title": "بيتزا كاري جزائرية 500غ فرينة - Cookpad",
+        "url": "https://cookpad.com/dz/%D9%88%D8%B5%D9%81%D8%A7%D8%AA/13414341"
+      },
+      {
+        "title": "بيتزا كاري بنة زمان - Cookpad",
+        "url": "https://cookpad.com/ma/%D9%88%D8%B5%D9%81%D8%A7%D8%AA/16415571"
+      },
+      {
+        "title": "بيتزا كاري بالتونة - Cookpad",
+        "url": "https://cookpad.com/dz/%D9%88%D8%B5%D9%81%D8%A7%D8%AA/22565111"
+      },
+      {
+        "title": "Pizza algérienne Le carré - FitRahma",
+        "url": "https://fitrahma.com/pate-pizza-algerienne-carre/"
+      },
+      {
+        "title": "Pizza Algérienne Carrée - Cookpad FR",
+        "url": "https://cookpad.com/fr/recettes/16316132"
+      },
+      {
+        "title": "Pizza Carré - Cookpad FR",
+        "url": "https://cookpad.com/fr/recettes/12958750"
+      },
+      {
+        "title": "Pizza algérienne (pizza carré) - Rosa",
+        "url": "https://www.lessaveursculinairesderosa.com/2018/06/pizza-algerienne-pizza-carre.html"
+      },
+      {
+        "title": "Pizza carrée Algeria - AllGastronomy",
+        "url": "https://allgastronomy.com/fr/recipe/pizza-carree-algeria"
+      },
+      {
+        "title": "Pizza algérienne au Thermomix - Cookomix",
+        "url": "https://www.cookomix.com/recettes/pizza-algerienne-thermomix/"
+      },
+      {
+        "title": "Pizza algérienne traditionnelle - Évasion Culinaire",
+        "url": "https://evasion-culinaire.com/pizza-algerienne/"
+      },
+      {
+        "title": "Pizza Carrée Algerian Pizza - Oum Bilal",
+        "url": "https://recetasbyoumbilal.com/en/pizza-carree-argelian-pizza-2/"
+      },
+      {
+        "title": "Algerian Square Pizza - Petite Panière",
+        "url": "https://petitepaniere.com/2024/09/21/algerian-square-pizza/"
+      },
+      {
+        "title": "Famous Pizza Carré - Tasty Mediterranean",
+        "url": "https://tastymediterranean.com/recipe/pizza-carre-squared-pizza/"
+      },
+      {
+        "title": "Square pizza recipe - YouTube",
+        "url": "https://www.youtube.com/watch?v=UqO-_VSTF5w"
+      },
+      {
+        "title": "Fougas Pizza With All Purpose Flour - Cookpad US",
+        "url": "https://cookpad.com/us/recipes/6931743"
+      },
+      {
+        "title": "Pizza carré 800 DA - YouTube Shorts",
+        "url": "https://www.youtube.com/shorts/1ZjJqeuUjys"
+      },
+      {
+        "title": "Algerian Street-Style Square Pizza - VIP Web Tools",
+        "url": "https://vipwebtools.com/algerian-street-style-square-pizza-han1/"
+      }
+    ],
+    "consensus": "الإجماع: عجينة سميكة طرية في صينية مستطيلة، غالبًا فرينة+سميد رقيق بنسب من 4:1 إلى 1:1 وحتى سميد أكثر، خميرة وسكر وزيت وحليب و/أو ماء دافئ، وأحيانًا بيضة. صلصة طماطم مطهوة ومركزة عند الأغلبية (قلة تستعملها نيئة لتطيب في الفور)، بلا جبن في الأصلية، زيتون أسود في وسط كل مربع ومعدنوس وزيت زيتون بعد الطياب. الحرارة غالبًا 180-220° لمدة 15-25 دقيقة، والثقب بالشوكة والراحة الثانية القصيرة شائعان.",
+    "corrections": [
+      {
+        "field": "ingredients.semolina",
+        "from": "500غ فرينة + 100غ سميد رقيق اختياري",
+        "to": "400غ فرينة + 200غ سميد رقيق أساسي (أو 450+150 لنسخة أطرى)",
+        "why": "أغلب المصادر تجعل السميد مكوّن هوية لا إضافة قرمشة فقط: كأس سميد مع 2-2.5 كأس فرينة، أو نصف/نصف. 100غ اختيارية تقرّبها من بيتزا عادية."
+      },
+      {
+        "field": "ingredients.liquid",
+        "from": "150مل حليب + 200مل ماء ثابتة",
+        "to": "350مل مجموعًا تُضاف بالتدريج مع الاحتفاظ بـ30مل للضبط حسب امتصاص السميد",
+        "why": "امتصاص السميد يختلف؛ المصادر تشدد على عجينة طرية تلصق خفيفًا لا قاسية."
+      },
+      {
+        "field": "steps.bake",
+        "from": "220° لمدة 15-20 دقيقة",
+        "to": "210-220° لمدة 15-18 دقيقة في صينية مسخنة، أو 200° لمدة 18-22 دقيقة؛ القاع الذهبي هو الحكم",
+        "why": "المدى الشائع 180-220°؛ 220° مع صلصة غنية قد تحمّر الحواف قبل نضج الوسط في أفران قوية."
+      },
+      {
+        "field": "ingredients.egg",
+        "from": "بلا بيض",
+        "to": "إضافة بيضة واحدة اختيارية مذكورة صراحة مع إنقاص 30مل ماء عند استعمالها",
+        "why": "بيضة واحدة تتكرر في وصفات جزائرية كثيرة لطراوة ولون، لكنها ليست إلزامية في النسخة الاقتصادية."
+      }
+    ],
+    "decoration": [
+      "الأداة: roulette à pizza — عجلة بيتزا، وrègle alimentaire — مسطرة غذائية: علمي خطوط 3×4 بالمسطرة قبل التقطيع، وامشي بالعجلة بضغطة ثابتة من طرف لطرف بلا ما ترجعي فوق نفس الخط باش الحواف تبقى نظيفة.",
+      "قبل الفور رتبي الزيتون الأسود بحساب المربعات: حبة في وسط كل مربع مستقبلي، واضغطيها غير بشوية بصباعك حتى تثبت وما تغرقش في الصلصة.",
+      "بعد الخروج ادهني الحواف بـpinceau — فرشاة دهن فيها زيت زيتون، ورشي معدنوس مفروم ناشف من الماء؛ حركة اليد تكون رشًا من علو 20 سم باش يتفرق وما يتكتلش.",
+      "نسخة تجارية أغنى: شرائح فلفل أخضر رقيقة جدًا أو بيض مسلوق مبشور أو خطوط مايونيز من poche à douille — كيس الحلواني، وتتسمى باسمها وتتسعر وحدها.",
+      "التغليف: boîte carton plate — علبة كرتون مسطحة فوق papier cuisson — ورق الطهي، وخلي غطاء العلبة مفتوحًا 3 دقائق حتى يخرج البخار، وإلا القاع يترطب.",
+      "بدائل اقتصادية جزائرية: زيت عادي بدل زيت الزيتون في العجينة مع مسحة زيت زيتون أخيرة فقط، طماطم موسمية رخيصة تُطهى وتُجمد للصلصة، وحذف الجبن كليًا كما في الأصلية."
+    ],
+    "stepEnhancements": [
+      "سخني الصينية فارغة داخل الفور وحطي العجينة عليها بورق الطهي لقاع مقرمش أكثر.",
+      "اخلطي السميد مع السوائل الدافئة وخليه 10-15 دقيقة قبل إضافة الفرينة حتى يشرب وما يبقاش محببًا.",
+      "ادهني وجه العجينة بمسحة زيت رقيقة قبل الصلصة كحاجز ضد الرطوبة.",
+      "قطعي بعد راحة 5 دقائق، وقدمي مع هريسة جانبية بدل خلطها في كل الصينية للزبائن المختلفين."
+    ]
+  },
+  {
+    "id": "souffle",
+    "sources": [
+      {
+        "title": "سوفلي بعجينة قطنية خفيف ولذيذ - Cookpad",
+        "url": "https://cookpad.com/bh/%D9%88%D8%B5%D9%81%D8%A7%D8%AA/15716461"
+      },
+      {
+        "title": "سوفلي بالعجينة القطنية 450غ فرينة - Cookpad",
+        "url": "https://cookpad.com/mr/%D9%88%D8%B5%D9%81%D8%A7%D8%AA/10652235"
+      },
+      {
+        "title": "لي سوفلي بعجينة قطنية - Cookpad",
+        "url": "https://cookpad.com/ps/%D9%88%D8%B5%D9%81%D8%A7%D8%AA/7266877"
+      },
+      {
+        "title": "سوفلي رائع بعجينة قطنية - Cookpad",
+        "url": "https://cookpad.com/tn/%D9%88%D8%B5%D9%81%D8%A7%D8%AA/12633148"
+      },
+      {
+        "title": "سوفلي بعجينة قطنية وعقدة لذيذة - Cookpad",
+        "url": "https://cookpad.com/ae/%D9%88%D8%B5%D9%81%D8%A7%D8%AA/16131029"
+      },
+      {
+        "title": "سوفلي بالدجاج - Cookpad",
+        "url": "https://cookpad.com/dz/%D9%88%D8%B5%D9%81%D8%A7%D8%AA/3585780"
+      },
+      {
+        "title": "سوفلي سهل سريع - Cookpad",
+        "url": "https://cookpad.com/dz/%D9%88%D8%B5%D9%81%D8%A7%D8%AA/24877111"
+      },
+      {
+        "title": "السوفلي بعجينة قطنية كالمحلات - ديزاد كويزين",
+        "url": "https://cuisine.dz-modern.com/2023/06/how-prepare-soft-fluffy-souffle-chicken-filling.html"
+      },
+      {
+        "title": "Soufflés salés farcis à la sauce au fromage - Matbakh Daily",
+        "url": "https://matbakhdaily.com/fr/recipes/savory-souffle-buns"
+      },
+      {
+        "title": "Recette Soufflée algérien au poulet",
+        "url": "http://www.recettetunisienne.com/2016/09/recette-soufflee-algerien-au-poulet.html"
+      },
+      {
+        "title": "سوفلي بالتونة والزيتون - Cookpad",
+        "url": "https://cookpad.com/jo/%D9%88%D8%B5%D9%81%D8%A7%D8%AA/6078703"
+      },
+      {
+        "title": "سوفلي بالتونة وجبن مثلثات - Cookpad",
+        "url": "https://cookpad.com/ly/%D9%88%D8%B5%D9%81%D8%A7%D8%AA/12189981"
+      },
+      {
+        "title": "سوفلي مالح محشي بصوص الجبن - Matbakh Daily",
+        "url": "https://matbakhdaily.com/ar/recipes/savory-souffle-buns"
+      },
+      {
+        "title": "سوفلي بالسلق والجبن - Cookpad",
+        "url": "https://cookpad.com/ly/%D9%88%D8%B5%D9%81%D8%A7%D8%AA/14070478"
+      },
+      {
+        "title": "سوفلي بالدجاج والتونة والسانوج - Cookpad",
+        "url": "https://cookpad.com/dz/%D9%88%D8%B5%D9%81%D8%A7%D8%AA/14421629"
+      },
+      {
+        "title": "سوفلي بالسلق والتونة - Cookpad",
+        "url": "https://cookpad.com/iq/%D9%88%D8%B5%D9%81%D8%A7%D8%AA/11712412"
+      },
+      {
+        "title": "سوفلي بالتونة مطبخ لوجين - Cookpad",
+        "url": "https://cookpad.com/sd/%D9%88%D8%B5%D9%81%D8%A7%D8%AA/6651389"
+      },
+      {
+        "title": "سوفلي بالجبن المبشور والتونة - Cookpad",
+        "url": "https://cookpad.com/dz/%D9%88%D8%B5%D9%81%D8%A7%D8%AA/3325412"
+      },
+      {
+        "title": "Savory Soufflé Buns with Cheese Sauce - Matbakh Daily EN",
+        "url": "https://matbakhdaily.com/en/recipes/savory-souffle-buns"
+      },
+      {
+        "title": "سوفلي خفيف بالدجاج والجبن - Facebook",
+        "url": "https://www.facebook.com/groups/2257645381208669/permalink/3983590158614174/"
+      },
+      {
+        "title": "سوفلي بالدجاج والجبن والبطاطا - YouTube Shorts",
+        "url": "https://www.youtube.com/shorts/41_TDHCajoE"
+      },
+      {
+        "title": "Soufflé algérien Ramadan - Instagram",
+        "url": "https://www.instagram.com/reel/DTvbgZ_iN6Z/"
+      }
+    ],
+    "consensus": "الإجماع: عجينة مخمرة بالحليب الدافئ (أو ماء+حليب بودرة)، زيت وقليل مارغرين/زبدة، بياض بيض أو بيضة، وخميرة حلويات صغيرة عند كثيرين، تخمر 30-60 دقيقة. الحشو يطيب وينشف ويبرد، جبن مثلثات/مبشور، إغلاق هلال بالضغط أو الشوكة، دهن صفار+حليب وسمسم/سانوج. الحرارة الغالبة 180°، و190-200° للغاز أو الحبات الكبيرة، نحو 15-20 دقيقة.",
+    "corrections": [
+      {
+        "field": "ingredients.cheeseTriangles",
+        "from": "8 حبات جبن مثلثات لـ10 حبات",
+        "to": "10 حبات (واحدة لكل سوفلي) أو 160غ جبن طري",
+        "why": "الخطوات تضع قطعة في كل حبة؛ العدد الحالي لا يكفي الدفعة ويخل بتوحيد البيع."
+      },
+      {
+        "field": "steps.bake",
+        "from": "190° لمدة 18-22 دقيقة",
+        "to": "180-190° لمدة 15-20 دقيقة حتى يذهب القاع؛ لا تتجاوزي 20 إلا لحبات أكبر من 140غ",
+        "why": "أغلب المصادر 180° ونحو 15 دقيقة؛ الإطالة تنشف العجينة القطنية."
+      },
+      {
+        "field": "steps.restAfterShaping",
+        "from": "راحة 15 دقيقة بعد التشكيل",
+        "to": "5-10 دقائق فقط، والدهن مباشرة قبل الفور",
+        "why": "راحة أطول في مطبخ دافئ تفتح الإغلاق وتفقد الهلال شكله."
+      },
+      {
+        "field": "yield.ballWeight",
+        "from": "كرات نحو 90غ وحبة نحو 130غ",
+        "to": "عجينة الدفعة نحو 900غ أي 90غ للكرة، وحشو مطهو نحو 60-65غ للحبة، فالحبة النية نحو 150-155غ والمطهوة نحو 140غ",
+        "why": "مجموع المقادير أكبر من الوزن المعلن؛ التوحيد بالميزان مهم للتسعير."
+      }
+    ],
+    "decoration": [
+      "الأداة: pinceau — فرشاة دهن: ادهني صفار+حليب بمسحات خفيفة من الوسط للحواف بلا ما يسيل على الصينية، خاطر السيلان يلصق ويحرق الحواف.",
+      "رشي سانوج في الوسط وسمسم على الأطراف، أو نصف/نصف، بحركة صباعين كيما رش الملح من علو قليل؛ هكذا تميزي حشو الدجاج من التونة بلا كتابة على الحبة.",
+      "حبة زيتون أسود أو شريحة زيتون أخضر في أعلى الهلال قبل الفور تعطي علامة المحلات، واضغطيها غير بشوية باش ما تثقبش العجينة.",
+      "إغلاق تجاري: اضغطي الحواف بصباعك أولًا ثم مرري fourchette — شوكة بزاوية 45° بضغطات متساوية، واعملي خطًا أخيرًا عند الطرفين باش ما يتحلش.",
+      "التغليف: علبة كرتون فوق papier cuisson — ورق الطهي، طبقة وحدة وهي دافية، وورقة صغيرة مكتوب عليها نوع الحشو وتاريخ الطياب؛ ما تسكريش العلبة وهي سخونة بزاف.",
+      "بدائل اقتصادية جزائرية: تونة بالطماطم مصفاة، تشكتشوكة+بطاطا مقلية مكعبات، سلق وبصل، أو جبن مثلثات وحده بدل المبشور الغالي، مع تسمية كل نسخة بسعرها."
+    ],
+    "stepEnhancements": [
+      "بللي حافة الدائرة بمسحة ماء أو خليط فرينة وماء قبل الإغلاق إذا كانت العجينة مرشوشة بالفرينة.",
+      "غطي الحبات بمنشفة 5 دقائق بعد الفور لطراوة، ثم اكشفيها حتى ما تترطبش.",
+      "بردي الحشو على صينية واسعة بسرعة بدل تركه عميقًا في المقلاة.",
+      "جمدي الحبات نية مشكلة على صينية ثم في أكياس؛ تطيب من المجمد مع زيادة 5 دقائق."
+    ]
+  },
+  {
+    "id": "mhajeb",
+    "sources": [
+      {
+        "title": "محاجب بالسميد والهريسة - دجازايري كتشن",
+        "url": "https://www.djazairikitchen.com/recipe/semolina-mahjoub-harissa-algerian-recipe"
+      },
+      {
+        "title": "محاجب سخونين وحارين 3 كيلات سميد - Cookpad",
+        "url": "https://cookpad.com/ps/%D9%88%D8%B5%D9%81%D8%A7%D8%AA/13673263"
+      },
+      {
+        "title": "محاجب حارين كيلو سميد - Cookpad",
+        "url": "https://cookpad.com/dz/%D9%88%D8%B5%D9%81%D8%A7%D8%AA/15674930"
+      },
+      {
+        "title": "محاجب 3 كيسان سميد وكأس فرينة - Cookpad",
+        "url": "https://cookpad.com/mr/%D9%88%D8%B5%D9%81%D8%A7%D8%AA/15894595"
+      },
+      {
+        "title": "محاجب جزائرية 4 كوب سميد - Cookpad",
+        "url": "https://cookpad.com/iq/%D9%88%D8%B5%D9%81%D8%A7%D8%AA/15515505"
+      },
+      {
+        "title": "محاجب سميد وفرينة بالتساوي - Cookpad",
+        "url": "https://cookpad.com/lb/%D9%88%D8%B5%D9%81%D8%A7%D8%AA/16665330"
+      },
+      {
+        "title": "Mhadjeb wheat and semolina version - Fermentea",
+        "url": "https://fermentea.live/recipes/mhadjeb"
+      },
+      {
+        "title": "Mahjouba Mhadjeb Algerian Crepes - My Cooking Journey",
+        "url": "https://www.mycookingjourney.com/mahjouba-algerian-crepes/"
+      },
+      {
+        "title": "Mahjouba recette végétarienne d'Algérie - Vegetive",
+        "url": "https://vegetive.com/fr/recettes/mahjouba/"
+      },
+      {
+        "title": "Mahjouba Algerian Crêpes - Taste of Medina",
+        "url": "https://www.tasteofmedina.com/recipes/13"
+      },
+      {
+        "title": "How to Make Mhajeb - Cuisine Atlas",
+        "url": "https://cuisineatlas.com/mediterranean-cuisine/algerian/mhajeb/"
+      },
+      {
+        "title": "Mhadjeb Algerian Stuffed Semolina Flatbread - Mutfaq",
+        "url": "https://mutfaq.co/en/recipe/mq-mhadjeb-domates-ve-biber-dolgulu-cezayir-katmeri/"
+      },
+      {
+        "title": "Mahjouba How to make Algerian Crêpes - Cooking4AllSeasons",
+        "url": "https://www.cooking4allseasons.com/mahjouba-how-to-make-algerian-crepes/"
+      },
+      {
+        "title": "محاجب جزائرية بدون عجن وتعب - Cookpad",
+        "url": "https://cookpad.com/lb/%D9%88%D8%B5%D9%81%D8%A7%D8%AA/15674873"
+      },
+      {
+        "title": "محاجب السميد بدون دلك 1كغ - Cookpad",
+        "url": "https://cookpad.com/sa/%D9%88%D8%B5%D9%81%D8%A7%D8%AA/6139827"
+      },
+      {
+        "title": "محاجب بأسهل طريقة - Instagram",
+        "url": "https://www.instagram.com/reel/DYSVUUxNiLK/"
+      },
+      {
+        "title": "محاجب بالسميد فقط - Cookpad",
+        "url": "https://cookpad.com/so/%D9%88%D8%B5%D9%81%D8%A7%D8%AA/17293929"
+      },
+      {
+        "title": "المحاجب الجزائرية سر القرمشة - YouTube",
+        "url": "https://www.youtube.com/watch?v=pdNG2o0rVhA"
+      },
+      {
+        "title": "محاجب بدون دلك ولا تعب - Cookpad",
+        "url": "https://cookpad.com/sd/%D9%88%D8%B5%D9%81%D8%A7%D8%AA/10707842"
+      },
+      {
+        "title": "Mhajeb algériens mahdjouba - Amour de Cuisine",
+        "url": "https://www.amourdecuisine.fr/article-mhadjeb-algeriens-mahdjouba-en-video.html"
+      },
+      {
+        "title": "Mahjouba Recipe Algerian Stuffed Crepes - African Vibes",
+        "url": "https://africanvibes.com/recipe/mahjouba/"
+      }
+    ],
+    "consensus": "الإجماع: الأصل سميد رقيق وحده عند كثيرين، أو سميد غالب مع فرينة (3:1 شائعة) لتسهيل الفرد؛ ماء نحو 60-64% من وزن السميد/الخليط، عجن طويل أو راحة طويلة تعوضه، كرات مدهونة ترتاح 30-60 دقيقة على الأقل. الحشو تشكتشوكة بصل وطماطم (وفلفل غالبًا) مطهوة حتى تنشف تمامًا وتبرد. فرد شفاف بالزيت، طي مربع، طاجين متوسط 2-4 دقائق لكل جهة حتى بقع ذهبية.",
+    "corrections": [
+      {
+        "field": "yield.ballWeight",
+        "from": "10 كرات نحو 120غ",
+        "to": "10 كرات نحو 130غ (مجموع العجينة نحو 1.31كغ)",
+        "why": "600+200+500+12=1312غ؛ الوزن الحالي ينقص نحو 100غ من الدفعة."
+      },
+      {
+        "field": "ingredients.oilForStretching",
+        "from": "80مل زيت للفرد والدهن",
+        "to": "100-120مل زيت للفرد والكرات والطاجين",
+        "why": "الفرد الشفاف يحتاج سطحًا ويدين مدهونين بسخاء؛ نقص الزيت يمزق الورقة ويجفف الطبقات."
+      },
+      {
+        "field": "steps.cook",
+        "from": "3-4 دقائق لكل جهة",
+        "to": "2-3 دقائق للجهة الأولى و2 دقيقة للثانية على طاجين مسخن، مع زيادة دقيقة فقط إذا بقيت شاحبة",
+        "why": "أغلب المصادر الحديثة 2-3 دقائق؛ 4+4 على نار متوسطة قوية تنشف الحواف."
+      },
+      {
+        "field": "ingredients.water",
+        "from": "500مل ماء دافئ ثابتة",
+        "to": "450مل أولًا ثم حتى 500مل بالتدريج حسب نوع السميد",
+        "why": "نسبة 62.5% في أعلى المدى؛ السميد الجيد قد يحتاجها وآخر يجعل العجينة لاصقة."
+      }
+    ],
+    "decoration": [
+      "التقديم التجاري يكون بالحرارة واللمعة: ادهني الوجه بمسحة زيت أو زبدة ذايبة بـpinceau — فرشاة دهن فور الخروج، وغطيها دقيقة وحدة في علبة باش تطرى الطبقات بلا ما تترطب.",
+      "الأداة: spatule — ملعقة مسطحة واسعة: ارفعي المحجبة من تحت كاملة بلا ثني، وحطيها على ورق غذائي واطوي الورق نصفين كيما محلات الشارع.",
+      "اقطعي حبة العرض نصفين قطريًا بـcouteau bien aiguisé — سكين حاد، وحطي الجهة المقطوعة لقدام باش يبان الحشو الأحمر والطبقات للزبونة.",
+      "رتبي الحبات متداخلة شوية في صينية، وحطي بجانبها هريسة في علب صغيرة وشرائح ليمون أو كأس لبن/رايب كعرض بيع، بلا رش معدنوس فوقها يذبل من الحرارة.",
+      "التغليف: papier alimentaire — ورق غذائي لكل حبة، ثم كيس ورقي لا بلاستيك مسكر وهي سخونة؛ اكتبي حارة/عادية على الملصق.",
+      "بدائل اقتصادية جزائرية: بصل أكثر وطماطم أقل في غير الموسم مع مصبرة، جزر مبشور صغير يزيد الحجم والحلاوة، ونسخ تونة أو جبن أو لحم بسعر أعلى من الأصلية."
+    ],
+    "stepEnhancements": [
+      "اطوي الثلثين الجانبيين أولًا ثم ضعي الحشو في الوسط واطوي الطرفين؛ يعطي مربعًا أنظف عند كثير من الطهاة.",
+      "اختبري كرة واحدة: إذا تمزقت، أعيدي تغطية الكرات 20 دقيقة بدل زيادة الماء.",
+      "سخني الطاجين فارغًا ثم امسحيه بزيت قليل؛ الطاجين البارد يلصق ويبيض الوجه.",
+      "حضري الحشو قبل بيوم وبرديه؛ يثقال أكثر ويسهل توزيعه بالملعقة المعيارية."
+    ]
+  },
+  {
+    "id": "coca",
+    "sources": [
+      {
+        "title": "كوكا بيتزا مورقة ومقرمشة بالفرماج - أم وليد",
+        "url": "https://oumwalid.tarbiadz.com/2026/09/blog-post.html"
+      },
+      {
+        "title": "كوكا بالعجينة المورقة كيلو فرينة - Cookpad",
+        "url": "https://cookpad.com/so/%D9%88%D8%B5%D9%81%D8%A7%D8%AA/15066884"
+      },
+      {
+        "title": "كوكا بالعجينة المورقة 250غ توريق - Cookpad",
+        "url": "https://cookpad.com/ly/%D9%88%D8%B5%D9%81%D8%A7%D8%AA/8968072"
+      },
+      {
+        "title": "كوكا بعجينة مورقة سحرية - Cookpad",
+        "url": "https://cookpad.com/ps/%D9%88%D8%B5%D9%81%D8%A7%D8%AA/14114053"
+      },
+      {
+        "title": "كوكا بأسهل طريقة مورقة وبدون زبدة - Cookpad",
+        "url": "https://cookpad.com/so/%D9%88%D8%B5%D9%81%D8%A7%D8%AA/9055363"
+      },
+      {
+        "title": "كوكا مورقة بدون زبدة توريق - Cookpad",
+        "url": "https://cookpad.com/dz/%D9%88%D8%B5%D9%81%D8%A7%D8%AA/13167247"
+      },
+      {
+        "title": "كوكا عجينة مورقة 700غ فرينة - Cookpad",
+        "url": "https://cookpad.com/tn/%D9%88%D8%B5%D9%81%D8%A7%D8%AA/11218812"
+      },
+      {
+        "title": "كوكا بعجينة مورقة LoLa - Cookpad",
+        "url": "https://cookpad.com/dz/%D9%88%D8%B5%D9%81%D8%A7%D8%AA/12858521"
+      },
+      {
+        "title": "Coca à la pâte feuilletée - Amour de Cuisine",
+        "url": "https://www.amourdecuisine.fr/article-coca-a-la-pate-feuilletee.html"
+      },
+      {
+        "title": "Coca Pizza Algérienne - La Cuisine de mes Racines",
+        "url": "https://la-cuisine-de-mes-racines.com/coca-pizza-algerienne-facile/"
+      },
+      {
+        "title": "Coca algérienne - C'est Salima qui cuisine",
+        "url": "https://cestsalimaquicuisine.over-blog.com/article-coca-algerienne-80988400.html"
+      },
+      {
+        "title": "Coca ou Pizza couverte - Saveurs et Gourmandises",
+        "url": "https://www.saveurs-gourmandises.com/2020/07/coca-ou-pizza-couverte.html?m=1"
+      },
+      {
+        "title": "Coca algérienne - Quatre fois par jour",
+        "url": "https://www.quatrefoisparjour.com/coca-algerienne/"
+      },
+      {
+        "title": "Classic Algerian Coca Recipe - RebiaimiNeat",
+        "url": "https://rebiaimineat.com/classic-algerian-coca-recipe/"
+      },
+      {
+        "title": "Cookbook Algerian Coca - Wikibooks",
+        "url": "https://en.wikibooks.org/wiki/?title=Cookbook%3AAlgerian_Coca&oldid=4524717"
+      },
+      {
+        "title": "كوكا Liela Ramdani - Cookpad",
+        "url": "https://cookpad.com/tn/%D9%88%D8%B5%D9%81%D8%A7%D8%AA/7414078"
+      },
+      {
+        "title": "بيتزا كوكا بالتونة - Cookpad",
+        "url": "https://cookpad.com/dz/%D9%88%D8%B5%D9%81%D8%A7%D8%AA/7273368-%D8%A8%D9%8A%D8%AA%D8%B2%D8%A7-%D9%83%D9%88%D9%83%D8%A7"
+      },
+      {
+        "title": "بيتزا كوكا الشيف إلياس - Cookpad",
+        "url": "https://cookpad.com/om/%D9%88%D8%B5%D9%81%D8%A7%D8%AA/517359"
+      },
+      {
+        "title": "كوكا جزائرية حارة - Cookpad",
+        "url": "https://cookpad.com/so/%D9%88%D8%B5%D9%81%D8%A7%D8%AA/1856055"
+      },
+      {
+        "title": "كوكا بيتزا Matbakh Al Ahlam - Cookpad",
+        "url": "https://cookpad.com/ae/%D9%88%D8%B5%D9%81%D8%A7%D8%AA/7861831"
+      },
+      {
+        "title": "كوكة بالعجينة المورقة المقرمشة - Cookpad",
+        "url": "https://cookpad.com/ly/%D9%88%D8%B5%D9%81%D8%A7%D8%AA/8714663"
+      },
+      {
+        "title": "كوكا عاشقة الجزائر - Cookpad",
+        "url": "https://cookpad.com/dz/%D9%88%D8%B5%D9%81%D8%A7%D8%AA/9322362"
+      },
+      {
+        "title": "بيتزا كوفارت كوكا - Cookpad",
+        "url": "https://cookpad.com/sy/%D9%88%D8%B5%D9%81%D8%A7%D8%AA/8259036"
+      },
+      {
+        "title": "Coca Croustillante Samia Ben - Cookpad FR",
+        "url": "https://cookpad.com/fr/recettes/23922560"
+      },
+      {
+        "title": "Coca Algérienne au Poulet - Gourmandise Assia",
+        "url": "https://gourmandiseassia.fr/coca-algerienne-au-poulet-pour-le-ramadan-2019/"
+      }
+    ],
+    "consensus": "الإجماع: كوكا صينية بين طبقتين، تشكتشوكة بصل/طماطم/فلفل ناشفة وباردة، تعليم مربعات سطحي، صفار بيض وحبة زيتون أسود في وسط كل مربع. العجينة إما مورقة حقيقية بنسبة مارغرين توريق نحو نصف وزن الفرينة وطيات متكررة، أو نسخة اقتصادية بالزيت والمايزينا، أو جاهزة. الحرارة غالبًا 180° لمدة 25-35 دقيقة، و200-220° لمدة أقصر للجاهزة/الرفيعة.",
+    "corrections": [
+      {
+        "field": "steps.lamination",
+        "from": "برش المارغرين، لف رول، ثم طيتان على ثلاثة",
+        "to": "برش/لف ثم 4 طيات بسيطة على ثلاثة مع تبريد 20 دقيقة بين كل طيتين، أو تسمية الطريقة الحالية كوكا سريعة شبه مورقة",
+        "why": "المصادر التقليدية تعمل 4-5 طيات؛ طيتان تعطيان طبقات أقل وضوحًا وقوامًا أقرب للعجينة الهشة."
+      },
+      {
+        "field": "steps.bake",
+        "from": "200° لمدة 30-35 دقيقة",
+        "to": "190-200° لمدة 25-30 دقيقة، أو 180° لمدة 30-35 دقيقة؛ الحكم قاع ذهبي مقرمش",
+        "why": "200° مع 35 دقيقة قد تحرق الوجه والزيتون قبل جفاف القاع في صينية 30×40."
+      },
+      {
+        "field": "ingredients.water",
+        "from": "250مل ماء بارد ثابتة",
+        "to": "220مل أولًا ثم حتى 250مل حسب الفرينة",
+        "why": "عجينة التوريق لازم تكون متماسكة غير لاصقة؛ الماء الزائد يذيب الطبقات ويصعب الفرد."
+      },
+      {
+        "field": "time",
+        "from": "100 دقيقة",
+        "to": "130-150 دقيقة مع الطيات والتبريد الكافي، أو إبقاء 100 للنسخة السريعة المعلنة",
+        "why": "التبريدات وحدها في الوصفة الحالية تتجاوز ما يوحي به الوقت مع تحضير الحشو."
+      }
+    ],
+    "decoration": [
+      "الأداة: couteau bien aiguisé — سكين حاد وrègle — مسطرة: علمي 3×4 خطوط سطحية بعمق 2مم فقط، وامشي بثبات بلا ضغط حتى القاع.",
+      "ادهني بـpinceau — فرشاة دهن صفار+حليب في اتجاه واحد، ثم حطي زيتونة سوداء في وسط كل مربع واضغطيها بصباعك حتى تستقر؛ السمسم يترش خفيفًا حول الزيتونة لا فوقها.",
+      "زخرفة بديلة للطلبات: خطوط رفيعة بطرف السكين على حواف كل مربع، أو معدنوس مفروم بعد الطياب حول الزيتونة، مع إبقاء نسخة أصلية بسيطة للبيع اليومي.",
+      "بعد الطياب خليها 10 دقائق ثم قطعي على العلامات بحركة نشر قصيرة؛ التقطيع وهي تغلي يفتت الطبقات ويسيل الحشو.",
+      "التغليف: boîte carton plate — علبة كرتون مسطحة مبطنة بـpapier cuisson — ورق الطهي، بلا تكديس، وفتحات تهوية أو غطاء غير مسكر أول 5 دقائق.",
+      "بدائل اقتصادية جزائرية: عجينة زيت+مايزينا للتوريق، تشكتشوكة خضار فقط، تونة مصفاة أو دجاج مفتت لنسخة أغلى، وحذف الجبن والسمسم من الأساسية."
+    ],
+    "stepEnhancements": [
+      "اثقبي الطبقة السفلية بالشوكة قبل الحشو لمنع انتفاخ فقاعة كبيرة تحتها.",
+      "ادهني حواف الطبقة السفلية ببياض بيض أو ماء قبل وضع العلوية لإغلاق أقوى.",
+      "بردي الصينية المشكلة 15-30 دقيقة؛ تدخل الفور باردة فتنتفخ الطبقات أوضح.",
+      "اختبري القاع برفع زاوية بملعقة مسطحة؛ إذا كان شاحبًا أعيديها 5 دقائق على الرف السفلي."
+    ]
+  },
+  {
+    "id": "qatayef",
+    "sources": [
+      {
+        "title": "طريقة سهلة لعمل القطايف بالقشطة والمكسرات - الأهرام",
+        "url": "https://gate.ahram.org.eg/News/5104184.aspx"
+      },
+      {
+        "title": "قطايف بالقشطة والمكسرات - Cookpad",
+        "url": "https://cookpad.com/bh/%D9%88%D8%B5%D9%81%D8%A7%D8%AA/4971486"
+      },
+      {
+        "title": "الحلو قطايف بالقشطة والمكسرات - المصري اليوم",
+        "url": "https://www.almasryalyoum.com/news/details/768566"
+      },
+      {
+        "title": "قطايف بالقشطة بالفيديو - وصفات",
+        "url": "https://wasfat.ly/recipe/قطايف-بالقشطة-2"
+      },
+      {
+        "title": "How to Make Qatayef - ArabicSweets",
+        "url": "https://arabicsweets.com/guides/how-to-make-qatayef"
+      },
+      {
+        "title": "Qatayef - Palestinian.food",
+        "url": "https://palestinian.food/recipes/qatayef/"
+      },
+      {
+        "title": "Qatayef Ashta Cream and Orange Blossom - SOFRA",
+        "url": "https://sofrabeirut.com/recipes/qatayef"
+      },
+      {
+        "title": "Qatayef Recipe Batter Fill - SoftEve",
+        "url": "https://softeve.com/articles/qatayef"
+      },
+      {
+        "title": "Qatayef Ramadan stuffed pastries - Alphafoodie",
+        "url": "https://www.alphafoodie.com/wprm_print/qatayef-ramadan-stuffed-pastries"
+      },
+      {
+        "title": "Katayef à l'achta - Mon Baladé",
+        "url": "https://monbalade.fr/en/blogs/news/katayef-achta-recette-atayef-libanais"
+      },
+      {
+        "title": "Qatayef Asafiri Maison - Atlas of Sweets",
+        "url": "https://atlasofsweets.com/fr/qatayef-asafiri/"
+      },
+      {
+        "title": "Qatayefs à la qishta et aux noix - Halafood FR",
+        "url": "https://halafood.eu/fr/rezepte/qatayef-rezept"
+      },
+      {
+        "title": "Qatayef Middle Eastern Semolina Pancakes - Soup Recipes",
+        "url": "https://souprecipes.info/qatayef-middle-eastern-semolina-pancakes-recipe/"
+      },
+      {
+        "title": "Qatayef Qishta and Walnut - Halafood EN",
+        "url": "https://halafood.eu/en/rezepte/qatayef-rezept"
+      },
+      {
+        "title": "قطايف مقلية وعصافيري - Cookpad",
+        "url": "https://cookpad.com/so/%D9%88%D8%B5%D9%81%D8%A7%D8%AA/7272377-%D9%82%D8%B7%D8%A7%D9%8A%D9%81-%D9%85%D9%82%D9%84%D9%8A%D9%87-%D9%88%D8%B9%D8%B5%D8%A7%D9%81%D9%8A%D8%B1%D9%8A"
+      },
+      {
+        "title": "قطايف عصافيري وستاتي - Cookpad",
+        "url": "https://cookpad.com/ae/%D9%88%D8%B5%D9%81%D8%A7%D8%AA/25331069"
+      },
+      {
+        "title": "حشوات القطايف وطريقة القطر - الطيبات",
+        "url": "https://eltaybat.com/qatayef-fillings-guide/"
+      },
+      {
+        "title": "قطايف عصافيري Fatima Ibrahim - Cookpad",
+        "url": "https://cookpad.com/eg/%D9%88%D8%B5%D9%81%D8%A7%D8%AA/12365431"
+      },
+      {
+        "title": "Simple Qatayef nut-filled pancakes - Green Prophet",
+        "url": "https://www.greenprophet.com/2025/12/simple-qatayef-pancakes/"
+      },
+      {
+        "title": "Qatayef Asafiri Stuffed Semolina Pancakes - Distill",
+        "url": "https://distill.recipes/recipe/3J2veO9sCu"
+      },
+      {
+        "title": "Qatayef Stuffed and Fried Pancakes - Serious Eats",
+        "url": "https://www.seriouseats.com/qatayef-stuffed-fried-pancakes-recipe-11918998"
+      },
+      {
+        "title": "Qatayef Sweet Filled Semolina Pancakes - King Arthur",
+        "url": "https://www.kingarthurbaking.com/recipes/print/44661"
+      },
+      {
+        "title": "Qatayef Recipe - Food Network",
+        "url": "https://www.foodnetwork.com/recipes/food-network-kitchen/qatayef-12470224"
+      },
+      {
+        "title": "Qatayef Ramadan Stuffed Pancakes - Our Jordan",
+        "url": "https://ourjordan.com/en/food/qatayef/"
+      }
+    ],
+    "consensus": "الإجماع: عجينة سائلة فرينة+سميد رقيق (السميد غالبًا ربع إلى ثلث الخليط)، خميرة وأحيانًا خميرة حلويات/بيكربونات في الأخير، راحة 20-60 دقيقة وقد تصل ساعتين، طياب من جهة واحدة حتى ثقوب صغيرة وسطح ناشف، تغطية بقماش. الجوز/الجبن يُغلق ويقلى أو يخبز ثم شربات بارد؛ القشطة عصافيري غالبًا نصف مفتوحة بلا قلي وتزين بالفستق. الشربات غالبًا سكر:ماء = 2:1 ويغلى 8-10 دقائق ويبرد.",
+    "corrections": [
+      {
+        "field": "steps.creamFillingFinish",
+        "from": "قلي هلالات القشطة والمكسرات معًا",
+        "to": "المكسرات هلالات مغلقة مقلية؛ القشطة عصافيري نصف مفتوحة بلا قلي، أو نسخة مغلقة مقلية تُسمى صراحة وتقلى بسرعة وهي باردة جدًا",
+        "why": "المصادر تميز بوضوح بين المقلية بالجوز/الجبن والعصافيري بالقشطة غير المقلية؛ قلي القشطة يسيحها ويفتح الإغلاق."
+      },
+      {
+        "field": "ingredients.batter",
+        "from": "250غ فرينة + 50غ سميد + 550مل ماء + 30غ سكر + 5غ خميرة + 5غ خميرة حلويات",
+        "to": "250غ فرينة + 80غ سميد رقيق + 520-550مل ماء + 15غ سكر + 3غ خميرة خبز + 2غ خميرة حلويات أو رشة بيكربونات قبل الطياب",
+        "why": "نسب أغلب المصادر سميد أعلى وسكر وخمائر أقل؛ الحالي حلو وسريع التخمر وقد يعطي ثقوبًا كبيرة."
+      },
+      {
+        "field": "ingredients.ashta",
+        "from": "750مل حليب + 200مل كريمة + 60غ نشاء لـ24 حبة نصفها قشطة",
+        "to": "لنصف الدفعة: 375مل حليب + 100مل كريمة + 30غ نشاء + 20غ سكر؛ الكمية الحالية تكفي 24 حبة قشطة",
+        "why": "الكمية الحالية ضعف حاجة 12 حبة وتفسد حساب التكلفة والحشو."
+      },
+      {
+        "field": "ingredients.syrup",
+        "from": "400غ سكر + 250مل ماء + 15مل ليمون",
+        "to": "400غ سكر + 200مل ماء + 5-10مل ليمون، غلي 8-10 دقائق وتبريد كامل",
+        "why": "نسبة 2:1 هي الشائعة لقطر يلمع ويحفظ القرمشة؛ الحالي أخف ويمتص أكثر."
+      },
+      {
+        "field": "steps.fry",
+        "from": "قلي 3-4 دقائق بلا حرارة زيت",
+        "to": "زيت 170-175°، دقيقتان إلى 3 دقائق مجموعًا مع قلب مرة، ثم قطر بارد 20-30 ثانية",
+        "why": "حرارة الزيت والغطسة القصيرة مذكورة في مصادر دقيقة وتحفظ القرمشة."
+      }
+    ],
+    "decoration": [
+      "العصافيري: الأداة poche à douille — كيس الحلواني بفتحة 1 سم: املئي الفتحة بخط قشطة منتظم بحركة ضغط ثابتة وسحب للأعلى، ثم اغمسي حافة القشطة في فستق مجروش في صحن مسطح.",
+      "المقلية بالجوز: بعد القطر صفيها على grille d'égouttage — شبك تصفية دقيقة، ورشي فستقًا أو جوزًا مجروشًا في خط وسطي فقط باش تبان ذهبية وما تتغطاش كلها.",
+      "رتبي البوكس صفين: عصافيري بيضاء بالفستق ومقلية ذهبية، وبينهما ورق غذائي؛ حطي قطرًا إضافيًا في علبة صغيرة مسكرة بدل غمر الحبات قبل التسليم.",
+      "حركة الإغلاق: الحشو في الوسط، اطوي، واضغطي الحواف من الطرفين نحو الوسط بصباعي الإبهام والسبابة حتى يخرج الهواء، ثم مرري ضغطة أخيرة على الدرزة كاملة.",
+      "التغليف: boîte carton rigide — علبة كرتون قوية بطبقة وحدة، العصافيري تبقى مبردة وتتسلم في نفس اليوم، والمقلية دافية بغطاء مفتوح شوية حتى ما تترطبش.",
+      "بدائل اقتصادية جزائرية: كاوكاو محمص مجروش مع قرفة بدل الجوز، قشطة حليب ونشاء بلا كريمة سائلة، وفستق قليل للوجه فقط أو جوز هند؛ تسمية البوكس الاقتصادي بصراحة."
+    ],
+    "stepEnhancements": [
+      "اخلطي العجينة بالخلاط ثم صفيها، وأعيدي خلطها ثواني قبل الطياب لثقوب صغيرة منتظمة.",
+      "اعملي قرصة تجريبية: إذا انتشرت بزاف زيدي ملعقة فرينة، وإذا بقيت سميكة زيدي ملعقة ماء.",
+      "لا تدهني المقلاة؛ امسحيها بقماش ناشف بين الدفعات حتى ما تتحرقش بقايا العجينة.",
+      "جمدي هلالات الجوز المغلقة نية على صينية ثم في أكياس، واقليها قبل التقديم."
+    ]
+  },
+  {
+    "id": "maamoul",
+    "sources": [
+      {
+        "title": "معمول سعودي بالتمر - Gaida Recipes",
+        "url": "https://www.gaidarecipes.com/2026/09/How-to-make-Saudi-Maamoul.html"
+      },
+      {
+        "title": "معمول تمر أردني - Recipe Passport",
+        "url": "https://www.therecipepassport.com/ar/recipe/jordanian-maamoul-date"
+      },
+      {
+        "title": "معمول بالتمر الشامي الفاخر - Chef Teta",
+        "url": "https://chefteta.com/authentic-date-maamoul-cookie-recipe/"
+      },
+      {
+        "title": "معمول التمر بالسميد - ProteinWin",
+        "url": "https://proteinwin.com/%D8%B7%D8%B1%D9%8A%D9%82%D8%A9-%D8%B9%D9%85%D9%84-%D9%85%D8%B9%D9%85%D9%88%D9%84-%D8%A7%D9%84%D8%AA%D9%85%D8%B1/"
+      },
+      {
+        "title": "Ma'amoul Recipe - Food Network",
+        "url": "https://www.foodnetwork.com/recipes/food-network-kitchen/maamoul-11388842"
+      },
+      {
+        "title": "Ma'amoul - Palestinian.food",
+        "url": "https://palestinian.food/recipes/maamoul/"
+      },
+      {
+        "title": "Maamoul Recipe Authentic Syrian - Suhtayn",
+        "url": "https://suhtayn.com/en/dish/maamoul/sy"
+      },
+      {
+        "title": "Maamoul Lebanese Date Cookies - MasterClass",
+        "url": "https://www.masterclass.com/articles/maamoul-recipe"
+      },
+      {
+        "title": "Maamoul with Date Filling - EEINA",
+        "url": "https://eeina.com/en/recipes/maamoul-tamr.html"
+      },
+      {
+        "title": "Date Maamoul Semolina Cookies - 3zoma",
+        "url": "https://food.3zoma.com/date-maamoul-semolina-cookies/"
+      },
+      {
+        "title": "Maamoul Date Cookies - KitchenMind",
+        "url": "https://kitchenmindai.com/en/recipes/maamoul-date-cookies"
+      },
+      {
+        "title": "Date-Filled Semolina Cookies Maamoul - AIO Kitchen",
+        "url": "https://aiokitchen.com/wprm_print/middle-eastern-date-filled-semolina-cookies-maamoul"
+      },
+      {
+        "title": "Maamoul recette traditionnelle d'Alep - Alep.fr",
+        "url": "https://www.alep.fr/maamoul-recette"
+      },
+      {
+        "title": "Maamouls à la semoule dattes et mahlab - Halafood",
+        "url": "https://halafood.eu/fr/rezepte/maamoul-rezept"
+      },
+      {
+        "title": "Ma'amoul Date and Walnut Semolina Cookies - YumYak",
+        "url": "https://www.yumyak.ca/maamoul-date-walnut-cookies-christmas-recipe/"
+      },
+      {
+        "title": "Maamoul aux dattes au moule - Le P'tit Marais",
+        "url": "https://www.leptitmarais.fr/gouter-marais/maamoul-aux-dattes-comment-reussir-des-biscuits-sables-a-la-farce-moelleuse/"
+      },
+      {
+        "title": "Maamoul Date-Filled Eid Cookies - Chocolate Bar NYC",
+        "url": "https://chocolatebarnyc.com/maamoul-recipe/"
+      },
+      {
+        "title": "معمول بالتمر للعيد - Faried",
+        "url": "https://www.faried.online/learn/maamoul"
+      },
+      {
+        "title": "معمول السميد الفاخر - Cookinsta",
+        "url": "https://cookinsta.com/recipe/%d9%85%d8%b9%d9%85%d9%88%d9%84-%d8%a7%d9%84%d8%b3%d9%85%d9%8a%d8%af-%d8%a7%d9%84%d9%81%d8%a7%d8%ae%d8%b1"
+      },
+      {
+        "title": "معمول بالتمر هش مثل المحلات - نوافذ مدونتي",
+        "url": "https://www.myblogwindows.com/2026/12/date-maamoul-recipe.html"
+      },
+      {
+        "title": "معمول التمر بالسميد السوري - مملكتي",
+        "url": "https://www.mmlakaty.com/%d9%88%d8%b5%d9%81%d8%a7%d8%aa/%d9%85%d8%b9%d9%85%d9%88%d9%84-%d8%a7%d9%84%d8%aa%d9%85%d8%b1-%d8%a8%d8%a7%d9%84%d8%b3%d9%85%d9%8a%d8%af-%d8%a7%d9%84%d8%b3%d9%88%d8%b1%d9%8a-%d9%87%d8%b4-%d9%88-%d9%84%d8%b0%d9%8a%d8%b0/"
+      }
+    ],
+    "consensus": "الإجماع: سميد رقيق غالبًا مع قليل فرينة أو سميد متوسط، سمن/زبدة مصفاة نحو 40-50% من وزن السميد والفرينة، فرك وراحة من ساعتين إلى ليلة (الأفضل 6-24 ساعة)، ثم سائل قليل ولم بلا عجن. حشو تمر طري بالسمن وقرفة/هيل، عجينة أكبر من الحشو، قالب، طياب قصير حتى قاع ذهبي خفيف ووجه فاتح: غالبًا 170-185° لمدة 12-20 دقيقة، وبعض المدارس 200-230° لمدة 10-15 دقيقة.",
+    "corrections": [
+      {
+        "field": "yield.piecesAndWeights",
+        "from": "24 حبة، عجينة 35غ وحشو 20غ ووزن 55غ",
+        "to": "30 حبة بعجينة نحو 35غ وحشو نحو 17غ ووزن نحو 52غ، أو 24 حبة كبيرة بعجينة 43غ وحشو 22غ",
+        "why": "مجموع العجينة نحو 1.045كغ والحشو 530غ؛ الأرقام الحالية لا تقسم على 24."
+      },
+      {
+        "field": "steps.restSemolina",
+        "from": "راحة ساعتين على الأقل والأحسن ليلة",
+        "to": "ليلة كاملة كاختيار أساسي للبيع، وساعتان حد أدنى للطوارئ، مع ذكر أن الوقت الكلي ليس 150 دقيقة عند اختيار الليلة",
+        "why": "أغلب المصادر الجيدة 6-24 ساعة لامتصاص السمن وثبات الشكل والذوبان."
+      },
+      {
+        "field": "ingredients.mahlab",
+        "from": "5غ محلب",
+        "to": "2-3غ محلب مطحون (نحو ملعقة صغيرة)",
+        "why": "المحلب قوي؛ المصادر تستعمل نحو ملعقة صغيرة لدفعة 500غ سميد."
+      },
+      {
+        "field": "steps.bake",
+        "from": "180° لمدة 12-15 دقيقة",
+        "to": "180° لمدة 14-18 دقيقة لحبة 52غ، وفحص القاع من الدقيقة 12",
+        "why": "حجم الحبة الفعلي أكبر، ومصادر كثيرة عند 180° تعطي 15-20 دقيقة مع بقاء الوجه فاتحًا."
+      }
+    ],
+    "decoration": [
+      "الأداة: moule à maamoul en bois — قالب معمول خشب: رشيه بسميد رقيق جدًا أو بطنيه ببلاستيك غذائي رقيق، حطي الكرة والدرزة لفوق، اضغطي بكفك ضغطة متساوية، ثم اخبطي حافة القالب على الطاولة خبطة قصيرة حتى تخرج بلا شد.",
+      "بلا قالب: pince à décorer — ملقط التزيين بضغطات صغيرة حول القبة، أو fourchette — شوكة لخطوط متقاطعة خفيفة؛ الحركة تكون لمسًا ورفعًا بلا جر.",
+      "معمول التمر يتقدم غالبًا بلا سكر أو برشة خفيفة جدًا، بينما الجوز والفستق يترشوا أكثر؛ استعملي tamis fin — غربال رقيق وارفعيه 25 سم فوق الحبات الباردة تمامًا.",
+      "رتبي الحبات في صينية دائرية بصفوف متداخلة شوية، وحبة مقسومة في الوسط للعرض تبين التمر، مع ورق زبدة تحتها.",
+      "التغليف: علبة معدنية أو كرتون قوي، طبقات بينها papier cuisson — ورق الطهي، وكل حبة في كيس صغير شفاف لطلبات الأعراس؛ لا ترشي السكر قبل التجميد.",
+      "بدائل اقتصادية جزائرية: غرس محلي طري بدل تمر مستورد، مارغرين جيدة مخلوطة بقليل سمن للرائحة، وحذف المحلب أو تقليله؛ نسخة فستق/جوز بسعر مستقل."
+    ],
+    "stepEnhancements": [
+      "بردي كرات التمر 20 دقيقة؛ تتماسك وتتغلف بلا ما تلصق في العجينة.",
+      "اطردي الهواء عند إغلاق الكرة؛ الهواء المحبوس يشقق الوجه في الفور.",
+      "بردي الصينية المشكلة 15-30 دقيقة قبل الفور لثبات رسمة القالب.",
+      "اخبزي 3 حبات تجريبية أولًا لضبط حرارة فرنك قبل الدفعة الكاملة."
+    ]
+  },
+  {
+    "id": "kaak-mzakhraf",
+    "sources": [
+      {
+        "title": "كعك التمر الجزائري - Tchahit AR",
+        "url": "https://tchahit.com/kitchen/algeria/kaak-nekkache"
+      },
+      {
+        "title": "كعك التمر Mina Mima - Cookpad",
+        "url": "https://cookpad.com/lb/%D9%88%D8%B5%D9%81%D8%A7%D8%AA/7378324"
+      },
+      {
+        "title": "كعك التمر Yasmina - Cookpad",
+        "url": "https://cookpad.com/ye/%D9%88%D8%B5%D9%81%D8%A7%D8%AA/17091323"
+      },
+      {
+        "title": "كعك التمر بمقادير مضبوطة أم إسلام - Cookpad",
+        "url": "https://cookpad.com/dz/%D9%88%D8%B5%D9%81%D8%A7%D8%AA/23905472"
+      },
+      {
+        "title": "كعيكعات بالتمر مسكرين - Cookpad",
+        "url": "https://cookpad.com/ye/%D9%88%D8%B5%D9%81%D8%A7%D8%AA/13933366"
+      },
+      {
+        "title": "كعك التمر 32 حبة - Cookpad",
+        "url": "https://cookpad.com/mr/%D9%88%D8%B5%D9%81%D8%A7%D8%AA/24604665"
+      },
+      {
+        "title": "كعك التمر الجزائري بالبيضة - Cookpad",
+        "url": "https://cookpad.com/ma/%D9%88%D8%B5%D9%81%D8%A7%D8%AA/16464411"
+      },
+      {
+        "title": "Kaak algérien aux dattes - Recettes Africaines",
+        "url": "https://www.recettesafricaines.com/recettes/431584"
+      },
+      {
+        "title": "Kaak algérien aux dattes Béjaïa - Cuisinez avec Djouza",
+        "url": "https://cuisinezavecdjouza.fr/kaak-nakache-gateau-algerien/"
+      },
+      {
+        "title": "Kaâk aux dattes - Gourmandise Assia",
+        "url": "https://gourmandiseassia.fr/kaak-nakache/"
+      },
+      {
+        "title": "Kaak aux dattes couronnes à la pince - Tchahit FR",
+        "url": "https://tchahit.com/fr/kitchen/algeria/kaak-nekkache"
+      },
+      {
+        "title": "Date Kaak Béjaïa Recipe - Perle Dorée",
+        "url": "https://perledoree.fr/en/blogs/recettes/kaak-nakache-aux-dattes-la-recette-originale-de-bejaia"
+      },
+      {
+        "title": "Kaak el dattes tutorial - Confessions of a Confectionista",
+        "url": "https://www.confessionsofaconfectionista.com/2012/08/kaak-el-nakache-gateaux-fourres-aux.html"
+      },
+      {
+        "title": "Algerian Date Cookies - Matbakh Daily",
+        "url": "https://matbakhdaily.com/en/recipes/hlilet-ennakache"
+      },
+      {
+        "title": "Kaak el Eid Date Filling - The Food Recipe",
+        "url": "https://thefoodrecipe.com/kaak-el-eid-recipe/"
+      },
+      {
+        "title": "Ka'ak el Eid Date Paste Cookies - But First Chai",
+        "url": "https://print.grow.me/aHR0cHM6Ly9idXRmaXJzdGNoYWkuY29tL3dwcm1fcHJpbnQva2Fhay1lbC1laWQtZGF0ZS1wYXN0ZS1jb29raWVz"
+      },
+      {
+        "title": "كعيكعات بجاية Zozo Salma - Cookpad",
+        "url": "https://cookpad.com/om/%D9%88%D8%B5%D9%81%D8%A7%D8%AA/12676536"
+      },
+      {
+        "title": "كعك التمر الطباخة كاهنة بجاية - Cookpad",
+        "url": "https://cookpad.com/iq/%D9%88%D8%B5%D9%81%D8%A7%D8%AA/12243768"
+      },
+      {
+        "title": "كعك التمر Melissa Rouma - Cookpad",
+        "url": "https://cookpad.com/ae/%D9%88%D8%B5%D9%81%D8%A7%D8%AA/16429674"
+      },
+      {
+        "title": "كعك التمر بجاية للبيع - Le Miel d'Or",
+        "url": "https://www.lemieldor.com/ar/shop/kaak-nakache"
+      },
+      {
+        "title": "كعك التمر Corail Rouge بجاية - Cookpad",
+        "url": "https://cookpad.com/km/%D9%88%D8%B5%D9%81%D8%A7%D8%AA/11417712"
+      },
+      {
+        "title": "أساور التمر لذيذ وهش - Cookpad",
+        "url": "https://cookpad.com/ae/%D9%88%D8%B5%D9%81%D8%A7%D8%AA/25497214"
+      }
+    ],
+    "consensus": "الإجماع: تخصص بجاية، عجينة فرينة مبسوسة بسمن/زبدة/مارغرين غالبًا نصف وزن الفرينة، سكر قليل إلى متوسط، ماء زهر و/أو ماء أو حليب لجمعها بلا عجن، راحة من 30 دقيقة إلى ليلة. غرس طري بقرفة/قرنفل وماء زهر وأحيانًا سمسم، صبع رقيق داخل مستطيل عجينة رقيق، سوار مغلق، زخرفة بملقط التزيين بضغطات منتظمة، تبريد قبل الطياب عند كثيرين، فور 165-180° لمدة 15-25 دقيقة حتى لون فاتح/ذهبي خفيف.",
+    "corrections": [
+      {
+        "field": "ingredients.fat",
+        "from": "500غ فرينة + 200غ سمن أو زبدة",
+        "to": "500غ فرينة + 250غ سمن/مارغرين، أو 200غ سمن + 30مل زيت",
+        "why": "النسبة الغالبة 1كغ فرينة مقابل 500غ دهن؛ 200غ وحدها تعطي عجينة أنشف وأقل ذوبانًا."
+      },
+      {
+        "field": "ingredients.eggAndLiquid",
+        "from": "بيضة كاملة 50غ + 60مل ماء زهر + 30مل ماء",
+        "to": "بلا بيض كنسخة بجاوية أساسية مع 100-130مل خليط ماء زهر وماء بالتدريج، أو صفار واحد فقط لنسخة أغنى",
+        "why": "أغلب وصفات بجاية بلا بيض أو بصفار؛ البيضة الكاملة قد تقسي العجينة الهشة."
+      },
+      {
+        "field": "yield.weights",
+        "from": "24 سوارًا، عجينة 35غ ووزن 50غ",
+        "to": "24 سوارًا بعجينة نحو 38غ وحشو نحو 17غ ووزن نحو 55غ بعد تصحيح الدهن، أو 26 سوارًا أخف",
+        "why": "مجموع المقادير الحالية نحو 1.33كغ لا 1.2كغ."
+      },
+      {
+        "field": "steps.restShaped",
+        "from": "راحة الأساور 15 دقيقة",
+        "to": "تبريد الأساور المشكلة 1-2 ساعة في الفريجيدار أو 30 دقيقة في المجمد قبل الفور",
+        "why": "التبريد الطويل يتكرر لحفظ الزخرفة ومنع ذوبان الدهن واختفاء الضغطات."
+      },
+      {
+        "field": "steps.bake",
+        "from": "180° لمدة 18-22 دقيقة حتى ذهبي خفيف",
+        "to": "170-180° لمدة 18-20 دقيقة، الوجه فاتح والقاع ذهبي خفيف",
+        "why": "مصادر بجاية كثيرة عند 165-175° وتحذر من التحمير الغامق."
+      }
+    ],
+    "decoration": [
+      "الأداة: pince à décorer — ملقط التزيين: امسكيه كيما القلم، واعملي ضغطات صغيرة مائلة ومتقاربة على السطح فقط؛ ارفعي الملقط عموديًا بعد كل ضغطة وما تجريهش، واغمسي طرفه في فرينة إذا بدأ يلصق.",
+      "ابدئي من درزة الإغلاق واخفيها تحت أول ضغطات، وكملي حول السوار بنفس المسافة؛ عدّي الضغطات في أول حبة واعتمدي نفس العدد لباقي الدفعة باش يبان الشغل موحدًا.",
+      "زخرفة ثانية: صفان من الضغطات المتعاكسة على شكل سنبلة، أو ضغطات حول الحافة الداخلية والخارجية وترك الوسط أملس، لتمييز طلبات الأعراس من بيع العيد.",
+      "رشة سكر ناعم خفيفة بعد البرود الكامل بـtamis fin — غربال رقيق، أو بلا سكر إذا الزخرفة واضحة؛ السمسم الأحسن داخل الغرس لا فوق الوجه حتى ما يخفيش الضغطات.",
+      "التغليف: علبة مسطحة قوية بطبقة وحدة فوق papier cuisson — ورق الطهي، وكل سوار في sachet transparent — كيس شفاف صغير للطلبات الكبيرة، مع ملصق تاريخ الصنع.",
+      "بدائل اقتصادية جزائرية: مارغرين بدل السمن مع ملعقة سمن للرائحة، غرس محلي، ماء زهر مخفف بالماء، وقرنفل وقرفة بكمية صغيرة؛ نسخة بالكاوكاو المرحي داخل الغرس بسعر متوسط."
+    ],
+    "stepEnhancements": [
+      "ابسسي الفرينة مع الدهن بين كفيك حتى تولي رملية، ثم اجمعي بالسائل بصباعك بلا عجن.",
+      "حلي العجينة بين ورقتي طهي إذا كانت هشة؛ تحصلين على سماكة منتظمة بلا فرينة زائدة.",
+      "سخني الغرس ثواني مع الزبدة وماء الزهر إذا كان ناشفًا، ثم برديه قبل التشكيل.",
+      "صوري أول صينية بعد الطياب وقارني وضوح الزخرفة؛ إذا ذابت، زيدي تبريد الصينية الموالية."
+    ]
+  },
+  {
+    "id": "halwat-etturk",
+    "sources": [
+      {
+        "title": "حلوة الترك أو الشامية مثل المحلات - Cookpad",
+        "url": "https://cookpad.com/sd/%D9%88%D8%B5%D9%81%D8%A7%D8%AA/9871165"
+      },
+      {
+        "title": "الشامية أو حلوة الترك بالغلوكوز - Cookpad",
+        "url": "https://cookpad.com/bh/%D9%88%D8%B5%D9%81%D8%A7%D8%AA/26421549"
+      },
+      {
+        "title": "حلوى شامية أو حلوة ترك - Cookpad",
+        "url": "https://cookpad.com/bh/%D9%88%D8%B5%D9%81%D8%A7%D8%AA/11675687"
+      },
+      {
+        "title": "حلوة الترك أو الشامية أم وليد - Tajribaty",
+        "url": "https://tajribaty.com/forum/viewtopic.php?p=6487&sid=46ff7e7369569d2ae89c8151c0e6e5b1"
+      },
+      {
+        "title": "كيفية صنع حلوة الترك الشامية - صحة وهنا",
+        "url": "https://sahhawhana.com/%D9%83%D9%8A%D9%81%D9%8A%D8%A9_%D8%B5%D9%86%D8%B9_%D8%AD%D9%84%D9%88%D8%A9_%D8%A7%D9%84%D8%AA%D8%B1%D9%83_%D8%A7%D9%84%D8%B4%D8%A7%D9%85%D9%8A%D8%A9"
+      },
+      {
+        "title": "حلوة ترك بزيت أركان - Cookpad",
+        "url": "https://cookpad.com/dz/%D9%88%D8%B5%D9%81%D8%A7%D8%AA/7078665"
+      },
+      {
+        "title": "حلوة الترك أو الشامية في رمضان - YouTube",
+        "url": "https://www.youtube.com/watch?v=96S-IF9BKPI"
+      },
+      {
+        "title": "حلوة الترك بالفستق - Facebook Chef Aboud",
+        "url": "https://www.facebook.com/permalink.php?story_fbid=pfbid0yarLCNf4N5Nj7F4fUeQqVUP3urMSqMBfiYfKRS1haTE5KgHHHUc66AwJbZmejvYDl&id=61581656850907"
+      },
+      {
+        "title": "حلوة الترك أو الشامية أم نوح - Cookpad",
+        "url": "https://cookpad.com/dj/%D9%88%D8%B5%D9%81%D8%A7%D8%AA/13852344"
+      },
+      {
+        "title": "حلوة الترك أو الشامية أم وليد - OumWalid2",
+        "url": "https://www.oumwalid2.com/2017/09/blog-post_15.html"
+      },
+      {
+        "title": "Pistachio Tahini Halva - The Matbakh",
+        "url": "https://thematbakh.com/halva-tahini-dessert/"
+      },
+      {
+        "title": "Tahini Halva - Slurrp",
+        "url": "https://www.slurrp.com/amp/recipes/tahini-halva-1612537995"
+      },
+      {
+        "title": "Halawa Recipe by Liam - Cookpad",
+        "url": "https://cookpad.com/eng/recipes/7284078"
+      },
+      {
+        "title": "Sesame Halva - World Cuisine Guide",
+        "url": "https://www.worldcuisineguide.com/recipes/jordanian-sesame-halva/"
+      },
+      {
+        "title": "Halaweh Egyptian Tahini Halva - AfriFoodNetwork",
+        "url": "https://afrifoodnetwork.com/recipes/dessert-recipes/halaweh/"
+      },
+      {
+        "title": "Sesame Tahini Halva Rozina Dinaa - Cookpad",
+        "url": "https://cookpad.com/eng/recipes/4119335"
+      },
+      {
+        "title": "Easy Halva Ardeh - YouTube",
+        "url": "https://www.youtube.com/watch?v=f9JSFiS6Ow4"
+      },
+      {
+        "title": "Halawa three ingredients - Instagram",
+        "url": "https://www.instagram.com/reel/DXdU2oLE1W9/"
+      },
+      {
+        "title": "Tahina Halwa - Jesni's Foodie Days",
+        "url": "https://www.jesnisfoodiedays.com/2020/04/tahina-halwa-easy-tahini-halwa.html"
+      },
+      {
+        "title": "Pistachio Tahini Halwa - TeachUA",
+        "url": "https://teachua.com/recipes/pistachio-tahini-halwa"
+      },
+      {
+        "title": "Halawa Tahini Halva Truffles - Cleobuttera",
+        "url": "https://cleobuttera.com/middle-eastern/halawa-tahini-halva-truffles/"
+      },
+      {
+        "title": "Halva Halawa - Chef Tariq",
+        "url": "https://www.cheftariq.com/recipe/halva/"
+      }
+    ],
+    "consensus": "الإجماع الجزائري: كأس سكر ناعم مغربل + كأس حليب بودرة + طحينة بالتدريج حتى تتماسك، مكسرات في قاع القالب، ضغط قوي وتبريد 4 ساعات إلى ليلة. بالوزن تتفاوت النسب حسب القوام: نسخة طرية طحينة أكثر، ونسخة قابلة للتقطيع سكر وحليب أكثر. نسبة التطبيق 500 طحينة مقابل 700 جاف قريبة من نسخ وزنية متماسكة مثل 210 مقابل 300، لكنها أحلى وأنشف من نسخة الكؤوس المتساوية.",
+    "corrections": [
+      {
+        "field": "ingredients.ratioNote",
+        "from": "500غ طحينة + 400غ سكر ناعم + 300غ حليب بودرة بلا بديل قوام",
+        "to": "إبقاؤها كنسخة متماسكة للتقطيع والبيع، مع نسخة أطرى: 500غ طحينة + 300غ سكر + 250غ حليب بودرة، وإضافة الطحينة بالتدريج",
+        "why": "المصادر تختلف بين قوام طري وقابل للقطع؛ توضيح النسختين يمنع اعتبار الحلاوة والقساوة خطأ."
+      },
+      {
+        "field": "steps.chill",
+        "from": "4 ساعات على الأقل والأحسن ليلة",
+        "to": "ليلة كاملة كأساس للبيع، و4 ساعات حد أدنى لقطع سميكة صغيرة فقط",
+        "why": "مصادر كثيرة تعطي 8-24 ساعة لتماسك نظيف ونضج الطعم."
+      },
+      {
+        "field": "yield.pieceWeight",
+        "from": "20 قطعة نحو 60غ والدفعة 1.2كغ",
+        "to": "20 قطعة نحو 64-65غ والدفعة نحو 1.29كغ مع الفستق والسمسم",
+        "why": "مجموع المقادير 1280غ قبل أي فقد."
+      },
+      {
+        "field": "shelfLife",
+        "from": "شهر في حرارة الغرفة و3 أشهر مجمدة",
+        "to": "أسبوعان إلى 3 أسابيع في علبة مسكرة ببلاصة باردة ناشفة، وشهر إلى شهرين في المجمد مغلفة قطعة قطعة",
+        "why": "النسخة المنزلية بالحليب البودرة وبلا مواد حافظة تفقد قوامها وتفصل زيتها مع الحرارة؛ مدة أقصر أأمن تجاريًا."
+      },
+      {
+        "field": "ingredients.binder",
+        "from": "بلا غلوكوز أو عسل",
+        "to": "ملعقة صغيرة غلوكوز أو عسل ثقيل اختيارية عند تفتت الخليط",
+        "why": "وصفات جزائرية تستعمل الغلوكوز أو العسل أو فرينة محمصة كرابط عند الحاجة."
+      }
+    ],
+    "decoration": [
+      "الأداة: moule rectangulaire — قالب مستطيل مبطن بـfilm alimentaire — بلاستيك غذائي: رشي الفستق والسمسم في القاع بطبقة متساوية، ثم اضغطي الخليط بـspatule — ملعقة مسطحة من الوسط للزوايا حتى ما يبقاش هواء.",
+      "سوي السطح بظهر ملعقة مدهونة بمسحة زيت خفيفة، واعملي خطوط تقطيع سطحية قبل التبريد بسكين مدهون؛ بعد الليلة كملي القطع بضغطة وحدة لتحت بلا جر.",
+      "نسخة رخامية للعرض: اخلطي ثلث الخليط بملعقة كاكاو، وحطي طبقات بيضاء وبنية بالتناوب واضغطي كل طبقة؛ تبان في القطعة وتبرر سعرًا أعلى.",
+      "رتبي القطع في علبة بصفوف وورق زبدة بينها، وحطي قطعة مقسومة في الواجهة تبين الترميل والفستق، مع ملصق المكونات خاصة السمسم والحليب.",
+      "التغليف: كل قطعة في papier alimentaire — ورق غذائي أو كيس شفاف صغير مسكر، ثم علبة قوية؛ التغليف الفردي يمنع الالتصاق وامتصاص الروائح.",
+      "بدائل اقتصادية جزائرية: كاوكاو محمص مجروش بدل الفستق، سمسم محمص فوق الوجه، طحينة منزلية من جلجلان محمص وزيت قليل وفرينة محمصة، ونسخة سادة أرخص بلا مكسرات."
+    ],
+    "stepEnhancements": [
+      "اغربلي السكر والحليب البودرة معًا مرتين؛ الكتل تظهر كحبيبات قاسية في القطعة.",
+      "قلبي علبة الطحينة من القاع بملعقة طويلة قبل الوزن حتى يتوزع الزيت.",
+      "اختبري كرة صغيرة بالضغط: إذا تفتت زيدي طحينة ملعقة، وإذا لمعت بالزيت زيدي حليب بودرة ملعقة.",
+      "قطعي وهي باردة جدًا بسكين طويل مدهون بمسحة زيت وامسحيه بين القطع."
+    ]
+  }
+]

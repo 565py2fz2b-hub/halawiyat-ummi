@@ -1,0 +1,842 @@
+[
+ {
+  "id": "makrout",
+  "sources": [
+   {
+    "title": "Makrout Frit Algérien aux Dattes et au Miel : Recette de Constantine | Djazairi Kitchen",
+    "url": "https://www.djazairikitchen.com/fr/recipe/fried-semolina-makrout"
+   },
+   {
+    "title": "Makrout : la recette (Algérie) | Chef Gourmand",
+    "url": "https://www.chefgourmand.fr/recettes/makrout/"
+   },
+   {
+    "title": "Makrout au four - La Casbah des Delices",
+    "url": "https://lacasbahdesdelices.com/makrout-au-four-fondants-recette-facile/?utm_source=rss&utm_medium=rss&utm_campaign=makrout-au-four-fondants-recette-facile&amp=1"
+   },
+   {
+    "title": "تحلية سهلة جزائرية - موضوع (مقروط قسنطينة)",
+    "url": "http://mawdoo3.com/?oldid=1135276&title=%D8%AA%D8%AD%D9%84%D9%8A%D8%A9_%D8%B3%D9%87%D9%84%D8%A9_%D8%AC%D8%B2%D8%A7%D8%A6%D8%B1%D9%8A%D8%A9"
+   }
+  ]
+ },
+ {
+  "id": "baklawa",
+  "sources": [
+   {
+    "title": "Baklawa Recipe (Algerian Walnut and Honey Pastry) - AfriFoodNetwork",
+    "url": "https://afrifoodnetwork.com/recipes/dessert-recipes/baklawa/"
+   },
+   {
+    "title": "Baklawa Algéroise (Algerian Layered Almond Pastry) - world.food",
+    "url": "https://world.food/da/recipes/algeria/baklawa-algeroise"
+   },
+   {
+    "title": "بقلاوة جزائرية - ويكيبيديا",
+    "url": "https://ar.wikipedia.org/wiki/%D8%A8%D9%82%D9%84%D8%A7%D9%88%D8%A9_%D8%AC%D8%B2%D8%A7%D8%A6%D8%B1%D9%8A%D8%A9"
+   },
+   {
+    "title": "Traditional Algerian Recipes - Taste of Algeria cookbook (Baklawa)",
+    "url": "https://fliphtml5.com/Algerianfood/yoga/Neutral_Simple_Minimalist_Modern_Elegant_Luxury_Kitchen_Food_Meal_Recipe_A4_Document_%286%29/"
+   }
+  ]
+ },
+ {
+  "id": "griwech",
+  "sources": [
+   {
+    "title": "Griwech algérien - Rose en cuisine",
+    "url": "https://roseencuisine.com/recette/recette-de-griwech-algerien/"
+   },
+   {
+    "title": "Griwech - Manu's Menu",
+    "url": "https://www.manusmenu.com/griwech"
+   },
+   {
+    "title": "قريوش جزائري - Cookpad أم ملك ملوكة",
+    "url": "https://cookpad.com/tn/%D9%88%D8%B5%D9%81%D8%A7%D8%AA/15616162"
+   },
+   {
+    "title": "القريوش الجزائري - Cookpad Ikram Reda",
+    "url": "https://cookpad.com/dj/%D9%88%D8%B5%D9%81%D8%A7%D8%AA/17001848"
+   }
+  ]
+ },
+ {
+  "id": "tcharak",
+  "sources": [
+   {
+    "title": "تشاراك مسكر بالعجينة السحرية - Cookpad Delices Dar Soltan",
+    "url": "https://cookpad.com/iq/%D9%88%D8%B5%D9%81%D8%A7%D8%AA/9294243"
+   },
+   {
+    "title": "طريقة عمل تشارك المسكر - Cookpad Messaadia Loubna",
+    "url": "https://cookpad.com/kw/%D9%88%D8%B5%D9%81%D8%A7%D8%AA/16900159"
+   },
+   {
+    "title": "تشاراك المسكر الجزائري - Cookpad Cooksm",
+    "url": "https://cookpad.com/dz/%D9%88%D8%B5%D9%81%D8%A7%D8%AA/16529386"
+   },
+   {
+    "title": "Tcharek M'saker Recipe (Algerian Almond Crescent Cookies) - AfriFoodNetwork",
+    "url": "https://afrifoodnetwork.com/recipes/appetizer-recipes/tcharek/"
+   }
+  ]
+ },
+ {
+  "id": "samsa",
+  "sources": [
+   {
+    "title": "Samsa (Algerian Almond-Orange Triangle Cookies) - Food52 / Anissa Helou, Sweet Middle East",
+    "url": "https://food52.com/recipes/39406-samsa-almond-orange-triangles"
+   },
+   {
+    "title": "صامصا جزائرية بدون منازع - Cookpad شيف صابرينال",
+    "url": "https://cookpad.com/dz/%D9%88%D8%B5%D9%81%D8%A7%D8%AA/8821210"
+   },
+   {
+    "title": "صامصة باللوز - Cookpad حلويات سماح",
+    "url": "https://cookpad.com/jo/%D9%88%D8%B5%D9%81%D8%A7%D8%AA/13295700"
+   },
+   {
+    "title": "طريقة عمل الصامصة الجزايرية - Cookpad مطبخ ام ندى اماني",
+    "url": "https://cookpad.com/km/%D9%88%D8%B5%D9%81%D8%A7%D8%AA/23850046"
+   }
+  ]
+ },
+ {
+  "id": "kalb-ellouz",
+  "sources": [
+   {
+    "title": "Kalb el Louz — Receta auténtica de Argelia - DishNomad",
+    "url": "https://dishnomad.com/es/recipe/kalb-el-louz"
+   },
+   {
+    "title": "Algerian Kalb el Louz 2.0 Recipe - Mutfaq",
+    "url": "https://mutfaq.co/en/recipe/mq-kalb-el-louz-2-0/"
+   },
+   {
+    "title": "طريقة عمل قلب اللوز من هاجر - Cookpad",
+    "url": "https://cookpad.com/dz/%D9%88%D8%B5%D9%81%D8%A7%D8%AA/12396958"
+   },
+   {
+    "title": "قلب اللوز معسل للقلب وطري لشهر رمضان - Cookpad DJAZIA BER",
+    "url": "https://cookpad.com/dz/%D9%88%D8%B5%D9%81%D8%A7%D8%AA/17238525"
+   }
+  ]
+ },
+ {
+  "id": "arayech",
+  "sources": [
+   {
+    "title": "Arayech : gâteau algérien glacé aux amandes | Djazairi Kitchen",
+    "url": "https://www.djazairikitchen.com/fr/recipe/arayech-algerian-almond-stars"
+   },
+   {
+    "title": "طريقة عمل عرايش - حلوى جزائرية من الشيف ليلى فتح الله - فتافيت",
+    "url": "https://www.fatafeat.com/recipe/17487/%D8%B7%D8%B1%D9%8A%D9%82%D8%A9-%D8%B9%D9%85%D9%84-%D8%B9%D8%B1%D8%A7%D9%8A%D8%B4"
+   },
+   {
+    "title": "عرايش على طريقة شاف وليد - Cookpad DJAZIA BER",
+    "url": "https://cookpad.com/ly/%D9%88%D8%B5%D9%81%D8%A7%D8%AA/15544155"
+   },
+   {
+    "title": "Modus operandi of the Algerian Arayesh - Altafser",
+    "url": "https://worldmisc.altafser.com/read/modus-operandi-of-the-algerian-arayesh"
+   }
+  ]
+ },
+ {
+  "id": "mkhabez",
+  "sources": [
+   {
+    "title": "Recette Makhbez Algérien | Djazairi Kitchen",
+    "url": "https://www.djazairikitchen.com/fr/recipe/algerian-makhbez"
+   },
+   {
+    "title": "المخبز الجزائري - TikTok AMANY COOK",
+    "url": "https://www.tiktok.com/@amanycook/video/7222365911762701574?_t=8bX7CdJGIlC&_r=1"
+   },
+   {
+    "title": "مخبز اللوز روعة معسل - Cookpad مطبخ رندوش",
+    "url": "https://cookpad.com/sy/%D9%88%D8%B5%D9%81%D8%A7%D8%AA/9731071"
+   },
+   {
+    "title": "Mkhabez (Glazed Almond Cakes) - world.food",
+    "url": "https://world.food/recipes/algeria/mkhabez"
+   }
+  ]
+ },
+ {
+  "id": "kunafa",
+  "sources": [
+   {
+    "title": "Palestinian Nablus-Style Cheese Pastry in Syrup Recipe | Mutfaq",
+    "url": "https://mutfaq.co/en/recipe/mq-knafeh-nabulsiyeh-nablus-usulu-peynirli-serbetli-tatli/"
+   },
+   {
+    "title": "Knafeh Nabulsiyeh Recipe — Authentic Palestinian - Suhtayn",
+    "url": "https://suhtayn.com/en/dish/knafeh/ps"
+   },
+   {
+    "title": "Guide to cheesy, stove-top Palestinian knafeh - Gulf News / Chef Salam Dakkak",
+    "url": "https://gulfnews.com/amp/story/food/guide-cooking/guide-to-cheesy-stove-top-palestinian-knafeh-1.1616338410760"
+   },
+   {
+    "title": "Knafeh Nabulsiyeh · Eat Palestine",
+    "url": "https://eatpalestine.com/recipes/knafeh/"
+   }
+  ]
+ },
+ {
+  "id": "cheesecake",
+  "sources": [
+   {
+    "title": "Classic New York Cheesecake – Finesse Pastries",
+    "url": "https://finessepastries.com/classic-cheesecake/"
+   },
+   {
+    "title": "New York Cheesecake Recipe (Rich & Creamy Classic)",
+    "url": "http://allnewrecipe.com/recipe/best-new-york-cheesecake-recipe"
+   },
+   {
+    "title": "Authentic New York Cheesecake - Rouxbe",
+    "url": "https://rouxbe.com/recipes/2462-authentic-new-york-cheesecake"
+   },
+   {
+    "title": "New York Cheesecake: Classic Recipe - PastryWiz",
+    "url": "https://www.pastrywiz.com/new-york-cheesecake/"
+   }
+  ]
+ },
+ {
+  "id": "tiramisu",
+  "sources": [
+   {
+    "title": "Tiramisù classico di Treviso: la ricetta originale - Mado Pasticceria Artigianale",
+    "url": "https://madopasticceria.com/tiramisu-classico-di-treviso-la-ricetta-originale-con-uova-pastorizzate-e-savoiardi/"
+   },
+   {
+    "title": "Tiramisù: la ricetta tradizionale · Agrofood.it",
+    "url": "https://www.agrofood.it/it/ricette/tiramisu-classico"
+   },
+   {
+    "title": "Tiramisù: la ricetta de Le Beccherie di Treviso - Maestri",
+    "url": "https://maestri.coffee/it/ricette/tiramisu/"
+   },
+   {
+    "title": "The Original Tiramisù Recipe and Its True History | Accademia del Tiramisù",
+    "url": "https://www.accademiadeltiramisu.com/en/tiramisu-recipe/"
+   }
+  ]
+ },
+ {
+  "id": "brownies",
+  "sources": [
+   {
+    "title": "How To Make The Most Perfect Brownies (3 Ways) - Chef Joshua Weissman",
+    "url": "https://www.joshuaweissman.com/recipes/best-fudgey-brownies-recipe"
+   },
+   {
+    "title": "Seriously Fudgy Homemade Brownies - Sally's Baking Addiction",
+    "url": "https://sallysbakingaddiction.com/seriously-fudgy-homemade-brownies/"
+   },
+   {
+    "title": "Fudgy Chocolate Brownie - Michelle Morfett (bakery recipe)",
+    "url": "https://michellemorfett.com/fudgy-chocolate-brownies/"
+   },
+   {
+    "title": "Glossy Fudge Brownies Recipe | BraveTart - Serious Eats",
+    "url": "https://www.seriouseats.com/bravetart-glossy-fudge-brownies"
+   }
+  ]
+ },
+ {
+  "id": "cookies",
+  "sources": [
+   {
+    "title": "Chewy Chocolate Chip Cookies - Chef Samantha Tilley, Passport Kitchen",
+    "url": "https://www.passportkitchen.com/chewy-chocolate-chip-cookies-best-soft-gooey-recipe/"
+   },
+   {
+    "title": "Chocolate Chip Cookies Recipe (Bakery-Style) - Chef Billy Parisi",
+    "url": "https://www.billyparisi.com/chocolate-chip-cookies/"
+   },
+   {
+    "title": "The BEST Chocolate Chip Cookies (Bakery Style) - Umami / Scientifically Sweet",
+    "url": "https://www.umami.recipes/uk/recipe/504GfkvbyBRYps1Rf3pP"
+   },
+   {
+    "title": "Chocolate Chip Cookies From Joshua Weissman's Unapologetic Cookbook",
+    "url": "https://jw-website.webflow.io/recipes/best-chocolate-chip-cookies-recipe"
+   }
+  ]
+ },
+ {
+  "id": "umm-ali",
+  "sources": [
+   {
+    "title": "Om Ali Recipe (Egyptian Bread Pudding) | Saveur / Michael Mina, My Egypt",
+    "url": "https://www.saveur.com/recipes/om-ali-egyptian-bread-pudding/"
+   },
+   {
+    "title": "Umm Ali: Egypt's Pastry Pudding, Story & Recipe | DessertCat",
+    "url": "https://dessertcat.com/umm-ali/"
+   },
+   {
+    "title": "Om Ali Recipe (Authentic Egyptian Bread Pudding) - Easy Mediterranean Dishes",
+    "url": "https://easymediterraneandishes.com/om-ali/"
+   },
+   {
+    "title": "Om Aali — SeeMeCook",
+    "url": "https://seemecook.app/r/sh_f9a8fc2710995594"
+   }
+  ]
+ },
+ {
+  "id": "kaab-el-ghazal",
+  "sources": [
+   {
+    "title": "Cornes de gazelle (Kaab el Ghazal) - Passport Plate",
+    "url": "https://passportplate.com/fr/recipes/kaab-el-ghazal/"
+   },
+   {
+    "title": "Cornes de gazelle : recette et quantités pour un mariage - Le Cercle Oriental",
+    "url": "https://lecercleoriental.fr/fr/blogs/gastronomie/cornes-de-gazelle-recette-mariage"
+   },
+   {
+    "title": "Comment faire des cornes de gazelle ? - Morocco Answers",
+    "url": "https://www.moroccoanswers.com/questions/recette-cornes-de-gazelle"
+   },
+   {
+    "title": "Cornes de gazelles marocaines",
+    "url": "https://www.iletaitunefoislapatisserie.com/2013/08/cornes-de-gazelle.html"
+   }
+  ]
+ },
+ {
+  "id": "ghribia",
+  "sources": [
+   {
+    "title": "Recette Ghribia Algérienne Authentique | Djazairi Kitchen",
+    "url": "https://www.djazairikitchen.com/fr/recipe/ghribia-algerian-shortbread-cookies"
+   },
+   {
+    "title": "طريقة عمل الغريبية الجزائرية من Fatima Zohra - Cookpad",
+    "url": "https://cookpad.com/sa/%D9%88%D8%B5%D9%81%D8%A7%D8%AA/16527617"
+   },
+   {
+    "title": "طريقة عمل غريبية بالمكسرات من Fatima Zohra - Cookpad",
+    "url": "https://cookpad.com/bh/%D9%88%D8%B5%D9%81%D8%A7%D8%AA/24591172"
+   },
+   {
+    "title": "غريبية جزائرية بالكيلة مشقق الله الله",
+    "url": "https://cookpad.com/sd/%D9%88%D8%B5%D9%81%D8%A7%D8%AA/24066824"
+   }
+  ]
+ },
+ {
+  "id": "basbousa",
+  "sources": [
+   {
+    "title": "Basbousa: Egyptian Semolina Cake Soaked in Syrup | Sekai Gohan",
+    "url": "https://www.sekaigohan.com/print/en/africa/egypt/basbousa"
+   },
+   {
+    "title": "Basbousa Recipe (Semolina Cake) | The Mediterranean Dish",
+    "url": "https://www.themediterraneandish.com/basbousa-almond-coconut-semolina-cake/"
+   },
+   {
+    "title": "Basbousa Recipe (Middle Eastern Semolina Cake) - Veg Recipes of India / Dassana",
+    "url": "https://www.vegrecipesofindia.com/basbousa/"
+   },
+   {
+    "title": "Basbousa Recipe (Egyptian Semolina Coconut Cake) | Mutfaq",
+    "url": "https://mutfaq.co/en/recipe/mq-basbousa-misir-usulu-irmik-keki-hindistan-cevizi-ve-limonlu-serbet/"
+   }
+  ]
+ },
+ {
+  "id": "zlabia",
+  "sources": [
+   {
+    "title": "Zlabia Recipe from Boufarik: Crunchy Algerian Honey Fritters | Sekai Gohan",
+    "url": "https://www.sekaigohan.com/en/recipes/africa/algeria/zelabya"
+   },
+   {
+    "title": "Zlabia from Boufarik - Vanavondkoken",
+    "url": "https://vanavondkoken.nl/en/recipes/zlabia-from-boufarik"
+   },
+   {
+    "title": "طريقة تحضير حلوى زلابية بوفاريك التي ظهرت قبل 134 عاماً",
+    "url": "https://arabicpost.net/%d9%84%d8%a7%d9%8a%d9%81-%d8%b3%d8%aa%d8%a7%d9%8a%d9%84/%d8%b2%d9%84%d8%a7%d8%a8%d9%8a%d8%a9-%d8%a8%d9%88%d9%81%d8%a7%d8%b1%d9%8a%d9%83/"
+   },
+   {
+    "title": "طريقة تحضير زلابية بوفاريك",
+    "url": "https://mawdoo3.com/%D8%B7%D8%B1%D9%8A%D9%82%D8%A9_%D8%AA%D8%AD%D8%B6%D9%8A%D8%B1_%D8%B2%D9%84%D8%A7%D8%A8%D9%8A%D8%A9_%D8%A8%D9%88%D9%81%D8%A7%D8%B1%D9%8A%D9%83"
+   }
+  ]
+ },
+ {
+  "id": "mhancha",
+  "sources": [
+   {
+    "title": "Golden Honey M'hancha: The Moroccan Almond Snake Cake - DishWhiz",
+    "url": "https://dishwhiz.info/recipe/moroccan/golden-honey-mhancha-the-moroccan-almond-snake-cake-12540"
+   },
+   {
+    "title": "Mhancha (Moroccan Snake Pastry) Recipe - WhatsBaking",
+    "url": "https://www.whatsbaking.co/recipes/mhancha-moroccan-snake-pastry-recipe"
+   },
+   {
+    "title": "Choumicha's Crispy Almond Mhancha - cookin.ma (Halawiyat Choumicha book)",
+    "url": "https://cookin.ma/en/blog/recette-mhancha-amandes"
+   },
+   {
+    "title": "Mhancha - Recette traditionnelle Maroc - Recettes Africaines",
+    "url": "https://www.recettesafricaines.com/recettes/931224017"
+   }
+  ]
+ },
+ {
+  "id": "dziriyat",
+  "sources": [
+   {
+    "title": "Dziriat: Algerian Almond Pastries - Cookpad Naima Jim",
+    "url": "https://cookpad.com/eng/recipes/15802950"
+   },
+   {
+    "title": "Dziriette à la noix de coco - وصفة تقليدية جزائرية بجوز الهند",
+    "url": "https://www.youtube.com/watch?v=y8iRQmapR3w"
+   },
+   {
+    "title": "Dziriettes : recette du gâteau algérois | Djazairi Kitchen",
+    "url": "https://www.djazairikitchen.com/fr/recipe/dziriettes-algiers-almond-cakes"
+   },
+   {
+    "title": "الدزيريات - ويب طب",
+    "url": "https://www.webteb.com/diet/recipes/الدزيريات_1008"
+   }
+  ]
+ },
+ {
+  "id": "mchouk",
+  "sources": [
+   {
+    "title": "Mchewek: Algerian Almond Cookies Rolled in Raw Almonds",
+    "url": "https://sekaigohan.com/print/en/africa/algeria/algerian-almond-cookies"
+   },
+   {
+    "title": "Mchewek aux amandes : gâteau algérien de l'Aïd | Djazairi Kitchen",
+    "url": "https://www.djazairikitchen.com/fr/recipe/mchewek-algerian-almond-cookies"
+   },
+   {
+    "title": "مشوك تقليدي باللوز لحلويات العيد | Matbakh Daily",
+    "url": "https://matbakhdaily.com/ar/recipes/algerian-mchouk-almond-cookies"
+   },
+   {
+    "title": "مشوك باللوز حلوة جزائرية للمناسبات والافراح - Cookpad",
+    "url": "https://cookpad.com/dj/%D9%88%D8%B5%D9%81%D8%A7%D8%AA/14184527"
+   }
+  ]
+ },
+ {
+  "id": "sable",
+  "sources": [
+   {
+    "title": "sablés fondants à la confiture et sucre glace",
+    "url": "https://lesucresale-doumsouhaib.com/sables-fondants-a-la-confiture-et-sucre-glace/"
+   },
+   {
+    "title": "Sablés ultra fondant à la confiture",
+    "url": "http://www.la-cuisine-de-mes-racines.com/sables-ultra-fondant-a-la-confiture/"
+   },
+   {
+    "title": "Sablés algériens à la confiture",
+    "url": "https://cuisine.journaldesfemmes.fr/recette/329073-sables-a-la-confiture"
+   },
+   {
+    "title": "Sablés à La Confiture | Chez Ratiba",
+    "url": "https://recettesderatiba.com/article-sables-a-la-confiture.html"
+   }
+  ]
+ },
+ {
+  "id": "halwat-ettaba",
+  "sources": [
+   {
+    "title": "Halwat tabaa : gâteau algérien facile de l'Aïd | Djazairi Kitchen",
+    "url": "https://www.djazairikitchen.com/fr/recipe/halwat-tabaa-algerian-stamped-cookies"
+   },
+   {
+    "title": "Halwat Tabâa de Lydia Hamdad",
+    "url": "https://cookpad.com/fr/recettes/16848427"
+   },
+   {
+    "title": "Halwat tabaa en vidéo",
+    "url": "https://www.lesjoyauxdesherazade.com/easyrecipe-print/51060-0/"
+   },
+   {
+    "title": "Halwat tabaâ (gâteaux secs Algérois) recette de ma belle-maman",
+    "url": "https://cocosmile.se/recettes/halwat-tabaa-gateaux-secs-algerois-recette-de-ma-belle-maman"
+   }
+  ]
+ },
+ {
+  "id": "macaron",
+  "sources": [
+   {
+    "title": "Recette du macaron Ispahan du chef Pierre Hermé | Galeries Lafayette Le Gourmet",
+    "url": "https://gourmet.galerieslafayette.com/b/le-mythique-macaron-ispahan-du-chef-pierre-herme/"
+   },
+   {
+    "title": "Pierre Hermé's Chocolate Macarons - French Macaroons Recipe",
+    "url": "https://www.food.com/recipe/pierre-herm-s-chocolate-macarons-french-macaroons-314208"
+   },
+   {
+    "title": "How to make chocolate macarons by Pierre Hermé",
+    "url": "https://thegoodlifefrance.com/how-to-make-chocolate-macarons-by-pierre-herme/"
+   },
+   {
+    "title": "Macarons français : la recette adaptée de Pierre Hermé",
+    "url": "https://www.mounspastries.fr/2026/06/02/macarons-francais-la-recette-adaptee-de-pierre-herme/"
+   }
+  ]
+ },
+ {
+  "id": "eclair",
+  "sources": [
+   {
+    "title": "Éclair au chocolat - Meilleur du Chef",
+    "url": "https://www.meilleurduchef.com/fr/recette/eclair-chocolat.html"
+   },
+   {
+    "title": "French Éclair Recipe: Chocolate Éclairs with Pastry Cream",
+    "url": "https://www.tannov.com/pastry-journal/chocolate-eclair-recipe"
+   },
+   {
+    "title": "Beth's Foolproof Eclair Recipe | ENTERTAINING WITH BETH",
+    "url": "https://www.youtube.com/watch?v=ldLg9MWkkDQ"
+   },
+   {
+    "title": "Chocolate Éclairs - Chef Joel Mielle - RECIPE30",
+    "url": "https://recipe30.com/chocolate-eclairs.html/"
+   }
+  ]
+ },
+ {
+  "id": "pain-au-chocolat",
+  "sources": [
+   {
+    "title": "Comment faire des pains au chocolat ? La recette du pain au chocolat de boulangerie",
+    "url": "https://www.2min.fr/cuisine/recette-pain-chocolat-3299"
+   },
+   {
+    "title": "Origine du pain au chocolat (chocolatine) : histoire et recette",
+    "url": "https://sekaigohan.com/fr/recipes/europe/france/pain-au-chocolat"
+   },
+   {
+    "title": "Quel pâte pour pain au chocolat ?",
+    "url": "https://latabledesamis.fr/quel-pate-pour-pain-au-chocolat/"
+   },
+   {
+    "title": "Step by step guide to making pain au chocolat",
+    "url": "https://thegoodlifefrance.com/step-by-step-guide-to-making-pain-au-chocolat/"
+   }
+  ]
+ },
+ {
+  "id": "donuts",
+  "sources": [
+   {
+    "title": "Classic Glazed Yeast Donuts",
+    "url": "https://www.bakingencyclopedia.com/recipes/donuts-and-fried-doughs/classic-glazed-yeast-donuts"
+   },
+   {
+    "title": "Glazed Doughnuts Recipe",
+    "url": "https://leitesculinaria.com/68223/recipes-glazed-doughnuts.html"
+   },
+   {
+    "title": "Glazed Yeast Doughnuts",
+    "url": "https://www.supperandcrumb.com/recipes/glazed-yeast-doughnuts/"
+   },
+   {
+    "title": "Classic Vanilla Bean Glazed Donuts",
+    "url": "https://saltandhearth.co/recipes/vanilla-bean-glazed-donuts"
+   }
+  ]
+ },
+ {
+  "id": "cinnamon-roll",
+  "sources": [
+   {
+    "title": "Kanelbullar - Traditional Swedish Recipe | 196 flavors",
+    "url": "https://www.196flavors.com/kanelbullar/"
+   },
+   {
+    "title": "Kanelbulle Recipe: Swedish Cinnamon Buns by Chef Bengtsson",
+    "url": "https://greatist.com/healthy/how-to-make-swedish-cinnamon-buns-kanelbulle-recipe-aquavit-chef-emma-bengtsson?utm_source=ReadNext"
+   },
+   {
+    "title": "Kanelbullar: Authentic Swedish Cinnamon Buns Recipe",
+    "url": "https://allstylefood.com/swedish-cinnamon-buns-kanelbullar/"
+   },
+   {
+    "title": "Kanelbulle (Swedish Cinnamon Roll)",
+    "url": "https://www.terumimorita.com/journal/kanelbulle"
+   }
+  ]
+ },
+ {
+  "id": "madeleine",
+  "sources": [
+   {
+    "title": "Madeleine de Commercy : la recette historique au beurre noisette",
+    "url": "https://mary-madeleine.fr/recettes/madeleine-de-commercy-recette-historique/"
+   },
+   {
+    "title": "Madeleines au miel de Cédric Grolet, avec une belle bosse",
+    "url": "https://rec.trucosabuela.com/madeleines-au-miel-cedric-grolet/"
+   },
+   {
+    "title": "Recette des madeleines de Commercy",
+    "url": "https://www.madamerestaurant.fr/recettes-traditionnelles-de-nancy/recette-madeleines-commercy/"
+   },
+   {
+    "title": "Madeleine de Commercy",
+    "url": "https://ecoledepatisserie.fr/madeleine-de-commercy/"
+   }
+  ]
+ },
+ {
+  "id": "lemon-tart",
+  "sources": [
+   {
+    "title": "La tarte au citron meringuée parfaite",
+    "url": "https://www.mounspastries.fr/2026/06/01/la-tarte-au-citron-meringuee-parfaite/"
+   },
+   {
+    "title": "Citron meringuée | Owl Pastry",
+    "url": "https://owlpastry.fr/citron-meringuee"
+   },
+   {
+    "title": "Tarte au citron meringuée ultime",
+    "url": "https://www.oncuisine.fr/229-recette-meilleure-tarte-au-citron-meringuee.html"
+   },
+   {
+    "title": "Tarte au citron meringuée",
+    "url": "https://www.atelierdeschefs.fr/recettes/32075/tarte-au-citron-meringuee/"
+   }
+  ]
+ },
+ {
+  "id": "pavlova",
+  "sources": [
+   {
+    "title": "Pavlova Recipe — The Meringue Two Nations Claim, Named for a Ballerina",
+    "url": "https://foodcaption.com/pavlova-origin-story/"
+   },
+   {
+    "title": "Pavlova Recipe: Classic Meringue Cake With a Crisp Shell",
+    "url": "https://classicfork.com/recipe/pavlova/"
+   },
+   {
+    "title": "New Zealand Pavlova Recipe — How to Make It",
+    "url": "https://mycookingcalendar.com/recipe/pavlova-new-zealand-rich-b22/"
+   },
+   {
+    "title": "Pavlova Recipe NZ | Edmonds Cooking",
+    "url": "https://edmondscooking.co.nz/recipes/cakes/pavlova"
+   }
+  ]
+ },
+ {
+  "id": "san-sebastian",
+  "sources": [
+   {
+    "title": "Basque Cheesecake Recipe (Burnt San Sebastián Cheesecake)",
+    "url": "https://www.jonashton.com/post/basque-cheesecake-brown-butter-crunch"
+   },
+   {
+    "title": "Basque Burnt Cheesecake",
+    "url": "https://www.baking-sense.com/2019/10/10/san-sebastian-cheesecake/"
+   },
+   {
+    "title": "Basque Cheesecake Recipe: 4 Tips for Making the Dessert",
+    "url": "https://masterclass.com/articles/basque-cheesecake-recipe"
+   },
+   {
+    "title": "Tarta de queso La Viña: receta original",
+    "url": "https://granovivo.es/tarta-de-queso-la-vina-receta-original-del-tradicional-postre-vasco-4592cc/"
+   }
+  ]
+ },
+ {
+  "id": "pizza-carre",
+  "sources": [
+   {
+    "title": "Pizza carrée algérienne : recette de la pizza du boulanger",
+    "url": "https://dumplingsandmore.fr/post/pizza-carree/"
+   },
+   {
+    "title": "Pizza Carrée Algérienne : Recette Facile à la Semoule",
+    "url": "https://cuisinezavecdjouza.fr/pizza-carree-algerienne-a-la-semoule/print/69912/"
+   },
+   {
+    "title": "بيتزا كاري كيما تع المحلات",
+    "url": "https://cookpad.com/dz/%D9%88%D8%B5%D9%81%D8%A7%D8%AA/14211384"
+   },
+   {
+    "title": "بيتزا كاري pizza carrée",
+    "url": "https://cookpad.com/ly/%D9%88%D8%B5%D9%81%D8%A7%D8%AA/13204741"
+   }
+  ]
+ },
+ {
+  "id": "souffle",
+  "sources": [
+   {
+    "title": "Soufflé Façon Boulangerie",
+    "url": "https://www.djazairikitchen.com/fr/recipe/bakery-style-souffle-algerian-recipe"
+   },
+   {
+    "title": "سوفلي مقلي بحشو رائع",
+    "url": "https://cookpad.com/ly/%D9%88%D8%B5%D9%81%D8%A7%D8%AA/11901726"
+   },
+   {
+    "title": "طريقة عمل سوفلي من تسنيم الجنة",
+    "url": "https://cookpad.com/dz/%D9%88%D8%B5%D9%81%D8%A7%D8%AA/14045112"
+   },
+   {
+    "title": "طريقة عمل سوفلي من Nour ام آدم",
+    "url": "https://cookpad.com/lb/%D9%88%D8%B5%D9%81%D8%A7%D8%AA/14485033"
+   }
+  ]
+ },
+ {
+  "id": "mhajeb",
+  "sources": [
+   {
+    "title": "Mhadjeb Recipe: Algerian Stuffed Semolina Crepes",
+    "url": "https://dishnomad.com/recipe/mhadjeb"
+   },
+   {
+    "title": "Mhadjeb: Algerian Onion and Tomato Flatbreads",
+    "url": "https://sixtocarreon.com/recipes/algerian-mhadjeb-recipe/"
+   },
+   {
+    "title": "Mhadjeb (Algerian stuffed flatbreads with tomato and onion)",
+    "url": "https://cookngeek.com/en-us/recette/mhadjeb-crepes-algeriennes-farcies-a-la-tomate-et-a-l-oignon"
+   },
+   {
+    "title": "Mahjouba | Mutti Recipe",
+    "url": "https://mutti-parma.com/us/recipes/mahjouba/"
+   }
+  ]
+ },
+ {
+  "id": "coca",
+  "sources": [
+   {
+    "title": "Coca Algérienne Feuilletée",
+    "url": "https://www.djazairikitchen.com/fr/recipe/algerian-flaky-coca"
+   },
+   {
+    "title": "Coca Algérienne Pâte Feuilletée: Recette Facile & Délicieuse",
+    "url": "https://www.djazairikitchen.com/fr/recipe/algerian-coca-puff-pastry"
+   },
+   {
+    "title": "Cookbook:Algerian Coca - Wikibooks",
+    "url": "https://en.wikibooks.org/w/index.php?title=Cookbook:Algerian_Coca&oldid=4524185"
+   },
+   {
+    "title": "كوكا مورقة بالسبانخ وصلصة الطماطم",
+    "url": "https://cookpad.com/sa/%D9%88%D8%B5%D9%81%D8%A7%D8%AA/7304994"
+   }
+  ]
+ },
+ {
+  "id": "qatayef",
+  "sources": [
+   {
+    "title": "Palestinian Chef Brings ‘Italian Twist’ to Traditional Ramadan Recipe",
+    "url": "https://themedialine.org/life-lines/palestinian-chef-brings-italian-twist-to-traditional-ramadan-recipe/"
+   },
+   {
+    "title": "Qatayef · Eat Palestine",
+    "url": "https://eatpalestine.com/recipes/qatayef/"
+   },
+   {
+    "title": "Qatayef, a West Bank, Palestine recipe | Spin the Globe",
+    "url": "https://spintheglobeofficial.com/recipe/palestinian-qatayef"
+   },
+   {
+    "title": "Qatayef Recipe (Stuffed Ramadan Pancakes) - Chocolate bar nyc",
+    "url": "https://chocolatebarnyc.com/qatayef-recipe/"
+   }
+  ]
+ },
+ {
+  "id": "maamoul",
+  "sources": [
+   {
+    "title": "Maamoul - Authentic Lebanese Date Cookies Recipe | 196 flavors",
+    "url": "https://www.196flavors.com/maamoul/"
+   },
+   {
+    "title": "How to Make Maamoul (Lebanese Date Stuffed Cookies)",
+    "url": "https://www.madeinliban.com/how-to-make-maamoul-sweet-stuffed-cookies/"
+   },
+   {
+    "title": "Maamoul: Lebanese Semolina Cookies Filled with Dates",
+    "url": "https://www.sekaigohan.com/print/en/middle-east/lebanon/maamoul"
+   },
+   {
+    "title": "معمول التمر الخرافي يستحق التجربة - YouTube",
+    "url": "https://www.youtube.com/watch?v=XuQ6r1ploBo"
+   }
+  ]
+ },
+ {
+  "id": "kaak-mzakhraf",
+  "sources": [
+   {
+    "title": "كعك الغرب الجزائري",
+    "url": "https://cookpad.com/dz/%D9%88%D8%B5%D9%81%D8%A7%D8%AA/15215703"
+   },
+   {
+    "title": "الكعك الجزائري",
+    "url": "https://cookpad.com/eg/%D9%88%D8%B5%D9%81%D8%A7%D8%AA/10386792"
+   },
+   {
+    "title": "الكعك التقليدي الجزائري",
+    "url": "https://cookpad.com/sd/%D9%88%D8%B5%D9%81%D8%A7%D8%AA/14396734"
+   },
+   {
+    "title": "كعك جزائري ولااروع",
+    "url": "https://cookpad.com/dz/%D9%88%D8%B5%D9%81%D8%A7%D8%AA/16312260"
+   }
+  ]
+ },
+ {
+  "id": "halwat-etturk",
+  "sources": [
+   {
+    "title": "حلوة الترك أو الشامية الشعيرية بالطحينة",
+    "url": "https://cookpad.com/sa/%D9%88%D8%B5%D9%81%D8%A7%D8%AA/17111177"
+   },
+   {
+    "title": "حلوة الترك شامية",
+    "url": "https://cookpad.com/mr/%D9%88%D8%B5%D9%81%D8%A7%D8%AA/7491104"
+   },
+   {
+    "title": "حلوة الترك (الشامية)",
+    "url": "https://cookpad.com/mr/%D9%88%D8%B5%D9%81%D8%A7%D8%AA/7036934"
+   },
+   {
+    "title": "حلاوة الطحينية.. فطور ودواء وحلوى - مدونة وطن eSyria",
+    "url": "https://www.esyria.sy/2015/02/%D8%AD%D9%84%D8%A7%D9%88%D8%A9-%D8%A7%D9%84%D8%B7%D8%AD%D9%8A%D9%86%D9%8A%D8%A9-%D9%81%D8%B7%D9%88%D8%B1-%D9%88%D8%AF%D9%88%D8%A7%D8%A1-%D9%88%D8%AD%D9%84%D9%88%D9%89"
+   }
+  ]
+ }
+]
