@@ -1211,7 +1211,7 @@ if (typeof document !== "undefined") {
 
   // --- الشبكة ---
   function render() {
-    const isPanel = ["shopping", "orders", "secrets", "catalog", "more", "business", "pantry", "bigorder", "ai", "videos", "kitchen", "alerts", "protools"].includes(tab);
+    const isPanel = ["shopping", "orders", "secrets", "catalog", "more", "business", "pantry", "bigorder", "ai", "videos", "kitchen", "alerts", "protools", "pastes"].includes(tab);
     $("shopping-view").classList.toggle("hidden", tab !== "shopping");
     $("orders-view").classList.toggle("hidden", tab !== "orders");
     $("secrets-view").classList.toggle("hidden", tab !== "secrets");
@@ -1226,6 +1226,7 @@ if (typeof document !== "undefined") {
     $("kitchen-view").classList.toggle("hidden", tab !== "kitchen");
     $("alerts-view").classList.toggle("hidden", tab !== "alerts");
     $("protools-view").classList.toggle("hidden", tab !== "protools");
+    $("pastes-view").classList.toggle("hidden", tab !== "pastes");
     $("grid").classList.toggle("hidden", isPanel);
     document.querySelector(".search-row").classList.toggle("hidden", isPanel);
     document.querySelector(".search-wrap").classList.toggle("hidden", isPanel);
@@ -1246,6 +1247,7 @@ if (typeof document !== "undefined") {
     if (tab === "more") { renderSyncUI(); renderStorageUsage(); $("empty").classList.add("hidden"); return; }
     if (tab === "kitchen") { $("empty").classList.add("hidden"); return; }
     if (tab === "protools") { renderProTools(); $("empty").classList.add("hidden"); return; }
+    if (tab === "pastes") { renderPastes(); $("empty").classList.add("hidden"); return; }
     if (tab === "alerts") { renderAlertsCenter(); $("empty").classList.add("hidden"); return; }
     if (tab === "seasonal") renderSeasonalBoxes();
     let list = applyFilters(allRecipes().filter(r => recipeMatches(r, tab, query, favorites)), filters);
@@ -1428,6 +1430,7 @@ if (typeof document !== "undefined") {
       <ul class="ingredients" id="ing-list">${ingredientsHTML(r, currentServings)}</ul>
       ${r.tools && r.tools.length ? `<div class="pro-box"><h3>🔧 الأدوات اللازمة</h3>
         <ul class="secrets-list">${r.tools.map(t => `<li>${esc(t)}</li>`).join("")}</ul></div>` : ""}
+      ${pasteLinkHTML(r)}
       <h3>👩‍🍳 الطريقة</h3>
       <ol class="steps">${r.steps.map(s => `<li>${esc(s)}</li>`).join("")}</ol>
       ${r.checks && r.checks.length ? `<div class="pro-box"><h3>🎯 ضبط الجودة وأخطاء شائعة</h3>
@@ -1446,6 +1449,9 @@ if (typeof document !== "undefined") {
         <h3>🤫 سر المحترفين</h3>
         <ul class="secrets-list">${r.secrets.map(s => `<li>${esc(s)}</li>`).join("")}</ul>
       </div>` : ""}
+      ${usedInHTML(r)}
+      ${r.source ? `<details class="pro-box fold"><summary>من وين جات هاذي المعلومة</summary>
+        <p style="line-height:1.9">${esc(r.source)}</p></details>` : ""}
       ${r.videoUrl ? `<div class="pro-box"><h3>🎬 فيديو هذه الوصفة</h3>
         <a class="btn-soft video-link" href="${esc(r.videoUrl)}" target="_blank" rel="noopener">افتحي الفيديو ↗</a></div>` : ""}
       ${substitutesFor(r).length ? `<details class="pro-box fold">
@@ -1486,6 +1492,12 @@ if (typeof document !== "undefined") {
       </details>`;
     $("detail").classList.remove("hidden");
     $("detail").scrollTop = 0;
+    $("detail-content").querySelectorAll("[data-open-paste]").forEach(b => {
+      b.addEventListener("click", () => {
+        const next = allRecipes().find(x => x.id === b.dataset.openPaste);
+        if (next) openDetail(next);
+      });
+    });
     $("detail-back").addEventListener("click", () => {
       $("detail").classList.add("hidden");
       renderRecentViewed();
@@ -1545,6 +1557,34 @@ if (typeof document !== "undefined") {
   }
 
   // --- أسرار الشيف ---
+  function pasteLinkHTML(r) {
+    if (!r.paste) return "";
+    const p = allRecipes().find(x => x.id === r.paste);
+    if (!p) return "";
+    return `<div class="pro-box"><h3>معجون هذي الوصفة</h3>
+      <p>الجودة تبدا من المعجون. افتحي طريقته قبل ما تشكّلي.</p>
+      <button type="button" class="btn-primary" data-open-paste="${p.id}">افتحي ${esc(p.name)}</button></div>`;
+  }
+  function usedInHTML(r) {
+    const links = (r.forRecipes || []).map(id => allRecipes().find(x => x.id === id)).filter(Boolean);
+    if (!links.length) return "";
+    return `<div class="pro-box"><h3>تستعمليه في هاذ الوصفات</h3>
+      <div class="panel-actions">${links.map(x => `<button type="button" class="btn-soft" data-open-paste="${x.id}">${esc(x.name)}</button>`).join("")}</div></div>`;
+  }
+  function renderPastes() {
+    const list = allRecipes().filter(r => r.forRecipes && r.forRecipes.length);
+    $("pastes-list").innerHTML = list.map(r => `
+      <article class="secret-card">
+        <h3>${esc(r.name)}</h3>
+        <p>${esc(r.desc || "")}</p>
+        <button type="button" class="btn-primary" data-open="${r.id}" style="margin-top:8px">افتحي الطريقة</button>
+      </article>`).join("");
+  }
+  $("pastes-list").addEventListener("click", e => {
+    const b = e.target.closest("[data-open]");
+    if (!b) return;
+    openDetail(allRecipes().find(r => r.id === b.dataset.open));
+  });
   function renderSecrets() {
     const list = (typeof CHEF_SECRETS !== "undefined") ? CHEF_SECRETS : [];
     $("secrets-list").innerHTML = list.map(s => `
