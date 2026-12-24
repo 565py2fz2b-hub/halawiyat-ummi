@@ -243,7 +243,8 @@ function cloneToFamily(recipe, newId) {
     tools: (recipe.tools || []).slice(), yield: recipe.yield || null,
     shelfLife: recipe.shelfLife || "", result: recipe.result || "",
     checks: (recipe.checks || []).slice(),
-    decoration: (recipe.decoration || []).slice()
+    decoration: (recipe.decoration || []).slice(),
+    qualityWarnings: (recipe.qualityWarnings || []).slice()
   };
 }
 // أعمال: مبيعات شهرية وأفضل العناصر ومجموع فاتورة والتحقق من PIN
@@ -811,7 +812,7 @@ function normalizeRecipe(raw,index){
     desc:asText(r.desc,'وصفة من وصفات العائلة.'),
     ingredients:asArray(r.ingredients).map(normalizeIngredient),
     steps:textList(r.steps).length?textList(r.steps):['ما زال ما تكتبتش الطريقة. عدّلي الوصفة وزيدي الخطوات.'],
-    tools:textList(r.tools),decoration:textList(r.decoration),checks:textList(r.checks),secrets:textList(r.secrets),
+    tools:textList(r.tools),decoration:textList(r.decoration),checks:textList(r.checks),secrets:textList(r.secrets),qualityWarnings:textList(r.qualityWarnings),
     seasons:textList(r.seasons),family:!!r.family,
     yield:r.yield&&typeof r.yield==='object'?{pieces:Math.max(1,Math.round(asNum(r.yield.pieces,r.servings||6))||6),unit:asText(r.yield.unit,'حبة'),weight:asText(r.yield.weight,'')}:undefined,
     art:r.art&&typeof r.art==='object'?r.art:{shape:'round',bg:'#f7e3c3',main:'#d99a3d',accent:'#7a4a21'}
@@ -1583,6 +1584,8 @@ if (typeof document !== "undefined") {
       ${stepPhotosHTML(r)}
       ${r.checks && r.checks.length ? `<div class="pro-box"><h3>🎯 ضبط الجودة وأخطاء شائعة</h3>
         <ul class="secrets-list">${r.checks.map(c => `<li>${esc(c)}</li>`).join("")}</ul></div>` : ""}
+      ${r.qualityWarnings && r.qualityWarnings.length ? `<div class="pro-box quality-box"><h3>⚠️ ردي بالك: أخطاء تخسّر الجودة</h3>
+        <ul class="secrets-list">${r.qualityWarnings.map(c => `<li>${esc(c)}</li>`).join("")}</ul></div>` : ""}
       ${r.result ? `<div class="pro-box result-box"><h3>🏆 النتيجة</h3>
         <p style="line-height:1.9">${esc(r.result)}</p>
         ${r.yield ? `<p><b>المردود:</b> ${r.yield.pieces} ${esc(r.yield.unit)} — ${esc(r.yield.weight)}</p>` : ""}
@@ -1794,8 +1797,9 @@ if (typeof document !== "undefined") {
     const steps = r.steps.map((s, i) => `${i + 1}. ${s}`).join("\n");
     const tools = r.tools && r.tools.length ? `\nالأدوات: ${r.tools.join("، ")}` : "";
     const decoration = r.decoration && r.decoration.length ? `\n\nالتزيين والتقديم:\n${r.decoration.map((d, i) => `${i + 1}. ${d}`).join("\n")}` : "";
+    const quality = r.qualityWarnings && r.qualityWarnings.length ? `\n\n⚠️ ردي بالك: أخطاء تخسّر الجودة:\n${r.qualityWarnings.map((d, i) => `${i + 1}. ${d}`).join("\n")}` : "";
     const result = r.result ? `\n\nالنتيجة:\n${r.result}${r.yield ? `\nالمردود: ${r.yield.pieces} ${r.yield.unit} (${r.yield.weight})` : ""}${r.shelfLife ? `\nالحفظ: ${r.shelfLife}` : ""}` : "";
-    return `${r.name} 🧁\nالوقت: ${r.time} دقيقة | الصعوبة: ${r.difficulty} | لعدد ${currentServings} أشخاص\n\nالمواد:\n${ings}${tools}\n\nالطريقة:\n${steps}${decoration}${result}`;
+    return `${r.name} 🧁\nالوقت: ${r.time} دقيقة | الصعوبة: ${r.difficulty} | لعدد ${currentServings} أشخاص\n\nالمواد:\n${ings}${tools}\n\nالطريقة:\n${steps}${decoration}${quality}${result}`;
   }
   function printRecipe(r) {
     $("print-area").innerHTML = `
@@ -1815,6 +1819,7 @@ if (typeof document !== "undefined") {
       <h2>الطريقة</h2>
       <ol>${r.steps.map(s => `<li>${esc(s)}</li>`).join("")}</ol>
       ${r.decoration && r.decoration.length ? `<h2>التزيين والتقديم</h2><ol>${r.decoration.map(d => `<li>${esc(d)}</li>`).join("")}</ol>` : ""}
+      ${r.qualityWarnings && r.qualityWarnings.length ? `<h2>⚠️ ردي بالك: أخطاء تخسّر الجودة</h2><ul>${r.qualityWarnings.map(d => `<li>${esc(d)}</li>`).join("")}</ul>` : ""}
       ${r.result ? `<h2>النتيجة</h2><p>${esc(r.result)}</p>
       ${r.yield ? `<p><b>المردود:</b> ${r.yield.pieces} ${esc(r.yield.unit)} (${esc(r.yield.weight)})</p>` : ""}
       ${r.shelfLife ? `<p><b>الحفظ:</b> ${esc(r.shelfLife)}</p>` : ""}` : ""}
@@ -2002,7 +2007,7 @@ if (typeof document !== "undefined") {
     speechSynthesis.speak(u);
   }
   function openCook(r) {
-    r = normalizeRecipe(r,0); const cookSteps = r.steps.concat(r.decoration.map(d => "🎀 التزيين والتقديم: " + d));
+    r = normalizeRecipe(r,0); const cookSteps = r.steps.concat(r.decoration.map(d => "🎀 التزيين والتقديم: " + d)).concat((r.qualityWarnings||[]).map(d => "⚠️ ردي بالك: " + d));
     cookStep = 0; stopTimer(); timer.left = 0;
     keepScreenOn();
     $("cook-content").innerHTML = `
@@ -2366,7 +2371,11 @@ if (typeof document !== "undefined") {
       art: d.art || { shape: "flower", bg: "#f9e8e8", main: "#f3d9c8", accent: "#b0526b" },
       ingredients: d.ingredients.filter(i => i[0] > 0 && i[2]),
       steps: d.steps.filter(Boolean),
-      secrets: (d.secrets || []).filter(Boolean), videoUrl: d.videoUrl || ""
+      secrets: (d.secrets || []).filter(Boolean), videoUrl: d.videoUrl || "",
+      tools: (d.tools || []).slice(), yield: d.yield || null,
+      shelfLife: d.shelfLife || "", result: d.result || "",
+      checks: (d.checks || []).slice(), decoration: (d.decoration || []).slice(),
+      qualityWarnings: (d.qualityWarnings || []).slice()
     };
     if (!recipe.name || !recipe.ingredients.length || !recipe.steps.length) {
       toast("الوصفة ناقصة: الاسم والمكونات والخطوات ضرورية.", "warn"); return;
