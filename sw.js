@@ -1,5 +1,5 @@
-// خدمة العمل دون إنترنت — حلويات أمي
-const CACHE = "halawiyat-ummi-v5";
+// خدمة العمل دون إنترنت — دار موح
+const CACHE = "halawiyat-ummi-v6";
 const ASSETS = [
   "./",
   "index.html",

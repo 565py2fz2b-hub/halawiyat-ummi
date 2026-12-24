@@ -159,7 +159,7 @@ function ordersStats(orders, now) {
 function catalogText(items) {
   const lines = items.filter(i => i && i.name)
     .map(i => `🧁 ${i.name}${i.price ? " — " + i.price + " دج" : ""}${i.note ? " (" + i.note + ")" : ""}`);
-  return "🍰 حلويات أمي — قائمة الأسعار 🍰\n\n" + lines.join("\n") +
+  return "🍰 دار موح — قائمة الأسعار 🍰\n\n" + lines.join("\n") +
     "\n\nللطلب راسلونا هنا، وبالهناء والشفاء ❤️";
 }
 // نسخة احتياطية: بناء وتدقيق
@@ -176,7 +176,7 @@ function makeBackup(data, now) {
 }
 function validateBackup(obj) {
   if (!obj || typeof obj !== "object") return "الملف ليس نسخة احتياطية صالحة.";
-  if (obj.app !== "halawiyat-ummi") return "هذا الملف ليس من تطبيق «حلويات أمي».";
+  if (obj.app !== "halawiyat-ummi") return "هذا الملف ليس من تطبيق «دار موح».";
   if (!Array.isArray(obj.family)) return "النسخة ناقصة: لا توجد قائمة وصفات العائلة.";
   for (const r of obj.family) {
     if (!r || !r.id || !r.name || !Array.isArray(r.ingredients) || !Array.isArray(r.steps))
@@ -524,7 +524,7 @@ function recipeArtHTML(r) {
 // ===== التطبيق =====
 if (typeof document !== "undefined") {
   const LS = {
-    fav: "halawiyat_favorites", family: "halawiyat_family", seen: "halawiyat_welcome_seen",
+    fav: "halawiyat_favorites", family: "halawiyat_family",
     shopping: "halawiyat_shopping", orders: "halawiyat_orders",
     costs: "halawiyat_costs", notes: "halawiyat_notes",
     theme: "halawiyat_theme", catalog: "halawiyat_catalog",
@@ -532,7 +532,7 @@ if (typeof document !== "undefined") {
     shop: "halawiyat_shop", pin: "halawiyat_pin",
     production: "halawiyat_production_done", lastBackup: "halawiyat_last_backup",
     pantry: "halawiyat_pantry", videos: "halawiyat_videos",
-    font: "halawiyat_font_level", tour: "halawiyat_tour_seen",
+    font: "halawiyat_font_level",
     recentSearches: "halawiyat_recent_searches", recentRecipes: "halawiyat_recent_recipes"
   };
   const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch { return d; } };
@@ -553,7 +553,8 @@ if (typeof document !== "undefined") {
   let catalog = load(LS.catalog, {}); // {recipeId:{selected,price,note}}
   let customers = load(LS.customers, []);
   let inventory = load(LS.inventory, []);
-  let shop = load(LS.shop, { name: "حلويات أمي", phone: "" });
+  let shop = load(LS.shop, { name: "دار موح", phone: "" });
+  if (!shop.name || shop.name === "دار موح") { shop.name = "دار موح"; save(LS.shop, shop); }
   const money = v => formatQty(Math.round(v), "دج") + " دج";
   let tab = "all", query = "";
   let filters = { time: "", difficulty: "", sale: "", sort: "" };
@@ -601,50 +602,6 @@ if (typeof document !== "undefined") {
   document.querySelectorAll("[data-font-level]").forEach(b =>
     b.addEventListener("click", () => setFontLevel(parseInt(b.dataset.fontLevel))));
   applyFont();
-
-  // --- جولة تعريفية قصيرة بالدارجة ---
-  const TOUR_STEPS = [
-    { icon: "🧁", title: "الوصفات", text: "هنا تلقاي 36 وصفة بصور وفيديو، بالمواد والطريقة والنتيجة. واللي عليه شارة «اختياري» ماشي لازم، الوصفة تنجح بلاه." },
-    { icon: "👨‍👩‍👧", title: "وصفاتي أنا", text: "زر «أضيفي وصفتك يا أمي» يدخلك وصفاتك خطوة بخطوة، بصورة من جوالك ولا بصوتك، وتبقى محفوظة عندك." },
-    { icon: "💼", title: "شغلي", text: "قسمك التجاري الخاص: طلبات الزبائن، المبيعات والأرباح، المخزون، الفواتير، وحاسبة التكلفة وسعر البيع بالدينار." },
-    { icon: "🤖", title: "المساعد الذكي والفيديوهات", text: "مساعد الشيف يجاوبك بالدارجة ويساعدك في التسعير والإعلانات، وأي فيديو يعجبك في تيك توك ولا يوتيوب ولا فيسبوك احفظيه في «مكتبة فيديوهاتي»." }
-  ];
-  let tourStep = 0;
-  function renderTour() {
-    const st = TOUR_STEPS[tourStep];
-    $("tour-content").innerHTML = `
-      <div class="tour-icon">${st.icon}</div>
-      <h2>${esc(st.title)}</h2>
-      <p class="welcome-msg">${esc(st.text)}</p>
-      <div class="tour-dots">${TOUR_STEPS.map((_, i) =>
-        `<span class="tour-dot ${i === tourStep ? "on" : ""}"></span>`).join("")}</div>
-      <div class="tour-nav">
-        <button class="btn-soft" id="tour-skip">تخطي</button>
-        ${tourStep > 0 ? `<button class="btn-soft" id="tour-prev">⬅ السابق</button>` : ""}
-        <button class="btn-primary" id="tour-next">${tourStep === TOUR_STEPS.length - 1 ? "يلا نبدا ✨" : "التالي ➡"}</button>
-      </div>`;
-    $("tour-skip").addEventListener("click", closeTour);
-    const prev = $("tour-prev");
-    if (prev) prev.addEventListener("click", () => { tourStep--; renderTour(); });
-    $("tour-next").addEventListener("click", () => {
-      if (tourStep === TOUR_STEPS.length - 1) closeTour();
-      else { tourStep++; renderTour(); }
-    });
-  }
-  function showTour() { tourStep = 0; renderTour(); $("tour").classList.remove("hidden"); }
-  function closeTour() { $("tour").classList.add("hidden"); save(LS.tour, true); buzz(); }
-  $("tour-replay").addEventListener("click", showTour);
-
-  // --- الترحيب ---
-  function showWelcome() { $("welcome").classList.remove("hidden"); }
-  function hideWelcome() {
-    $("welcome").classList.add("hidden"); save(LS.seen, true);
-    if (!load(LS.tour, false)) showTour();
-  }
-  if (!load(LS.seen, false)) showWelcome();
-  else if (!load(LS.tour, false)) showTour();
-  $("welcome-enter").addEventListener("click", hideWelcome);
-  $("reshow-welcome").addEventListener("click", showWelcome);
 
   // --- التنقل ---
   function setTab(next) {
@@ -754,7 +711,7 @@ if (typeof document !== "undefined") {
     if (!list.length) {
       empty.classList.remove("hidden");
       empty.innerHTML = tab === "family"
-        ? `<div class="empty-box"><div class="empty-icon">👨‍👩‍👧</div><p>لا توجد وصفات عائلة بعد 🌸<br>أضيفي أول وصفة من وصفاتك أنت يا أمي.</p><button class="btn-primary big" data-add-family>➕ أضيفي وصفتك يا أمي</button></div>`
+        ? `<div class="empty-box"><div class="empty-icon">👨‍👩‍👧</div><p>لا توجد وصفات عائلة بعد 🌸<br>أضيفي أول وصفة من وصفاتك الخاصة.</p><button class="btn-primary big" data-add-family>➕ أضيفي وصفة</button></div>`
         : tab === "fav"
         ? `<div class="empty-box"><div class="empty-icon">❤️</div><p>لا توجد وصفات مفضلة بعد ❤️<br>اضغطي القلب على أي وصفة تعجبك وتلقايها هنا.</p><button class="btn-primary" data-goto="dz">تصفحي الوصفات 🧁</button></div>`
         : `<div class="empty-box"><div class="empty-icon">🔍</div><p>ما لقينا حتى وصفة بهذا الاسم 🔍<br>جرّبي كلمة أخرى ولا امسحي البحث والفلاتر.</p><button class="btn-primary" data-clear-search>امسحي البحث والفلاتر</button></div>`;
@@ -945,7 +902,7 @@ if (typeof document !== "undefined") {
       <div class="pro-box" id="cost-box"></div>
 
       <div class="pro-box">
-        <h3>⭐ تقييمك وملاحظاتك يا أمي</h3>
+        <h3>⭐ التقييم والملاحظات</h3>
         <div class="stars" id="stars">${[1,2,3,4,5].map(n =>
           `<button data-star="${n}" aria-label="${n} نجوم">★</button>`).join("")}</div>
         <textarea class="note-area" id="recipe-note" rows="3"
@@ -996,7 +953,7 @@ if (typeof document !== "undefined") {
     if (editBtn) editBtn.addEventListener("click", () => { $("detail").classList.add("hidden"); openWizard(r); });
     if (copyBtn) copyBtn.addEventListener("click", () => {
       const copy = cloneToFamily(r, "family-" + Date.now());
-      copy.name = r.name + " (على ذوق أمي)";
+      copy.name = r.name + " (نسختي)";
       familyRecipes.push(copy);
       if (!save(LS.family, familyRecipes)) { familyRecipes.pop(); return; }
       $("detail").classList.add("hidden");
@@ -1106,7 +1063,7 @@ if (typeof document !== "undefined") {
   function printRecipe(r) {
     $("print-area").innerHTML = `
       <div class="print-head">
-        <div class="print-shop">🍰 ${esc(shop.name || "حلويات أمي")}</div>
+        <div class="print-shop">🍰 ${esc(shop.name || "دار موح")}</div>
         ${shop.phone ? `<div class="print-phone">📞 ${esc(shop.phone)}</div>` : ""}
       </div>
       <h1>${esc(r.name)} 🧁</h1>
@@ -1122,7 +1079,7 @@ if (typeof document !== "undefined") {
       ${r.result ? `<h2>النتيجة</h2><p>${esc(r.result)}</p>
       ${r.yield ? `<p><b>المردود:</b> ${r.yield.pieces} ${esc(r.yield.unit)} (${esc(r.yield.weight)})</p>` : ""}
       ${r.shelfLife ? `<p><b>الحفظ:</b> ${esc(r.shelfLife)}</p>` : ""}` : ""}
-      <p class="meta">من تطبيق «حلويات أمي» ❤️</p>`;
+      <p class="meta">من تطبيق «دار موح»</p>`;
     window.print();
   }
   async function shareRecipe(r) {
@@ -1216,14 +1173,14 @@ if (typeof document !== "undefined") {
       status: String(f.get("status"))
     });
     save(LS.orders, orders); e.target.reset(); renderOrders();
-    toast("سُجّل الطلب 📦 بالتوفيق يا أمي!");
+    toast("سُجّل الطلب 📦");
   });
   $("orders-list").addEventListener("change", e => {
     const s = e.target.closest("[data-order-status]"); if (!s) return;
     const o = orders.find(x => x.id === s.dataset.orderStatus);
     if (o) { o.status = s.value; save(LS.orders, orders); renderOrders();
-      if (s.value === "تم التسليم") toast("برافو يا أمي 🎉 تسلّم الطلب، ربي يباركلك في رزقك!");
-      else if (s.value === "جاهز") toast("الطلب واجد يا أمي 🌸 يعطيك الصحة!"); }
+      if (s.value === "تم التسليم") toast("تم تسليم الطلب 🎉");
+      else if (s.value === "جاهز") toast("الطلب جاهز 🌸"); }
   });
   $("orders-list").addEventListener("click", e => {
     const inv = e.target.closest("[data-order-invoice]"),
@@ -1385,7 +1342,7 @@ if (typeof document !== "undefined") {
       el.value = append && el.value.trim() ? el.value.trim() + " " + text : text;
       el.dispatchEvent(new Event("input", { bubbles: true }));
     };
-    rec.onerror = () => toast("لم أسمعك جيدًا يا أمي 🎤 قرّبي الجوال وحاولي مرة أخرى، أو اكتبي بيدك.", "warn");
+    rec.onerror = () => toast("لم أسمعك جيدًا 🎤 قرّبي الجوال وحاولي مرة أخرى، أو اكتبي بيدك.", "warn");
     try { rec.start(); } catch (e) { /* يعمل بالفعل */ }
   }
   const micBtnHTML = target =>
@@ -1442,7 +1399,7 @@ if (typeof document !== "undefined") {
   }
   function wizValid(step) {
     const d = wiz.draft;
-    if (step === 0 && !d.name) { toast("اكتبي اسم الوصفة أولًا يا أمي 🌸", "warn"); return false; }
+    if (step === 0 && !d.name) { toast("اكتبي اسم الوصفة أولًا 🌸", "warn"); return false; }
     if (step === 3 && !d.ingredients.some(i => i[0] > 0 && i[2])) {
       toast("أضيفي مكونًا واحدًا على الأقل: كمية ووحدة واسم.", "warn"); return false;
     }
@@ -1454,7 +1411,7 @@ if (typeof document !== "undefined") {
     const titles = ["اسم الوصفة", "صورة الوصفة", "معلومات الوصفة", "المكونات", "الخطوات", "سرّك الخاص", "المعاينة والحفظ"];
     let body = "";
     if (step === 0) body = `
-      <p class="wiz-q">ما اسم حلوياتك يا أمي؟ 🧁</p>
+      <p class="wiz-q">ما اسم الوصفة؟ 🧁</p>
       <div class="wiz-field"><input id="wiz-name" class="wiz-input big-input" value="${esc(d.name)}"
         >${micBtnHTML("wiz-name")}</div>
       <p class="hint">اضغطي 🎤 واملي الاسم بصوتك إن أردت.</p>`;
@@ -1545,7 +1502,7 @@ if (typeof document !== "undefined") {
       </div>`;
     }
     $("wizard-content").innerHTML = `
-      <h2>${wiz.editing ? "✏️ عدّلي وصفتك يا أمي" : "➕ أضيفي وصفتك يا أمي"}</h2>
+      <h2>${wiz.editing ? "✏️ تعديل الوصفة" : "➕ أضيفي وصفة"}</h2>
       <div class="wiz-progress" aria-label="تقدم الإضافة">
         ${titles.map((t, i) => `<span class="wiz-dot ${i === step ? "on" : i < step ? "done" : ""}" title="${t}"></span>`).join("")}
       </div>
@@ -1636,7 +1593,7 @@ if (typeof document !== "undefined") {
     if (!save(LS.family, familyRecipes)) { familyRecipes = backup; return; }
     $("addform").classList.add("hidden");
     setTab("family");
-    toast(`تم حفظ «${recipe.name}» في وصفات العائلة 🌸 وصفاتك هي الكنز يا أمي!`);
+    toast(`تم حفظ «${recipe.name}» في وصفات العائلة 🌸`);
   }
   $("add-recipe-btn").addEventListener("click", () => openWizard(null));
 
@@ -1671,7 +1628,7 @@ if (typeof document !== "undefined") {
   function renderCatalogPreview() {
     const items = catalogItems();
     $("catalog-preview").innerHTML = items.length
-      ? `<h3>🍰 ${esc(shop.name || "حلويات أمي")} — قائمة الأسعار</h3>
+      ? `<h3>🍰 ${esc(shop.name || "دار موح")} — قائمة الأسعار</h3>
          ${items.map(i => `<div class="catalog-preview-row"><span>🧁 ${esc(i.name)}${i.note ? " (" + esc(i.note) + ")" : ""}</span>
            <b>${i.price ? money(parseFloat(i.price)) : "—"}</b></div>`).join("")}
          ${shop.phone ? `<p class="hint">📞 للطلب: ${esc(shop.phone)}</p>` : ""}`
@@ -1691,7 +1648,7 @@ if (typeof document !== "undefined") {
     save(LS.catalog, catalog); renderCatalogPreview();
   });
   function catalogFullText() {
-    let text = catalogText(catalogItems()).replace("حلويات أمي", shop.name || "حلويات أمي");
+    let text = catalogText(catalogItems()).replace("دار موح", shop.name || "دار موح");
     if (shop.phone) text += "\n📞 للطلب: " + shop.phone;
     return text;
   }
@@ -1699,7 +1656,7 @@ if (typeof document !== "undefined") {
     const items = catalogItems();
     if (!items.length) { toast("اختاري حلوى واحدة على الأقل أولًا.", "warn"); return; }
     $("print-area").innerHTML = `
-      <h1>🍰 ${esc(shop.name || "حلويات أمي")}</h1>
+      <h1>🍰 ${esc(shop.name || "دار موح")}</h1>
       <p class="meta">قائمة الأسعار</p>
       <ul>${items.map(i => `<li>${esc(i.name)}${i.note ? " (" + esc(i.note) + ")" : ""} — <b>${i.price ? money(parseFloat(i.price)) : ""}</b></li>`).join("")}</ul>
       ${shop.phone ? `<p class="meta">📞 للطلب: ${esc(shop.phone)}</p>` : ""}
@@ -1749,7 +1706,7 @@ if (typeof document !== "undefined") {
   }
   function labelHTML(name, price, made, expiry) {
     return `<div class="product-label">
-      <div class="pl-shop">🍰 ${esc(shop.name || "حلويات أمي")}</div>
+      <div class="pl-shop">🍰 ${esc(shop.name || "دار موح")}</div>
       <div class="pl-name">${esc(name)}</div>
       ${price ? `<div class="pl-price">${money(parseFloat(price))}</div>` : ""}
       <div class="pl-dates">صُنع: ${esc(made)}<br>يُستهلك قبل: ${esc(expiry)}</div>
@@ -1936,7 +1893,7 @@ if (typeof document !== "undefined") {
                 <span class="biz-line-meta">📅 ${esc(o.date)} · ${esc(o.status)}${o.price ? " · " + money(parseFloat(o.price)) : ""}</span></div>`).join("")}
               </details>` : ""}
           </div>
-          ${c.phone ? `<a class="btn-soft" href="${waLink(c.phone, "السلام عليكم 🌸 معك " + (shop.name || "حلويات أمي"))}" target="_blank" rel="noopener">💬 واتساب</a>` : ""}
+          ${c.phone ? `<a class="btn-soft" href="${waLink(c.phone, "السلام عليكم 🌸 معك " + (shop.name || "دار موح"))}" target="_blank" rel="noopener">💬 واتساب</a>` : ""}
           <button class="icon-btn" data-customer-del="${c.id}" aria-label="حذف الزبونة">🗑</button>
         </div>`;
       }).join("") : `<p class="empty">لا زبائن بعد 🌸 أضيفي أول زبونة، أو ستُضاف وحدها عند تسجيل طلب باسمها.</p>`}`;
@@ -2027,7 +1984,7 @@ if (typeof document !== "undefined") {
   // --- فاتورة / إيصال ---
   function invoiceText(o) {
     const price = parseFloat(o.price) || 0, deposit = parseFloat(o.deposit) || 0;
-    return `🧾 فاتورة — ${shop.name || "حلويات أمي"}\n` +
+    return `🧾 فاتورة — ${shop.name || "دار موح"}\n` +
       `الزبونة: ${o.customer}\n` +
       `🧁 ${o.recipe}${o.qty ? " (" + o.qty + ")" : ""} — ${price ? price + " دج" : "—"}\n` +
       `المجموع: ${price} دج\n` +
@@ -2038,7 +1995,7 @@ if (typeof document !== "undefined") {
   function printInvoice(o) {
     const price = parseFloat(o.price) || 0, deposit = parseFloat(o.deposit) || 0;
     $("print-area").innerHTML = `
-      <h1>🧾 ${esc(shop.name || "حلويات أمي")}</h1>
+      <h1>🧾 ${esc(shop.name || "دار موح")}</h1>
       <p class="meta">فاتورة بيع${shop.phone ? " · 📞 " + esc(shop.phone) : ""}</p>
       <p>الزبونة: <b>${esc(o.customer)}</b> &nbsp;|&nbsp; تاريخ التسليم: ${esc(o.date)}</p>
       <ul><li>${esc(o.recipe)}${o.qty ? " (" + esc(o.qty) + ")" : ""} — <b>${price ? money(price) : "—"}</b></li></ul>
@@ -2084,7 +2041,7 @@ if (typeof document !== "undefined") {
       <form id="shop-form" class="order-form">
         <h3>🏪 محلّك</h3>
         <div class="form-row">
-          <label>اسم مشروعك التجاري<input name="name" value="${esc(shop.name || "حلويات أمي")}"
+          <label>اسم مشروعك التجاري<input name="name" value="${esc(shop.name || "دار موح")}"
             ></label>
           <label>رقم هاتفك / واتساب للطلبات<input name="phone" inputmode="tel"
             value="${esc(shop.phone || "")}" ></label>
@@ -2119,7 +2076,7 @@ if (typeof document !== "undefined") {
     if (form) form.addEventListener("submit", e => {
       e.preventDefault();
       const f = new FormData(e.target);
-      shop = { name: String(f.get("name")).trim() || "حلويات أمي", phone: String(f.get("phone") || "").trim() };
+      shop = { name: String(f.get("name")).trim() || "دار موح", phone: String(f.get("phone") || "").trim() };
       save(LS.shop, shop);
       toast("حُفظت إعدادات محلّك 🏪");
       renderBusiness();
@@ -2272,7 +2229,7 @@ if (typeof document !== "undefined") {
   function bizProductionHTML() {
     const plan = productionPlan(orders, allRecipes(), todayISO(), tomorrowISO());
     const done = load(LS.production, {});
-    if (!plan.length) return `<p class="empty">لا طلبات لليوم أو غدًا 👩‍🍳<br>يوم راحة يا أمي 🌸</p>`;
+    if (!plan.length) return `<p class="empty">لا طلبات لليوم أو غدًا 👩‍🍳<br>لا إنتاج مجدول اليوم 🌸</p>`;
     const totalMinutes = plan.reduce((s, o) => s + o.prepMinutes, 0);
     return `
       <p class="hint">مرتبة بالأطول تحضيرًا أولًا. مجموع وقت التحضير التقريبي: ${totalMinutes} دقيقة.
@@ -2391,7 +2348,7 @@ if (typeof document !== "undefined") {
     $("ai-setup").classList.toggle("hidden", !!key);
     $("ai-chat").classList.toggle("hidden", !key);
     if (key && !$("ai-messages").children.length)
-      aiAddMsg("السلام عليكم يا أمي 🌸 أنا مساعد الشيف الذكي. اسأليني عن وصفة، تسعير، إعلان لبيع حلوياتك، أو مشكلة واجهتك في المطبخ.", "bot");
+      aiAddMsg("السلام عليكم 🌸 أنا مساعد الشيف الذكي في دار موح. اسأليني عن وصفة، تسعير، إعلان لبيع حلوياتك، أو مشكلة واجهتك في المطبخ.", "bot");
   }
   $("ai-key-save").addEventListener("click", () => {
     const key = $("ai-key-input").value.trim();
@@ -2422,7 +2379,7 @@ if (typeof document !== "undefined") {
           (items.length ? "، وهذه أصنافي وأسعاري: " + items.map(i => i.name + (i.price ? " " + i.price + " دج" : "")).join("، ") : "") +
           ". اجعله بالدارجة الجزائرية الخفيفة مع دعوة للطلب.", false);
       } else if (kind === "problem") {
-        const q = prompt("وش المشكلة اللي واجهتك في الوصفة يا أمي؟");
+        const q = prompt("وش المشكلة اللي واجهتك في الوصفة؟");
         if (q && q.trim()) aiAsk("عندي مشكلة في وصفة: " + q.trim() + ". ما السبب وكيف أصلحها الآن، وكيف أتجنبها المرة القادمة؟", false);
       } else if (kind === "improve") {
         if (!familyRecipes.length) { alert("لا توجد وصفات خاصة بعد. أضيفي وصفتك أولًا ثم حسّنيها هنا."); return; }

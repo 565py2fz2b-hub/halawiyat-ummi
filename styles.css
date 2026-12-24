@@ -14,19 +14,19 @@ body{
 button{font-family:inherit; cursor:pointer}
 input,select,textarea{font-family:inherit; font-size:1rem}
 
-/* الترحيب */
-.welcome{
+/* قفل الرقم السري */
+.lock-screen{
   position:fixed; inset:0; z-index:60; display:flex; align-items:center; justify-content:center;
   padding:18px; background:radial-gradient(circle at 50% 30%,#ffe9c9,#f7d9b0 70%);
 }
-.welcome-card{
+.lock-card{
   background:var(--card); border-radius:26px; box-shadow:var(--shadow);
   max-width:520px; width:100%; text-align:center; padding:36px 28px;
   border:2px dashed var(--gold);
 }
-.welcome-emoji{font-size:2.6rem; letter-spacing:6px}
-.welcome-card h1{font-size:2.4rem; margin:.3em 0; color:var(--accent2)}
-.welcome-msg{font-size:1.12rem; line-height:2; color:var(--ink)}
+.lock-emoji{font-size:2.6rem; letter-spacing:6px}
+.lock-card h1{font-size:2.4rem; margin:.3em 0; color:var(--accent2)}
+.lock-msg{font-size:1.12rem; line-height:2; color:var(--ink)}
 
 /* الشريط العلوي */
 .topbar{
@@ -506,14 +506,6 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .toast.warn{background:linear-gradient(135deg,#c98f1e,#a86f0e)}
 .toast.error{background:linear-gradient(135deg,#b03a2e,#8b2635)}
 @media (min-width:721px){.toast{bottom:28px}}
-/* جولة تعريفية */
-.tour{z-index:55}
-.tour-icon{font-size:3.6rem; margin-bottom:6px}
-.tour-dots{display:flex; gap:8px; justify-content:center; margin:18px 0}
-.tour-dot{width:11px; height:11px; border-radius:99px; background:var(--line); transition:all .2s}
-.tour-dot.on{width:30px; background:var(--accent)}
-.tour-nav{display:flex; gap:10px; justify-content:center; flex-wrap:wrap}
-.tour-nav .btn-primary{flex:1; min-width:150px}
 /* أقسام قابلة للطي */
 details.fold summary{
   cursor:pointer; font-weight:900; color:var(--accent2); font-size:1.12rem;

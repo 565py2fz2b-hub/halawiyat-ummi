@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>حلويات أمي 🍰</title>
+<title>دار موح 🍰</title>
 <meta name="description" content="وصفات حلويات جزائرية وعالمية، وصفات العائلة، حاسبة تكلفة وطلبات زبائن">
 <meta name="theme-color" content="#a34d1f">
 <link rel="manifest" href="manifest.webmanifest">
@@ -12,7 +12,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="حلويات أمي">
+<meta name="apple-mobile-web-app-title" content="دار موح">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
@@ -20,43 +20,26 @@
 </head>
 <body>
 
-<!-- شاشة الترحيب / المفاجأة -->
-<div id="welcome" class="welcome hidden" role="dialog" aria-label="رسالة مفاجأة">
-  <div class="welcome-card">
-    <div class="welcome-emoji">🍰🌸🍯</div>
-    <h1>أهلًا أمي</h1>
-    <p class="welcome-msg">
-      هذي مفاجأة صغيرة من وليدك اللي يفتخر بيك ديما يا أمي.<br>
-      جمعتلك هنا وصفات تحبيهم، جزائرية وعالمية ومالحات،
-      يعاونوك تولي محترفة وتبيعي حلوياتك الزينة للناس.<br>
-      وكاين قسم خاص اسمه «وصفات العائلة» يستنى وصفاتك أنت،
-      خاطر وصفاتك هي الأصل، وهي سرّ الدار كاملة. ❤️
-    </p>
-    <button id="welcome-enter" class="btn-primary big">ادخلي مطبخك يا أمي ✨</button>
-  </div>
-</div>
-
 <header class="topbar">
   <div class="brand">
     <span class="brand-icon">🧁</span>
     <div>
-      <h1>حلويات أمي</h1>
-      <p>وصفات جزائرية وعالمية، بحب</p>
+      <h1>دار موح</h1>
+      <p>حلويات ومالحات جزائرية وعالمية</p>
     </div>
   </div>
   <div class="topbar-actions">
     <button id="font-toggle" class="btn-ghost" title="تكبير الخط" aria-label="تكبير الخط">🔤 خط عادي</button>
     <button id="theme-toggle" class="btn-ghost" title="الوضع الليلي" aria-label="تبديل الوضع الليلي">🌙</button>
     <button id="install-btn" class="btn-ghost hidden" title="تثبيت التطبيق">📲 ثبّتي التطبيق</button>
-    <button id="reshow-welcome" class="btn-ghost" title="إعادة عرض رسالة المفاجأة">💌 الرسالة</button>
   </div>
 </header>
 
 <main>
   <section id="hero" class="hero">
     <div id="recipe-of-day" class="recipe-of-day"></div>
-    <button id="add-recipe-btn" class="btn-primary hero-add">➕ أضيفي وصفتك يا أمي</button>
-    <p class="hero-hint">وصفاتك أنت هي الكنز 🌸 صوّريها، اكتبيها أو امليها بصوتك، واحفظيها هنا.</p>
+    <button id="add-recipe-btn" class="btn-primary hero-add">➕ أضيفي وصفة</button>
+    <p class="hero-hint">أضيفي وصفاتك الخاصة: صوّريها، اكتبيها أو امليها بصوتك، واحفظيها هنا.</p>
     <div id="reminders" class="reminders"></div>
     <div id="recent-viewed" class="recent-viewed hidden"></div>
     <div class="shortcuts" aria-label="اختصارات سريعة">
@@ -196,10 +179,10 @@
     <div id="secrets-list" class="secrets-grid"></div>
   </section>
 
-  <!-- شغلي: لوحة أعمالها التجارية -->
+  <!-- شغلي: لوحة الأعمال التجارية -->
   <section id="business-view" class="panel hidden">
     <h2>💼 شغلي</h2>
-    <p class="hint">محلّك التجاري الخاص يا أمي: مبيعاتك وزبائنك ومخزونك وتقاريرك. بياناتك محفوظة على هذا الجوال فقط.</p>
+    <p class="hint">قسمك التجاري الخاص: مبيعاتك وزبائنك ومخزونك وتقاريرك. بياناتك محفوظة على هذا الجوال فقط.</p>
     <nav class="tabs biz-tabs" id="biz-nav" aria-label="أقسام الشغل">
       <button data-biz="dashboard" class="tab active">🏠 لوحة التحكم</button>
       <button data-biz="production" class="tab">👩‍🍳 خطة إنتاج اليوم</button>
@@ -258,7 +241,7 @@
     <div class="more-block">
       <h3>كيف تحفظين فيديو؟</h3>
       <p class="hint">في تيك توك/يوتيوب/فيسبوك/إنستغرام: اضغطي <b>مشاركة ⤴</b> ثم <b>نسخ الرابط</b>،
-      وارجعي هنا والصقيه في المربع أسفله. وإن ثبّتِّ التطبيق على أندرويد، قد يظهر «حلويات أمي» في قائمة المشاركة نفسها.</p>
+      وارجعي هنا والصقيه في المربع أسفله. وإن ثبّتِّ التطبيق على أندرويد، قد يظهر «دار موح» في قائمة المشاركة نفسها.</p>
       <form id="video-form">
         <div class="wiz-field">
           <input id="video-url" class="wiz-input big-input" inputmode="url"
@@ -376,11 +359,6 @@
         <button class="btn-soft" data-font-level="2">🔤 أكبر</button>
       </div>
     </div>
-    <div class="more-block">
-      <h3>🧭 الجولة التعريفية</h3>
-      <p class="hint">جولة قصيرة بالدارجة تعرّفك على أقسام التطبيق.</p>
-      <button id="tour-replay" class="btn-soft">شوفي الجولة من جديد 🧭</button>
-    </div>
   </section>
 </main>
 
@@ -410,7 +388,7 @@
   </div>
 </div>
 
-<!-- معالج إضافة / تعديل وصفة الأم -->
+<!-- معالج إضافة / تعديل وصفة -->
 <div id="addform" class="overlay hidden" role="dialog" aria-modal="true">
   <div class="sheet wizard-sheet">
     <button class="close" data-close="addform" aria-label="إغلاق">✕</button>
@@ -429,11 +407,11 @@
 </div>
 
 <!-- قفل الرقم السري -->
-<div id="pin-lock" class="welcome hidden" role="dialog" aria-label="قفل التطبيق">
-  <div class="welcome-card">
-    <div class="welcome-emoji">🔒</div>
-    <h1>أهلًا أمي</h1>
-    <p class="welcome-msg">ادخلي رقمك السري لفتح تطبيقك.</p>
+<div id="pin-lock" class="lock-screen hidden" role="dialog" aria-label="قفل التطبيق">
+  <div class="lock-card">
+    <div class="lock-emoji">🔒</div>
+    <h1>دار موح</h1>
+    <p class="lock-msg">ادخلي الرقم السري لفتح التطبيق.</p>
     <input id="pin-entry" type="password" inputmode="numeric" maxlength="4"
       class="pin-entry" placeholder="••••" aria-label="الرقم السري">
     <p class="hint" id="pin-error" style="color:#b03a2e"></p>
@@ -443,14 +421,7 @@
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-<!-- جولة تعريفية قصيرة -->
-<div id="tour" class="welcome tour hidden" role="dialog" aria-label="جولة تعريفية">
-  <div class="welcome-card tour-card">
-    <div id="tour-content"></div>
-  </div>
-</div>
-
-<footer>صُنع بحب، من ابن يفتخر بأمه ❤️</footer>
+<footer>دار موح 🧁</footer>
 
 <script src="recipes.js"></script>
 <script src="app.js"></script>
