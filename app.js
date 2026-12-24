@@ -532,7 +532,10 @@ const SEASONAL_BOXES = [
     items: [["maamoul", 16], ["tcharak", 10], ["ghribia", 12], ["sable", 14], ["halwat-ettaba", 12]] },
   { id: "box-wedding", name: "بوكس عرس بريستيج", season: "wedding",
     desc: "قطع بريستيج للأعراس: بقلاوة وعرايش ومخبز ودزيريات وكعب غزال.",
-    items: [["baklawa", 12], ["arayech", 10], ["mkhabez", 10], ["dziriyat", 12], ["kaab-el-ghazal", 12]] }
+    items: [["baklawa", 12], ["arayech", 10], ["mkhabez", 10], ["dziriyat", 12], ["kaab-el-ghazal", 12]] },
+  { id: "box-rare", name: "بوكس نادر", season: "wedding",
+    desc: "وصفات قليلة في المحلات: رفيس، طمينة، مقروط اللوز وبسطيلة.",
+    items: [["rfiss", 6], ["tamina", 4], ["makrout-louz", 12], ["bastila-hlowa", 8]] }
 ];
 function boxPlan(box, recipes, costs) {
   const byId = {}; (recipes || []).forEach(r => { byId[r.id] = r; });
