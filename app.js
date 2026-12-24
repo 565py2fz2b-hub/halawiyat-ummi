@@ -1435,6 +1435,7 @@ if (typeof document !== "undefined") {
       ${pasteLinkHTML(r)}
       ${qualityCardHTML(r)}
       <h3>👩‍🍳 الطريقة</h3>
+      <p class="hint">الدفعة تخرج قد اللي قبلها غير إذا نجح كل اختبار مكتوب في الخطوات. نوع السميد، حرارة فرنك، ورطوبة الدار ما تقيسهمش الدراسات، فما تضمنش نسخة من مطبخ آخر.</p>
       <ol class="steps">${r.steps.map(s => `<li>${esc(s)}</li>`).join("")}</ol>
       ${r.checks && r.checks.length ? `<div class="pro-box"><h3>🎯 ضبط الجودة وأخطاء شائعة</h3>
         <ul class="secrets-list">${r.checks.map(c => `<li>${esc(c)}</li>`).join("")}</ul></div>` : ""}
