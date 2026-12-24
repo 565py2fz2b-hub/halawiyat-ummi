@@ -681,7 +681,10 @@ body.dark .sync-form input{background:#342416;color:var(--ink)}
 body.dark .sync-status{background:#342416}
 body.dark .sync-status.ok{background:#26351e}
 body.dark .sync-status.error{background:#3d1d20;color:#ffb9bd}
-.conv-result{background:#fdf0dd;border-radius:14px;padding:13px 15px;line-height:1.95;font-weight:800;margin-top:12px}
+.q-law{background:#fffdf8;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:8px 0}
+.q-law b{display:block;margin-bottom:4px}
+.q-law p{margin:4px 0;line-height:1.75}
+body.dark .q-law{background:#2a1d13}
 body.dark .conv-result{background:#342416}
 .timer-quick{display:flex;gap:8px;flex-wrap:wrap}
 .season-badge{position:absolute;bottom:10px;inset-inline-start:10px;z-index:2;font-size:.78rem;font-weight:900;padding:4px 10px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.25)}

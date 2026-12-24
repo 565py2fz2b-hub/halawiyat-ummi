@@ -1211,7 +1211,7 @@ if (typeof document !== "undefined") {
 
   // --- الشبكة ---
   function render() {
-    const isPanel = ["shopping", "orders", "secrets", "catalog", "more", "business", "pantry", "bigorder", "ai", "videos", "kitchen", "alerts", "protools", "pastes"].includes(tab);
+    const isPanel = ["shopping", "orders", "secrets", "catalog", "more", "business", "pantry", "bigorder", "ai", "videos", "kitchen", "alerts", "protools", "pastes", "quality"].includes(tab);
     $("shopping-view").classList.toggle("hidden", tab !== "shopping");
     $("orders-view").classList.toggle("hidden", tab !== "orders");
     $("secrets-view").classList.toggle("hidden", tab !== "secrets");
@@ -1227,6 +1227,7 @@ if (typeof document !== "undefined") {
     $("alerts-view").classList.toggle("hidden", tab !== "alerts");
     $("protools-view").classList.toggle("hidden", tab !== "protools");
     $("pastes-view").classList.toggle("hidden", tab !== "pastes");
+    $("quality-view").classList.toggle("hidden", tab !== "quality");
     $("grid").classList.toggle("hidden", isPanel);
     document.querySelector(".search-row").classList.toggle("hidden", isPanel);
     document.querySelector(".search-wrap").classList.toggle("hidden", isPanel);
@@ -1248,6 +1249,7 @@ if (typeof document !== "undefined") {
     if (tab === "kitchen") { $("empty").classList.add("hidden"); return; }
     if (tab === "protools") { renderProTools(); $("empty").classList.add("hidden"); return; }
     if (tab === "pastes") { renderPastes(); $("empty").classList.add("hidden"); return; }
+    if (tab === "quality") { renderQuality(); $("empty").classList.add("hidden"); return; }
     if (tab === "alerts") { renderAlertsCenter(); $("empty").classList.add("hidden"); return; }
     if (tab === "seasonal") renderSeasonalBoxes();
     let list = applyFilters(allRecipes().filter(r => recipeMatches(r, tab, query, favorites)), filters);
@@ -1431,6 +1433,7 @@ if (typeof document !== "undefined") {
       ${r.tools && r.tools.length ? `<div class="pro-box"><h3>🔧 الأدوات اللازمة</h3>
         <ul class="secrets-list">${r.tools.map(t => `<li>${esc(t)}</li>`).join("")}</ul></div>` : ""}
       ${pasteLinkHTML(r)}
+      ${qualityCardHTML(r)}
       <h3>👩‍🍳 الطريقة</h3>
       <ol class="steps">${r.steps.map(s => `<li>${esc(s)}</li>`).join("")}</ol>
       ${r.checks && r.checks.length ? `<div class="pro-box"><h3>🎯 ضبط الجودة وأخطاء شائعة</h3>
@@ -1556,6 +1559,159 @@ if (typeof document !== "undefined") {
     });
   }
 
+  // --- بطاقة الجودة ---
+  const QUALITY_LAWS = {
+    scale: {
+      title: "الميزان قبل كل دفعة",
+      target: "كل مكون بالغرام، والحبات بنفس الوزن.",
+      test: "اختبار النجاح: أول 3 حبات على الميزان، الفرق بينهم أقل من 3 غرام. إذا زاد، وقفي وقسمي الباقي بالميزان.",
+      source: "الكوب يتبدل من يد ليد. الغرام هو اللي يخلّي الدفعة الجاية قد هاذي."
+    },
+    semolina: {
+      title: "راحة السميد",
+      target: "السمن أولًا، ثم الماء، وراحة مغطاة 45 إلى 60 دقيقة.",
+      test: "اختبار النجاح: بعد الراحة العجينة تتلم وما تتفتتش وما تلصق خيوط. إذا بانت ناشفة قبل الراحة، ما تزيديش ماء.",
+      source: "أبحاث ترطيب سميد القمح الصلب (Powder Technology, 2003): الحبة الخشنة تشرب أبطأ من الرقيقة، والماء يكمل دخولو مع الوقت."
+    },
+    fry: {
+      title: "القلي على 165 حتى 175 درجة",
+      target: "حبات قلال في المقلاة، واستني الزيت يرجع سخن بين كل حطة.",
+      test: "اختبار النجاح: حبة تجربة تفور في الحال وتطفو، وتولى ذهبية في دقائق ماشي سمراء في أقل من دقيقة. إذا قعدت في القاع وشربت زيت، الزيت بارد. إذا دخّن، طفّي.",
+      source: "دراسات القلي (European Food Research and Technology, 2005): تحت نحو 160 النتيجة دهنية وتفقد القرمشة. الحرارة العالية في آخر القلي تغمّق الوجه قبل استواء الداخل وترفع الأكريلاميد في العجائن النشوية."
+    },
+    syrup: {
+      title: "الشربات: ليمون، وبارد على سخون",
+      target: "بعد ذوبان السكر زيدي عصير الليمون. بعد الغليان ما تحركيش بقوة. واحد سخون والثاني بارد.",
+      test: "اختبار النجاح: الشربات يدخل وما تبقى بركة، والشكل يبقى قائم. إذا الاثنين سخونين الحلوى تتعجن. إذا الاثنين باردين الشربات يبقى فوق.",
+      source: "الحمض مع الحرارة يفك جزءًا من السكروز إلى غلوكوز وفركتوز، والسكاكر هاذي تمنع بلورات السكر (تجارب America's Test Kitchen على الشربات، ومراجع السكر المنقلب)."
+    },
+    phyllo: {
+      title: "الديول ما تنشفش",
+      target: "غطّي الأوراق بقماش رطب. كل ورقة زبدة. القطعة قبل الفور بموس حاد.",
+      test: "اختبار النجاح: الورقة تتطوى بلا تكسير، وبعد التبريد الوجه يتفتت طبقات. إذا تكسرت وأنت تخدمين، الأوراق نشفت.",
+      source: "الزبدة بين الطبقات تحبس البخار وتفصل الورق. إذا ذابت وداخلت في العجينة قبل الفور، الطبقات تلصق (مبدأ التوريق، Journal of Food Engineering على طبقات الدهن)."
+    },
+    pale: {
+      title: "طلعها فاتحة",
+      target: "قعر ذهبي خفيف والوجه باقي فاتح.",
+      test: "اختبار النجاح: بعد 10 دقائق برا الفور الحبة طرية وما قساتش. إذا حمار الوجه داخل الفور، الدفعة فاتت.",
+      source: "اللون تفاعل على السطح. في الحلوى الفاتحة، الاسمرار يعني الماء طاح والقوام ولى قاسي. تكمل الاستواء بحرارة الصينية بعد الخروج."
+    },
+    laminate: {
+      title: "الزبدة تبقى ورقة",
+      target: "الزبدة والعجينة بنفس القساوة، والزبدة نحو 13 إلى 16 درجة: باردة وتتمشى. راحة في الفريجيدار بين الطيات، وفور ساخن في الآخر.",
+      test: "اختبار النجاح: القطع يبيّن طبقات، وما كاينش زبدة هاربة على الصينية. إذا الطبقات ملصوقة، الزبدة ذابت داخل العجين.",
+      source: "البخار المحبوس بين ورقات الدهن هو اللي يرفع العجينة. الزبدة القاسية بزاف تتكسر، والساخنة تتلطخ وتلصق الطبقات (Journal of Food Engineering, 2015)."
+    },
+    eggset: {
+      title: "البيض يشد وما يغليش",
+      target: "خليط البيض يشد تقريبًا بين 65 و70 درجة. السكر يرفع الحد شوية. ما تخليهش يغلي.",
+      test: "اختبار النجاح: الوسط يهتز خفيف كيما الجيلي وهو يطلع، ويمسك كي يبرد. إذا صلب في الفور ولا طلع ماء، طاب زيادة.",
+      source: "بياض البيض يتخثر قرب 62 إلى 65 درجة، والصفار قرب 65 إلى 70 (American Egg Board ومعهد علوم وتكنولوجيا الغذاء). بعد التخثر الزايد البروتين ينكمش ويطرد ماء."
+    },
+    yeast: {
+      title: "تخمير هادي واختبار الإصبع",
+      target: "بلاصة دافية نحو 24 إلى 27 درجة، مغطى، ماشي فوق فرن ولا في شمس.",
+      test: "اختبار النجاح: الإصبع يخلّي حفرة ترجع ببطء. إذا رجعت في الحال مازال ما خمّر. إذا طاحت وما رجعتش، خمّر بزاف.",
+      source: "الخميرة تنشط في الدفء المعتدل. فوق نحو 38 درجة تتضرر، والزبدة داخل العجين تذوب وتضيع الهوائية."
+    },
+    meringue: {
+      title: "المرنغ بلا دهن والسكر دايب",
+      target: "الوعاء بلا زيت ولا صفار. السكر شوية شوية حتى ما يتحسش بين الصبعين.",
+      test: "اختبار النجاح: القمة تقف وما تسيلش. إذا طلع ماء من تحت بعد الطياب، السكر ما ذابش ولا الفور سخن بزاف.",
+      source: "أي دهن يطيّح رغوة البياض. بلورة سكر ما ذابتش تسحب ماء من بعد، وهذا تعريق المرنغ."
+    },
+    toast: {
+      title: "تحميص على نار هادية",
+      target: "تقليب بلا توقف حتى اللون يتوحد والريحة تروح منها ريحة الطحين. السائل يتزاد والنار طافية.",
+      test: "اختبار النجاح: اللون واحد بلا بقع سود، والطعم محمّص ماشي مر. إذا بقت ريحة طحين، مازال ني.",
+      source: "النار القوية تحمّص الوجه وتخلّي القلب ني ومر. اللون المتساوي هو علامة إن الحرارة دخلت للكل."
+    },
+    cold: {
+      title: "الكريمة ما تخرجش من البرد",
+      target: "الحشو البارد يدخل وهو بارد. الحلوى بالكريمة تبقى في الفريجيدار وتطلع وقت التقديم.",
+      test: "اختبار النجاح: الكريمة شادة وما فيهاش ماء مفصول. إذا قعدت ساعات برا في نهار سخن، ما تتباعش.",
+      source: "الحرارة تسرّع تلف الحليب والكريمة. الحشو السخون يبخّر داخل العجينة الرقيقة ويبلّلها."
+    }
+  };
+  const QUALITY_MAP = {
+    makrout: ["scale", "semolina", "fry", "syrup"],
+    baklawa: ["scale", "phyllo", "syrup"],
+    griwech: ["scale", "fry", "syrup"],
+    tcharak: ["scale", "pale"],
+    samsa: ["scale", "phyllo", "fry", "syrup"],
+    "kalb-ellouz": ["scale", "semolina", "syrup"],
+    arayech: ["scale", "pale"],
+    mkhabez: ["scale", "pale"],
+    kunafa: ["scale", "syrup", "cold"],
+    cheesecake: ["scale", "eggset"],
+    tiramisu: ["scale", "cold"],
+    brownies: ["scale", "eggset"],
+    cookies: ["scale", "pale"],
+    "umm-ali": ["scale", "toast"],
+    "kaab-el-ghazal": ["scale", "pale"],
+    ghribia: ["scale", "pale"],
+    basbousa: ["scale", "semolina", "syrup"],
+    zlabia: ["scale", "yeast", "fry", "syrup"],
+    mhancha: ["scale", "phyllo", "syrup"],
+    dziriyat: ["scale", "pale"],
+    mchouk: ["scale", "pale"],
+    sable: ["scale", "pale"],
+    "halwat-ettaba": ["scale", "pale"],
+    macaron: ["scale", "meringue"],
+    eclair: ["scale", "eggset", "cold"],
+    "pain-au-chocolat": ["scale", "laminate", "yeast"],
+    donuts: ["scale", "yeast", "fry"],
+    "cinnamon-roll": ["scale", "yeast"],
+    madeleine: ["scale", "pale"],
+    "lemon-tart": ["scale", "eggset"],
+    pavlova: ["scale", "meringue"],
+    "san-sebastian": ["scale", "eggset"],
+    "pizza-carre": ["scale", "yeast"],
+    souffle: ["scale", "eggset", "meringue"],
+    mhajeb: ["scale", "fry"],
+    coca: ["scale", "yeast", "laminate"],
+    qatayef: ["scale", "yeast", "fry", "syrup", "cold"],
+    maamoul: ["scale", "semolina", "pale"],
+    "kaak-mzakhraf": ["scale", "pale"],
+    "halwat-etturk": ["scale", "cold"],
+    rfiss: ["scale", "toast"],
+    tamina: ["scale", "toast"],
+    bradj: ["scale", "semolina", "pale"],
+    "makrout-louz": ["scale", "pale"],
+    "bastila-hlowa": ["scale", "phyllo", "cold"],
+    ghars: ["scale"],
+    "maajoun-louz": ["scale"],
+    "maajoun-fustuq": ["scale", "cold"]
+  };
+  function qualityLawsFor(r) {
+    const ids = (r && QUALITY_MAP[r.id]) || ["scale"];
+    return ids.map(id => QUALITY_LAWS[id]).filter(Boolean);
+  }
+  function qualityCardHTML(r) {
+    const laws = qualityLawsFor(r);
+    return `<div class="pro-box"><h3>بطاقة الجودة</h3>
+      <p class="hint">إذا نجح كل اختبار، الدفعة تخرج قد المعيار. إذا فشل اختبار، وقفي وصلحيه قبل ما تكملي.</p>
+      ${laws.map(l => `<div class="q-law"><b>${esc(l.title)}</b><p><b>المعيار.</b> ${esc(l.target)}</p><p><b>الاختبار.</b> ${esc(l.test)}</p></div>`).join("")}
+      <details><summary>من وين جات الأرقام</summary>
+        <ul class="secrets-list">${laws.map(l => `<li>${esc(l.source)}</li>`).join("")}</ul>
+      </details></div>`;
+  }
+  function renderQuality() {
+    const order = ["scale", "semolina", "fry", "syrup", "phyllo", "pale", "laminate", "eggset", "yeast", "meringue", "toast", "cold"];
+    $("quality-list").innerHTML = order.map(id => {
+      const l = QUALITY_LAWS[id];
+      const uses = Object.keys(QUALITY_MAP).filter(rid => QUALITY_MAP[rid].includes(id))
+        .map(rid => allRecipes().find(r => r.id === rid)).filter(Boolean);
+      return `<article class="secret-card"><h3>${esc(l.title)}</h3>
+        <p><b>المعيار.</b> ${esc(l.target)}</p>
+        <p><b>الاختبار.</b> ${esc(l.test)}</p>
+        <p class="hint">${esc(l.source)}</p>
+        <div class="panel-actions">${uses.slice(0, 6).map(r => `<button type="button" class="btn-soft" data-open="${r.id}">${esc(r.name)}</button>`).join("")}${uses.length > 6 ? `<span class="hint">و${uses.length - 6} وصفات أخرى، نفس البطاقة داخل الوصفة.</span>` : ""}</div>
+      </article>`;
+    }).join("");
+  }
+
   // --- أسرار الشيف ---
   function pasteLinkHTML(r) {
     if (!r.paste) return "";
@@ -1581,6 +1737,11 @@ if (typeof document !== "undefined") {
       </article>`).join("");
   }
   $("pastes-list").addEventListener("click", e => {
+    const b = e.target.closest("[data-open]");
+    if (!b) return;
+    openDetail(allRecipes().find(r => r.id === b.dataset.open));
+  });
+  $("quality-list").addEventListener("click", e => {
     const b = e.target.closest("[data-open]");
     if (!b) return;
     openDetail(allRecipes().find(r => r.id === b.dataset.open));
@@ -1856,6 +2017,7 @@ if (typeof document !== "undefined") {
     keepScreenOn();
     $("cook-content").innerHTML = `
       <h2>👩‍🍳 ${esc(r.name)} — وضع الطبخ</h2>
+      ${qualityCardHTML(r)}
       <div class="cook-step-num" id="cook-num"></div>
       <div class="cook-progress" aria-hidden="true"><span id="cook-progress-bar"></span></div>
       <div class="cook-step" id="cook-step"></div>
