@@ -26,11 +26,11 @@
     <div class="welcome-emoji">🍰🌸🍯</div>
     <h1>أهلًا أمي</h1>
     <p class="welcome-msg">
-      هذه المفاجأة الصغيرة من ابنك الذي يفتخر بك دائمًا.<br>
-      جمعت لك هنا وصفات الحلويات التي تحبينها، جزائرية وعالمية،
-      لتساعدك في طريقك نحو الاحتراف وبيع حلوياتك الجميلة للناس.<br>
-      وهناك قسم خاص اسمه «وصفات العائلة» تنتظر وصفاتك أنت،
-      لأن وصفاتك هي الأصل، وهي سرّ البيت كله. ❤️
+      هذي مفاجأة صغيرة من وليدك اللي يفتخر بيك ديما يا أمي.<br>
+      جمعتلك هنا وصفات تحبيهم، جزائرية وعالمية ومالحات،
+      يعاونوك تولي محترفة وتبيعي حلوياتك الزينة للناس.<br>
+      وكاين قسم خاص اسمه «وصفات العائلة» يستنى وصفاتك أنت،
+      خاطر وصفاتك هي الأصل، وهي سرّ الدار كاملة. ❤️
     </p>
     <button id="welcome-enter" class="btn-primary big">ادخلي مطبخك يا أمي ✨</button>
   </div>
@@ -73,7 +73,7 @@
 
   <div class="search-wrap">
     <div class="search-row">
-      <input id="search" type="search" placeholder="🔍 ابحثي عن وصفة… مقروط، كنافة، كوكيز" aria-label="بحث عن وصفة" autocomplete="off">
+      <input id="search" type="search" placeholder="🔍 ابحثي عن وصفة…" aria-label="بحث عن وصفة" autocomplete="off">
       <button id="search-mic" class="mic-btn hidden" title="ابحثي بصوتك" aria-label="بحث صوتي">🎤</button>
     </div>
     <div id="search-suggestions" class="search-suggestions hidden" role="listbox" aria-label="اقتراحات البحث"></div>
@@ -156,22 +156,22 @@
       <h3>➕ طلب جديد</h3>
       <div class="form-row">
         <label>اسم الزبونة *
-          <input name="customer" required placeholder="مثال: خالتي فاطمة">
+          <input name="customer" required >
         </label>
         <label>الوصفة
           <select name="recipe" id="order-recipe"></select>
         </label>
         <label>الكمية
-          <input name="qty" placeholder="مثال: علبة 20 حبة">
+          <input name="qty" >
         </label>
         <label>تاريخ التسليم *
           <input name="date" type="date" required>
         </label>
         <label>السعر (دج)
-          <input name="price" type="number" min="0" step="any" placeholder="1500">
+          <input name="price" type="number" min="0" step="any" >
         </label>
         <label>العربون المدفوع (دج)
-          <input name="deposit" type="number" min="0" step="any" placeholder="0">
+          <input name="deposit" type="number" min="0" step="any" >
         </label>
         <label>الحالة
           <select name="status">
@@ -265,8 +265,8 @@
             placeholder="الصقي رابط الفيديو هنا 🎬">
         </div>
         <div class="form-row" style="margin-top:10px">
-          <label>اسم الفيديو (اختياري)<input id="video-title" class="wiz-input" placeholder="مثال: مقروط اللوز بريستيج"></label>
-          <label>ملاحظتك<input id="video-note" class="wiz-input" placeholder="أجربه للعيد…"></label>
+          <label>اسم الفيديو (اختياري)<input id="video-title" class="wiz-input" ></label>
+          <label>ملاحظتك<input id="video-note" class="wiz-input" ></label>
           <label>التصنيف<select id="video-tag" class="wiz-input">
             <option>أبغى أجربه</option><option>جربته</option><option>للبيع</option>
           </select></label>
@@ -333,6 +333,21 @@
   <!-- المزيد: تثبيت ونسخة احتياطية -->
   <section id="more-view" class="panel hidden">
     <h2>⚙️ المزيد</h2>
+    <div class="more-block">
+      <h3>🧭 وش كاين في كل قسم؟</h3>
+      <ul class="guide-list">
+        <li><b>الوصفات:</b> حلويات ومالحات بالصور والفيديو، والطريقة بالدارجة.</li>
+        <li><b>وصفاتي:</b> وصفاتك أنت، زيديهم بصورتك وصوتك واحفظيهم هنا.</li>
+        <li><b>شغلي:</b> مبيعاتك وزبائنك ومخزونك وفواتيرك، كلش في بلاصة وحدة.</li>
+        <li><b>طلبات الزبائن:</b> سجلي كل طلب وتاريخ تسليمه باش ما تنساي حتى وحدة.</li>
+        <li><b>قائمة التسوق:</b> المكونات اللي خصك تشريهم، من أي وصفة بضغطة.</li>
+        <li><b>عندي مكونات:</b> قولي وش عندك في الدار، والتطبيق يقترح وش تقدري تطيبي.</li>
+        <li><b>طلب كبير:</b> حساب مقادير الأعراس والطلبات الكبيرة وتكلفتها.</li>
+        <li><b>مكتبة فيديوهاتي:</b> احفظي فيديوهات تيك توك ويوتيوب وفيسبوك اللي تعجبك.</li>
+        <li><b>مساعد الشيف الذكي:</b> اسأليه على الوصفات والتسعير وإعلانات البيع.</li>
+        <li><b>أسرار الشيف:</b> نصائح المحترفين في البيع والتغليف والحفظ.</li>
+      </ul>
+    </div>
     <div class="more-block">
       <h3>📲 ثبّتي التطبيق على جوالك</h3>
       <p class="hint" id="install-hint">بعد التثبيت يفتح التطبيق من شاشتك الرئيسية ويعمل حتى دون إنترنت.</p>

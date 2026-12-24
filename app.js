@@ -649,7 +649,7 @@ if (typeof document !== "undefined") {
   // --- التنقل ---
   function setTab(next) {
     tab = next;
-    document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.tab === tab));
+    document.querySelectorAll(".tab").forEach(t => { const on = t.dataset.tab === tab; t.classList.toggle("active", on); if (on) t.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" }); });
     document.querySelectorAll("#bottom-nav [data-nav]").forEach(b =>
       b.classList.toggle("active", b.dataset.nav === tab));
     render();
@@ -949,7 +949,7 @@ if (typeof document !== "undefined") {
         <div class="stars" id="stars">${[1,2,3,4,5].map(n =>
           `<button data-star="${n}" aria-label="${n} نجوم">★</button>`).join("")}</div>
         <textarea class="note-area" id="recipe-note" rows="3"
-          placeholder="اكتبي ملاحظاتك: نقصت السكر شوية، الفرن عندي يحتاج 10 دقائق زيادة…"></textarea>
+          placeholder="اكتبي ملاحظاتك…"></textarea>
         <button class="btn-soft" id="save-note" style="margin-top:10px">💾 حفظ الملاحظة</button>
       </div>
 
@@ -1221,7 +1221,9 @@ if (typeof document !== "undefined") {
   $("orders-list").addEventListener("change", e => {
     const s = e.target.closest("[data-order-status]"); if (!s) return;
     const o = orders.find(x => x.id === s.dataset.orderStatus);
-    if (o) { o.status = s.value; save(LS.orders, orders); renderOrders(); }
+    if (o) { o.status = s.value; save(LS.orders, orders); renderOrders();
+      if (s.value === "تم التسليم") toast("برافو يا أمي 🎉 تسلّم الطلب، ربي يباركلك في رزقك!");
+      else if (s.value === "جاهز") toast("الطلب واجد يا أمي 🌸 يعطيك الصحة!"); }
   });
   $("orders-list").addEventListener("click", e => {
     const inv = e.target.closest("[data-order-invoice]"),
@@ -1309,7 +1311,7 @@ if (typeof document !== "undefined") {
         <div class="multi-timers">
           <h4>⏲ مؤقتات إضافية بأسماء</h4>
           <div class="timer-controls">
-            <input id="mt-name" placeholder="الاسم: فرن، راحة…" aria-label="اسم المؤقت">
+            <input id="mt-name" placeholder="اسم المؤقت" aria-label="اسم المؤقت">
             <input id="mt-min" type="number" min="1" max="600" value="10" aria-label="الدقائق">
             <span>دقيقة</span>
             <button class="btn-soft" id="mt-add">➕ أضيفي مؤقتًا</button>
@@ -1454,7 +1456,7 @@ if (typeof document !== "undefined") {
     if (step === 0) body = `
       <p class="wiz-q">ما اسم حلوياتك يا أمي؟ 🧁</p>
       <div class="wiz-field"><input id="wiz-name" class="wiz-input big-input" value="${esc(d.name)}"
-        placeholder="مثال: كعك النقاش تاع أمي">${micBtnHTML("wiz-name")}</div>
+        >${micBtnHTML("wiz-name")}</div>
       <p class="hint">اضغطي 🎤 واملي الاسم بصوتك إن أردت.</p>`;
     else if (step === 1) body = `
       <p class="wiz-q">صوّري حلوياتك أو اختاري صورة من جوالك 📸</p>
@@ -1480,7 +1482,7 @@ if (typeof document !== "undefined") {
       </div>
       <label class="wiz-label">وصف قصير (اختياري)</label>
       <div class="wiz-field"><input id="wiz-desc" class="wiz-input" value="${esc(d.desc || "")}"
-        placeholder="مثال: وصفة جدتي، تذوب في الفم">${micBtnHTML("wiz-desc")}</div>`;
+        >${micBtnHTML("wiz-desc")}</div>`;
     else if (step === 3) body = `
       <p class="wiz-q">المكونات 🧾</p>
       <p class="hint">كل سطر: الكمية، الوحدة، ثم اسم المكون. والمكون اللي ماشي لازم (تزيين ولا بنة برك) علّمي عليه «اختياري».</p>
@@ -1500,7 +1502,7 @@ if (typeof document !== "undefined") {
             <span class="optional-badge">اختياري</span> هذا المكون ماشي لازم
           </label>
           <input class="wiz-input wiz-ing-note" value="${esc(ingNote(ing))}"
-            placeholder="علاش اختياري؟ مثال: للتزيين برك (اختياري)" aria-label="توضيح الاختياري">
+            placeholder="علاش اختياري؟" aria-label="توضيح الاختياري">
         </div>`;
       }).join("")}</div>
       <button type="button" class="btn-soft" id="wiz-ing-add">➕ أضيفي مكونًا</button>`;
@@ -1520,7 +1522,7 @@ if (typeof document !== "undefined") {
       <p class="wiz-q">ما سرّك الخاص في هذه الوصفة؟ 🤫</p>
       <p class="hint">اختياري — لمسة صغيرة تجعلها ألذ، تبقى محفوظة عندك.</p>
       <div class="wiz-field"><textarea id="wiz-secret" class="wiz-input" rows="3"
-        placeholder="مثال: أضيف ملعقة ماء زهر في الأخير…">${esc((d.secrets || [])[0] || "")}</textarea>
+        >${esc((d.secrets || [])[0] || "")}</textarea>
         ${micBtnHTML("wiz-secret")}</div>`;
     else {
       const ings = d.ingredients.filter(i => i[0] > 0 && i[2]);
@@ -1634,7 +1636,7 @@ if (typeof document !== "undefined") {
     if (!save(LS.family, familyRecipes)) { familyRecipes = backup; return; }
     $("addform").classList.add("hidden");
     setTab("family");
-    toast(`تم حفظ «${recipe.name}» في وصفات العائلة 🌸`);
+    toast(`تم حفظ «${recipe.name}» في وصفات العائلة 🌸 وصفاتك هي الكنز يا أمي!`);
   }
   $("add-recipe-btn").addEventListener("click", () => openWizard(null));
 
@@ -1661,7 +1663,7 @@ if (typeof document !== "undefined") {
         <input type="number" min="0" step="any" inputmode="decimal" class="catalog-price"
           data-cat-price="${r.id}" placeholder="السعر دج" value="${esc(c.price || suggestedPrice(r))}" aria-label="سعر ${esc(r.name)}">
         <input type="text" class="catalog-note" data-cat-note="${r.id}"
-          placeholder="ملاحظة (علبة 20 حبة…)" value="${esc(c.note || "")}" aria-label="ملاحظة ${esc(r.name)}">
+          placeholder="ملاحظة" value="${esc(c.note || "")}" aria-label="ملاحظة ${esc(r.name)}">
       </div>`;
     }).join("");
     renderCatalogPreview();
@@ -1915,9 +1917,9 @@ if (typeof document !== "undefined") {
       <form id="customer-form" class="order-form">
         <h3>➕ زبونة جديدة</h3>
         <div class="form-row">
-          <label>الاسم *<input name="name" required placeholder="مثال: خالتي فاطمة"></label>
-          <label>رقم الهاتف / واتساب<input name="phone" inputmode="tel" placeholder="05xxxxxxxx"></label>
-          <label>ملاحظات<input name="notes" placeholder="تحب السكر خفيف…"></label>
+          <label>الاسم *<input name="name" required ></label>
+          <label>رقم الهاتف / واتساب<input name="phone" inputmode="tel" ></label>
+          <label>ملاحظات<input name="notes" ></label>
         </div>
         <button type="submit" class="btn-primary big">حفظ الزبونة 💾</button>
       </form>
@@ -1967,7 +1969,7 @@ if (typeof document !== "undefined") {
       <form id="inventory-form" class="order-form">
         <h3>➕ مكون في المخزون</h3>
         <div class="form-row">
-          <label>المكون *<input name="name" required placeholder="مثال: سميد"></label>
+          <label>المكون *<input name="name" required ></label>
           <label>الكمية<input name="qty" type="number" min="0" step="any" inputmode="decimal" value="1000"></label>
           <label>الوحدة<select name="unit">${UNITS.map(u => `<option>${u}</option>`).join("")}</select></label>
           <label>نبّهيني إذا نقص عن<input name="alertAt" type="number" min="0" step="any" inputmode="decimal" value="200"></label>
@@ -2083,9 +2085,9 @@ if (typeof document !== "undefined") {
         <h3>🏪 محلّك</h3>
         <div class="form-row">
           <label>اسم مشروعك التجاري<input name="name" value="${esc(shop.name || "حلويات أمي")}"
-            placeholder="مثال: حلويات أمي"></label>
+            ></label>
           <label>رقم هاتفك / واتساب للطلبات<input name="phone" inputmode="tel"
-            value="${esc(shop.phone || "")}" placeholder="05xxxxxxxx"></label>
+            value="${esc(shop.phone || "")}" ></label>
         </div>
         <p class="hint">يظهر الاسم والرقم في الفواتير والكتالوج والملصقات.</p>
         <button type="submit" class="btn-primary big">حفظ الإعدادات 💾</button>
@@ -2420,7 +2422,7 @@ if (typeof document !== "undefined") {
           (items.length ? "، وهذه أصنافي وأسعاري: " + items.map(i => i.name + (i.price ? " " + i.price + " دج" : "")).join("، ") : "") +
           ". اجعله بالدارجة الجزائرية الخفيفة مع دعوة للطلب.", false);
       } else if (kind === "problem") {
-        const q = prompt("وش المشكلة اللي واجهتك في الوصفة يا أمي؟\nمثال: المقروط يتفتت في القلي");
+        const q = prompt("وش المشكلة اللي واجهتك في الوصفة يا أمي؟");
         if (q && q.trim()) aiAsk("عندي مشكلة في وصفة: " + q.trim() + ". ما السبب وكيف أصلحها الآن، وكيف أتجنبها المرة القادمة؟", false);
       } else if (kind === "improve") {
         if (!familyRecipes.length) { alert("لا توجد وصفات خاصة بعد. أضيفي وصفتك أولًا ثم حسّنيها هنا."); return; }
@@ -2432,7 +2434,7 @@ if (typeof document !== "undefined") {
           r.ingredients.map(ing => ing[0] + " " + ing[1] + " " + ing[2] + (ingOptional(ing) ? " (اختياري)" : "")).join("، ") +
           ". خطواتي: " + r.steps.join(" ثم "), true);
       } else if (kind === "recipe") {
-        const idea = prompt("وش الحلوى اللي تبغين وصفتها؟\nمثال: مقروط اللوز بريستيج للأعراس");
+        const idea = prompt("وش الحلوى اللي تبغين وصفتها؟");
         if (idea && idea.trim()) aiAsk("أعطني وصفة كاملة مجرّبة الأسلوب لـ: " + idea.trim() + "، بمقادير دقيقة وتصلح للبيع.", true);
       }
     }));
