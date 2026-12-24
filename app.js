@@ -173,7 +173,8 @@ function makeBackup(data, now) {
     notes: data.notes || {}, shopping: data.shopping || [],
     catalog: data.catalog || {}, customers: data.customers || [],
     inventory: data.inventory || [], shop: data.shop || {}, videos: data.videos || [],
-    alertSettings: data.alertSettings || {}
+    alertSettings: data.alertSettings || {},
+    proNotes: data.proNotes || [], prep: data.prep || null
   };
 }
 function validateBackup(obj) {
@@ -711,6 +712,57 @@ function panScale(fromA, fromB, toA, toB) {
   if (!from || !to) return null;
   return { ratio: to / from, fromArea: from, toArea: to };
 }
+function divideDough(totalG, pieces) {
+  const total = parseFloat(totalG), n = Math.round(parseFloat(pieces));
+  if (!(total > 0) || !(n > 0)) return null;
+  const each = total / n;
+  return {
+    total, pieces: n, each,
+    text: `كل حبة نحو ${formatQty(each, "غ")} غ. ${formatQty(total, "غ")} غ مقسمة على ${n} حبة. زني أول حبة بالميزان والباقي يجي قدها.`
+  };
+}
+function yeastConvert(amount, from) {
+  const a = parseFloat(amount);
+  const factor = { fresh: 3, dry: 1.25, instant: 1 }[from];
+  if (!(a > 0) || !factor) return null;
+  const instant = a / factor;
+  return {
+    fresh: instant * 3, dry: instant * 1.25, instant,
+    text: `طرية ${formatQty(instant * 3, "غ")} غ · جافة ${formatQty(instant * 1.25, "غ")} غ · فورية ${formatQty(instant, "غ")} غ. الفورية تتخلط مع الفرينة مباشرة. الجافة تذوبيها في ماء دافي خمس دقائق. الطرية تفتتيها في السائل.`
+  };
+}
+const SYRUP_KINDS = {
+  light: { water: 1, min: 6, name: "خفيف، يصلح للبسبوسة وقلب اللوز" },
+  medium: { water: 0.75, min: 8, name: "متوسط، يصلح للكنافة والقطايف" },
+  heavy: { water: 0.5, min: 12, name: "ثقيل، يصلح للزلابية والقريوش" }
+};
+function syrupPlan(sugarG, kind) {
+  const sugar = parseFloat(sugarG);
+  const spec = SYRUP_KINDS[kind] || SYRUP_KINDS.light;
+  if (!(sugar > 0)) return null;
+  const water = sugar * spec.water;
+  const lemon = Math.max(5, Math.round(sugar * 0.03));
+  const blossom = Math.max(5, Math.round(sugar * 0.02));
+  return {
+    sugar, water, lemon, blossom, minutes: spec.min, name: spec.name,
+    text: `${spec.name}. ${formatQty(sugar, "غ")} غ سكر + ${formatQty(water, "مل")} مل ماء + ${lemon} مل عصير ليمون. بعد ما تغلي خليها ${spec.min} دقائق على نار متوسطة. ماء الزهر ${blossom} مل والنار طافية. الشربات يبرد والحلوى تبقى سخونة.`
+  };
+}
+function quickPrice(batchCost, pieces, marginPct, sellEach) {
+  const cost = parseFloat(batchCost), n = parseFloat(pieces);
+  if (!(cost >= 0) || !(n > 0)) return null;
+  const asked = parseFloat(sellEach);
+  if (asked > 0) {
+    const total = asked * n, profit = total - cost;
+    const margin = cost > 0 ? (profit / cost) * 100 : 0;
+    return { text: `إذا بعتي الحبة بـ ${Math.round(asked)} دج: الدفعة ${Math.round(total)} دج، والربح ${Math.round(profit)} دج، يعني نحو ${Math.round(margin)}٪ فوق التكلفة.` };
+  }
+  const margin = parseFloat(marginPct);
+  if (isNaN(margin)) return null;
+  const each = Math.ceil(((cost * (1 + margin / 100)) / n) / 10) * 10;
+  const total = each * n;
+  return { text: `سعر مقترح للحبة ${each} دج، مقرب لعشرة دنانير باش الحساب يسهل. الدفعة ${total} دج، والربح ${Math.round(total - cost)} دج بعد تكلفة ${Math.round(cost)} دج.` };
+}
 // ===== مزامنة مشفرة (Supabase اختياري) — منطق قابل للاختبار =====
 function syncBundle(data, updatedAt) {
   return { app: "dar-mouh", version: 2, updatedAt: updatedAt || new Date().toISOString(), data: data || {} };
@@ -784,7 +836,7 @@ function supabaseSyncUrl(projectUrl, rowId) {
 }
 
 if (typeof module !== "undefined" && module.exports) {
-  module.exports = { searchSuggestions, pushRecent, FONT_LEVELS, ingOptional, ingNote, copyIngredient, includedCostPrices, normalizeArabic, scaleQty, formatQty, parseIngredientLine, recipeMatches, convertApprox, calcCost, sortOrders, deliveredTotal, applyFilters, recipeOfDay, ordersStats, catalogText, makeBackup, validateBackup, imageSizePlan, cloneToFamily, monthlySales, topEntries, invoiceTotals, isValidPin, lowStockItems, suggestByIngredients, bigOrderPlan, productionPlan, substitutesFor, smartPrice, remindersList, SUBSTITUTES, GEMINI_MODELS, buildGeminiRequest, aiErrorMessage, parseRecipeJSON, geminiFetch, detectPlatform, extractSharedUrl, searchVideos, RECIPE_JSON_INSTRUCTION, SEASON_LABELS, SEASONAL_BOXES, boxPlan, SEASON_DATES, daysBetweenISO, upcomingSeasons, DEFAULT_ALERT_SETTINGS, smartAlerts, extractStepTimers, formatClock, kitchenConvert, ovenConvert, panArea, panScale, syncBundle, chooseSync, encryptSyncBundle, decryptSyncBundle, syncRowId, supabaseSyncUrl, isQuotaError, isDataImage, isPhotoRef, photoRefFor, familyForStorage, compactNotified, storageBytes, formatBytes };
+  module.exports = { searchSuggestions, pushRecent, FONT_LEVELS, ingOptional, ingNote, copyIngredient, includedCostPrices, normalizeArabic, scaleQty, formatQty, parseIngredientLine, recipeMatches, convertApprox, calcCost, sortOrders, deliveredTotal, applyFilters, recipeOfDay, ordersStats, catalogText, makeBackup, validateBackup, imageSizePlan, cloneToFamily, monthlySales, topEntries, invoiceTotals, isValidPin, lowStockItems, suggestByIngredients, bigOrderPlan, productionPlan, substitutesFor, smartPrice, remindersList, SUBSTITUTES, GEMINI_MODELS, buildGeminiRequest, aiErrorMessage, parseRecipeJSON, geminiFetch, detectPlatform, extractSharedUrl, searchVideos, RECIPE_JSON_INSTRUCTION, SEASON_LABELS, SEASONAL_BOXES, boxPlan, SEASON_DATES, daysBetweenISO, upcomingSeasons, DEFAULT_ALERT_SETTINGS, smartAlerts, extractStepTimers, formatClock, kitchenConvert, ovenConvert, panArea, panScale, divideDough, yeastConvert, syrupPlan, quickPrice, SYRUP_KINDS, syncBundle, chooseSync, encryptSyncBundle, decryptSyncBundle, syncRowId, supabaseSyncUrl, isQuotaError, isDataImage, isPhotoRef, photoRefFor, familyForStorage, compactNotified, storageBytes, formatBytes };
 }
 
 // ===== رسم SVG توضيحي لكل وصفة (بدون صور خارجية) =====
@@ -834,7 +886,8 @@ if (typeof document !== "undefined") {
     font: "halawiyat_font_level",
     recentSearches: "halawiyat_recent_searches", recentRecipes: "halawiyat_recent_recipes",
     alertSettings: "dar_mouh_alert_settings", notified: "dar_mouh_notified_alerts",
-    syncConfig: "dar_mouh_sync_config", syncMeta: "dar_mouh_sync_meta"
+    syncConfig: "dar_mouh_sync_config", syncMeta: "dar_mouh_sync_meta",
+    proNotes: "dar_mouh_pro_notes", prep: "dar_mouh_prep"
   };
   // طبقة تخزين: لا كتابة عند الفتح، لا تنبيه إلا لحفظ مهم فشل فعلًا.
   // أخطاء الخلفية (بحث أخير/شوهد/إشعارات/حالة مزامنة) صامتة دائمًا،
@@ -1036,6 +1089,8 @@ if (typeof document !== "undefined") {
   let orders = load(LS.orders, []);
   let costs = load(LS.costs, {});
   let notes = load(LS.notes, {});
+  let proNotes = load(LS.proNotes, []);
+  let prepState = load(LS.prep, { title: "", done: {} });
   let catalog = load(LS.catalog, {}); // {recipeId:{selected,price,note}}
   let customers = load(LS.customers, []);
   let inventory = load(LS.inventory, []);
@@ -1156,7 +1211,7 @@ if (typeof document !== "undefined") {
 
   // --- الشبكة ---
   function render() {
-    const isPanel = ["shopping", "orders", "secrets", "catalog", "more", "business", "pantry", "bigorder", "ai", "videos", "kitchen", "alerts"].includes(tab);
+    const isPanel = ["shopping", "orders", "secrets", "catalog", "more", "business", "pantry", "bigorder", "ai", "videos", "kitchen", "alerts", "protools"].includes(tab);
     $("shopping-view").classList.toggle("hidden", tab !== "shopping");
     $("orders-view").classList.toggle("hidden", tab !== "orders");
     $("secrets-view").classList.toggle("hidden", tab !== "secrets");
@@ -1170,6 +1225,7 @@ if (typeof document !== "undefined") {
     $("seasonal-view").classList.toggle("hidden", tab !== "seasonal");
     $("kitchen-view").classList.toggle("hidden", tab !== "kitchen");
     $("alerts-view").classList.toggle("hidden", tab !== "alerts");
+    $("protools-view").classList.toggle("hidden", tab !== "protools");
     $("grid").classList.toggle("hidden", isPanel);
     document.querySelector(".search-row").classList.toggle("hidden", isPanel);
     document.querySelector(".search-wrap").classList.toggle("hidden", isPanel);
@@ -1189,6 +1245,7 @@ if (typeof document !== "undefined") {
     if (tab === "videos") { renderVideos(); $("empty").classList.add("hidden"); return; }
     if (tab === "more") { renderSyncUI(); renderStorageUsage(); $("empty").classList.add("hidden"); return; }
     if (tab === "kitchen") { $("empty").classList.add("hidden"); return; }
+    if (tab === "protools") { renderProTools(); $("empty").classList.add("hidden"); return; }
     if (tab === "alerts") { renderAlertsCenter(); $("empty").classList.add("hidden"); return; }
     if (tab === "seasonal") renderSeasonalBoxes();
     let list = applyFilters(allRecipes().filter(r => recipeMatches(r, tab, query, favorites)), filters);
@@ -2249,7 +2306,7 @@ if (typeof document !== "undefined") {
   // --- النسخة الاحتياطية ---
   $("backup-export").addEventListener("click", async () => {
     await hydrateFamilyPhotos();
-    const data = makeBackup({ family: familyRecipes, favorites, orders, costs, notes, shopping, catalog, customers, inventory, shop, videos, alertSettings }, new Date());
+    const data = makeBackup({ family: familyRecipes, favorites, orders, costs, notes, shopping, catalog, customers, inventory, shop, videos, alertSettings, proNotes, prep: prepState }, new Date());
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
@@ -2275,11 +2332,15 @@ if (typeof document !== "undefined") {
       customers = obj.customers || []; inventory = obj.inventory || []; videos = obj.videos || [];
       if (obj.shop) shop = obj.shop;
       if (obj.alertSettings) alertSettings = Object.assign({}, DEFAULT_ALERT_SETTINGS, obj.alertSettings);
+      if (Array.isArray(obj.proNotes)) proNotes = obj.proNotes;
+      if (obj.prep && typeof obj.prep === "object") prepState = { title: obj.prep.title || "", done: obj.prep.done || {} };
       const familyOk = await saveFamily(familyRecipes);
       save(LS.fav, favorites); save(LS.orders, orders);
       save(LS.costs, costs); save(LS.notes, notes); save(LS.shopping, shopping); save(LS.catalog, catalog);
       save(LS.customers, customers); save(LS.inventory, inventory); save(LS.shop, shop); save(LS.videos, videos);
       save(LS.alertSettings, alertSettings);
+      save(LS.proNotes, proNotes);
+      save(LS.prep, prepState);
       $("backup-status").textContent = familyOk
         ? "استُوردت النسخة بنجاح ✔"
         : "استُوردت البيانات، لكن تعذّر حفظ بعض الصور على هذا الجوال؛ النسخة الأصلية ما زالت عندك في الملف.";
@@ -3394,6 +3455,81 @@ if (typeof document !== "undefined") {
     .forEach(id => $(id).addEventListener("input", drawConverters));
   drawConverters(); drawChrono();
 
+  const PREP_STEPS = [
+    "شريت المكونات كاملة",
+    "وزنت كل حاجة قبل ما نبدا",
+    "حضرت الحشو وخليته يبرد",
+    "عجنت وخليت العجينة ترتاح",
+    "شكلت الحبات قد قد",
+    "طيبت وراقبت اللون",
+    "زينت ولا عسلت وهي سخونة",
+    "غلفت وكتبت الاسم والتاريخ",
+    "عيطت للزبونة قبل ما نخرج"
+  ];
+  function drawProCalc() {
+    const dough = divideDough($("dough-total").value, $("dough-pieces").value);
+    $("dough-result").textContent = dough ? dough.text : "اكتبي وزن العجينة وعدد الحبات، أكبر من صفر.";
+    const yeast = yeastConvert($("yeast-qty").value, $("yeast-from").value);
+    $("yeast-result").textContent = yeast ? yeast.text : "اكتبي كمية خميرة أكبر من صفر.";
+    const syrup = syrupPlan($("syrup-sugar").value, $("syrup-kind").value);
+    $("syrup-result").textContent = syrup ? syrup.text : "اكتبي كمية سكر أكبر من صفر.";
+    const price = quickPrice($("price-cost").value, $("price-pieces").value, $("price-margin").value, $("price-each").value);
+    $("price-result").textContent = price ? price.text : "اكتبي تكلفة الدفعة وعدد الحبات.";
+  }
+  function renderProNotes() {
+    $("note-list").innerHTML = proNotes.length ? proNotes.map(n => `
+      <div class="order-card">
+        <div class="info">${esc(n.text)}</div>
+        <button type="button" class="icon-btn" data-note-del="${esc(n.id)}" aria-label="حذفي الملاحظة">🗑</button>
+      </div>`).join("") : `<p class="empty">ما كاين حتى ملاحظة. اكتبي وحدة فوق، كيما «خالة سعاد بلا قرفة».</p>`;
+  }
+  function renderPrep() {
+    $("prep-title").value = prepState.title || "";
+    $("prep-list").innerHTML = PREP_STEPS.map((step, i) => `
+      <li class="${prepState.done[i] ? "done" : ""}">
+        <input type="checkbox" data-prep="${i}" ${prepState.done[i] ? "checked" : ""}>
+        <span class="${prepState.done[i] ? "done-text" : ""}">${esc(step)}</span>
+      </li>`).join("");
+    const left = PREP_STEPS.filter((_, i) => !prepState.done[i]).length;
+    $("prep-left").textContent = left ? `باقي ${left} خطوات.` : "الطلب جاهز للتسليم.";
+  }
+  function renderProTools() { drawProCalc(); renderProNotes(); renderPrep(); }
+  ["dough-total", "dough-pieces", "yeast-qty", "yeast-from", "syrup-sugar", "syrup-kind",
+    "price-cost", "price-pieces", "price-margin", "price-each"]
+    .forEach(id => $(id).addEventListener("input", drawProCalc));
+  $("note-add").addEventListener("click", () => {
+    const text = $("note-input").value.trim();
+    if (!text) { toast("اكتبي الملاحظة قبل ما تزيديها.", "warn"); return; }
+    proNotes.unshift({ id: "note-" + Date.now(), text });
+    $("note-input").value = "";
+    save(LS.proNotes, proNotes);
+    renderProNotes();
+  });
+  $("note-input").addEventListener("keydown", e => {
+    if (e.key === "Enter") { e.preventDefault(); $("note-add").click(); }
+  });
+  $("note-list").addEventListener("click", e => {
+    const b = e.target.closest("[data-note-del]"); if (!b) return;
+    proNotes = proNotes.filter(n => n.id !== b.dataset.noteDel);
+    save(LS.proNotes, proNotes);
+    renderProNotes();
+  });
+  $("prep-title").addEventListener("input", () => {
+    prepState.title = $("prep-title").value;
+    save(LS.prep, prepState);
+  });
+  $("prep-list").addEventListener("change", e => {
+    const box = e.target.closest("[data-prep]"); if (!box) return;
+    prepState.done[box.dataset.prep] = box.checked;
+    save(LS.prep, prepState);
+    renderPrep();
+  });
+  $("prep-reset").addEventListener("click", () => {
+    prepState.done = {};
+    save(LS.prep, prepState);
+    renderPrep();
+  });
+
   // --- حساب ومزامنة مشفرة اختيارية ---
   const SYNC_SQL = `create table if not exists public.dar_mouh_sync (
   id text primary key,
@@ -3413,7 +3549,7 @@ create policy "dar mouh sync update" on public.dar_mouh_sync
   function collectSyncData() {
     return { family: familyRecipes, favorites, orders, costs, notes, shopping, catalog,
       customers, inventory, shop, videos, alertSettings, pantry: pantryHave,
-      production: load(LS.production, {}) };
+      production: load(LS.production, {}), proNotes, prep: prepState };
   }
   async function applySyncData(data) {
     syncApplying = true;
@@ -3427,6 +3563,9 @@ create policy "dar mouh sync update" on public.dar_mouh_sync
       if (data.alertSettings)
         alertSettings = Object.assign({}, DEFAULT_ALERT_SETTINGS, data.alertSettings);
       pantryHave = data.pantry || [];
+      if (Array.isArray(data.proNotes)) proNotes = data.proNotes;
+      if (data.prep && typeof data.prep === "object")
+        prepState = { title: data.prep.title || "", done: data.prep.done || {} };
       const bg = { important: false };
       await saveFamily(familyRecipes, bg);
       save(LS.fav, favorites, bg); save(LS.orders, orders, bg);
@@ -3435,6 +3574,8 @@ create policy "dar mouh sync update" on public.dar_mouh_sync
       save(LS.inventory, inventory, bg); save(LS.shop, shop, bg); save(LS.videos, videos, bg);
       save(LS.alertSettings, alertSettings, bg); save(LS.pantry, pantryHave, bg);
       save(LS.production, data.production || {}, bg);
+      save(LS.proNotes, proNotes, bg);
+      save(LS.prep, prepState, bg);
     } finally { syncApplying = false; }
     rodCacheKey = "";
     render(); renderReminders();

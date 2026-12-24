@@ -150,6 +150,7 @@
   <!-- أدوات الطبخ: كرونو ومؤقتات ومحولات -->
   <section id="kitchen-view" class="panel hidden">
     <h2>⏱️ أدوات الطبخ والكرونو</h2>
+    <p class="hint"><button type="button" class="btn-soft" data-goto="protools">أدوات مطوّرة: تقسيم العجين، الخميرة، الشربات وسعر البيع</button></p>
     <div class="kitchen-grid">
       <div class="more-block chrono-box">
         <h3>⏱️ كرونومتر — chronomètre</h3>
@@ -401,11 +402,87 @@
     </div>
   </section>
 
+  <!-- أدوات مطوّرة -->
+  <section id="protools-view" class="panel hidden">
+    <h2>أدوات مطوّرة</h2>
+    <p class="hint">حسابات المطبخ والمحل. النتيجة تطلع كي تكتبي، وما تحتاجي إنترنت.</p>
+
+    <div class="more-block">
+      <h3>قاسمة العجين</h3>
+      <p class="hint">وزن العجينة كاملة وعدد الحبات، ونقسمهم قد قد.</p>
+      <div class="form-row">
+        <label>وزن العجينة (غرام)<input id="dough-total" type="number" min="1" step="any" inputmode="decimal" class="wiz-input" value="1000"></label>
+        <label>عدد الحبات<input id="dough-pieces" type="number" min="1" step="1" inputmode="numeric" class="wiz-input" value="20"></label>
+      </div>
+      <div id="dough-result" class="conv-result" aria-live="polite"></div>
+    </div>
+
+    <div class="more-block">
+      <h3>محوّل الخميرة</h3>
+      <p class="hint">خميرة طرية، جافة، ولا فورية. نفس القوة، والكمية تتبدل.</p>
+      <div class="form-row">
+        <label>الكمية (غرام)<input id="yeast-qty" type="number" min="0.1" step="any" inputmode="decimal" class="wiz-input" value="20"></label>
+        <label>نوعها<select id="yeast-from" class="wiz-input">
+          <option value="fresh">طرية</option>
+          <option value="dry">جافة</option>
+          <option value="instant">فورية</option>
+        </select></label>
+      </div>
+      <div id="yeast-result" class="conv-result" aria-live="polite"></div>
+    </div>
+
+    <div class="more-block">
+      <h3>شربات السكر</h3>
+      <p class="hint">اكتبي السكر واختاري الثقل. الليمون في الآخر، وماء الزهر والنار طافية.</p>
+      <div class="form-row">
+        <label>السكر (غرام)<input id="syrup-sugar" type="number" min="1" step="any" inputmode="decimal" class="wiz-input" value="500"></label>
+        <label>الثقل<select id="syrup-kind" class="wiz-input">
+          <option value="light">خفيف — بسبوسة وقلب اللوز</option>
+          <option value="medium">متوسط — كنافة وقطايف</option>
+          <option value="heavy">ثقيل — زلابية وقريوش</option>
+        </select></label>
+      </div>
+      <div id="syrup-result" class="conv-result" aria-live="polite"></div>
+    </div>
+
+    <div class="more-block">
+      <h3>سعر البيع السريع</h3>
+      <p class="hint">تكلفة الدفعة وعدد الحبات ونسبة الربح. إذا كتبتي سعر الحبة، نحسبولك الربح الحقيقي.</p>
+      <div class="form-row">
+        <label>تكلفة الدفعة (دج)<input id="price-cost" type="number" min="0" step="any" inputmode="decimal" class="wiz-input" value="2000"></label>
+        <label>عدد الحبات<input id="price-pieces" type="number" min="1" step="1" inputmode="numeric" class="wiz-input" value="24"></label>
+        <label>الربح ٪<input id="price-margin" type="number" min="0" step="any" inputmode="decimal" class="wiz-input" value="40"></label>
+        <label>سعر الحبة إذا عندك فكرة (دج)<input id="price-each" type="number" min="0" step="any" inputmode="decimal" class="wiz-input" placeholder="اختياري"></label>
+      </div>
+      <div id="price-result" class="conv-result" aria-live="polite"></div>
+    </div>
+
+    <div class="more-block">
+      <h3>دفتر المطبخ</h3>
+      <p class="hint">ملاحظة تبقى على هذا الجوال: زبونة بلا قرفة، سمن خلص، ولا فكرة وصفة.</p>
+      <div class="wiz-field">
+        <input id="note-input" class="wiz-input" placeholder="اكتبي الملاحظة…" maxlength="180">
+        <button id="note-add" class="btn-primary" type="button">زيدي</button>
+      </div>
+      <div id="note-list"></div>
+    </div>
+
+    <div class="more-block">
+      <h3>تجهيز طلب</h3>
+      <p class="hint">علّمي كل خطوة قبل التسليم. القائمة تبقى حتى تصفّريها.</p>
+      <label>اسم الطلب<input id="prep-title" class="wiz-input" maxlength="80" placeholder="مثال: عرس خالة سعاد — بقلاوة"></label>
+      <ul id="prep-list" class="shopping-list"></ul>
+      <p class="hint" id="prep-left"></p>
+      <button id="prep-reset" class="btn-soft" type="button">صفّري العلامات</button>
+    </div>
+  </section>
+
   <!-- المزيد: تثبيت ونسخة احتياطية -->
   <section id="more-view" class="panel hidden">
     <h2>المزيد</h2>
     <p class="hint">كل أدوات المطبخ والشغل هنا. الوصفات تبقى في الرئيسية.</p>
     <div class="tool-grid" aria-label="أدوات التطبيق">
+      <button type="button" data-goto="protools">أدوات مطوّرة</button>
       <button type="button" data-goto="orders">طلبات الزبائن</button>
       <button type="button" data-goto="shopping">قائمة التسوق</button>
       <button type="button" data-goto="business">شغلي</button>
@@ -422,6 +499,7 @@
     <div class="more-block">
       <h3>🧭 وش كاين في كل قسم؟</h3>
       <ul class="guide-list">
+        <li><b>أدوات مطوّرة:</b> تقسيم العجين، تحويل الخميرة، شربات السكر، سعر البيع، دفتر ملاحظات، وقائمة تجهيز الطلب.</li>
         <li><b>الوصفات:</b> حلويات ومالحات بالصور والفيديو، والطريقة بالدارجة.</li>
         <li><b>وصفاتي:</b> وصفاتك أنت، زيديهم بصورتك وصوتك واحفظيهم هنا.</li>
         <li><b>شغلي:</b> مبيعاتك وزبائنك ومخزونك وفواتيرك، كلش في بلاصة وحدة.</li>
@@ -545,5 +623,3 @@
 <script src="app.js"></script>
 </body>
 </html>
-
-<!-- نشر الوصفات النادرة -->
