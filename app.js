@@ -173,7 +173,7 @@ function makeBackup(data, now) {
     notes: data.notes || {}, shopping: data.shopping || [],
     catalog: data.catalog || {}, customers: data.customers || [],
     inventory: data.inventory || [], shop: data.shop || {}, videos: data.videos || [],
-    alertSettings: data.alertSettings || {}
+    alertSettings: data.alertSettings || {}, readyProducts: data.readyProducts || []
   };
 }
 function validateBackup(obj) {
@@ -181,7 +181,7 @@ function validateBackup(obj) {
   if (obj.app !== "halawiyat-ummi") return "هذا الملف ليس من تطبيق «دار موح».";
   if (!Array.isArray(obj.family)) return "النسخة ناقصة: لا توجد قائمة وصفات العائلة.";
   for (const r of obj.family) {
-    if (!r || !r.id || !r.name || !Array.isArray(r.ingredients) || !Array.isArray(r.steps))
+    if (!r || typeof r !== "object" || !r.name)
       return "في النسخة وصفة عائلة غير مكتملة، لم يُستورد شيء.";
   }
   return null;
@@ -579,11 +579,11 @@ function upcomingSeasons(todayISO, prepDays) {
 }
 const DEFAULT_ALERT_SETTINGS = {
   orders: true, late: true, stock: true, backup: true, seasons: true,
-  browserNotify: false, reminderTime: "08:00", seasonPrepDays: 21, stockWarnFactor: 1.5
+  browserNotify: false, expiry: true, expiryWarnDays: 3, reminderTime: "08:00", seasonPrepDays: 21, stockWarnFactor: 1.5
 };
 function smartAlerts(input) {
   const o = input || {}, settings = Object.assign({}, DEFAULT_ALERT_SETTINGS, o.settings || {});
-  const orders = o.orders || [], inventory = o.inventory || [];
+  const orders = asArray(o.orders), inventory = asArray(o.inventory), readyProducts = asArray(o.readyProducts);
   const today = o.today, tomorrow = o.tomorrow, out = [];
   const open = orders.filter(x => x.status !== "تم التسليم");
   if (settings.late) {
@@ -615,6 +615,13 @@ function smartAlerts(input) {
     if (near.length) out.push({ id: "stock-near", kind: "info", tab: "business",
       title: "🧺 مخزون قارب يخلص",
       text: near.map(i => `${i.name} (${i.qty} ${i.unit})`).join("، ") + ". زيديهم لقائمة التسوق." });
+  }
+  if (settings.expiry !== false) {
+    const expiring = inventory.concat(readyProducts).map(i => ({ item: i, st: expiryStatus(i, today, settings.expiryWarnDays) }))
+      .filter(x => ["expired", "today", "soon"].includes(x.st.state));
+    if (expiring.length) out.push({ id: "expiry", kind: expiring.some(x => x.st.state === "expired") ? "urgent" : "warn", tab: "business",
+      title: "📅 صلاحية قريبة أو فاتت",
+      text: expiring.slice(0, 6).map(x => `${x.item.name} (${x.st.label})`).join("، ") });
   }
   if (settings.backup) {
     const last = o.lastBackupISO ? Date.parse(o.lastBackupISO) : NaN;
@@ -781,8 +788,81 @@ function supabaseSyncUrl(projectUrl, rowId) {
     (rowId ? "?id=eq." + encodeURIComponent(rowId) + "&select=payload,updated_at" : "?on_conflict=id");
 }
 
+// ===== تطبيع آمن للبيانات القديمة/التالفة =====
+function asArray(v){ return Array.isArray(v)?v:[]; }
+function asObject(v){ return v&&typeof v==='object'&&!Array.isArray(v)?v:{}; }
+function asText(v,d=''){ return v==null?d:String(v); }
+function asNum(v,d=0){ const n=parseFloat(v); return Number.isFinite(n)?n:d; }
+function normalizeIngredient(ing){
+  if(Array.isArray(ing)) return [asNum(ing[0],0),asText(ing[1],'غ')||'غ',asText(ing[2],'مكون')||'مكون',...(ing[3]&&typeof ing[3]==='object'?[ing[3]]:[])];
+  if(ing&&typeof ing==='object') return [asNum(ing.qty??ing.quantity,0),asText(ing.unit,'غ')||'غ',asText(ing.name,'مكون')||'مكون',...(ing.optional?[{optional:true,note:asText(ing.note,'')}]:[])];
+  return [0,'غ',asText(ing,'مكون')||'مكون'];
+}
+function normalizeRecipe(raw,index){
+  const r=asObject(raw);
+  const textList=v=>asArray(v).map(x=>asText(x)).filter(Boolean);
+  return Object.assign({},r,{
+    id:asText(r.id,'family-'+(index||0))||('family-'+(index||0)),
+    name:asText(r.name,'وصفة بلا اسم')||'وصفة بلا اسم',
+    category:['dz','world','savory','family'].includes(r.category)?r.category:(r.family?'family':'dz'),
+    time:Math.max(1,Math.round(asNum(r.time,45))||45),
+    difficulty:asText(r.difficulty,'متوسطة')||'متوسطة',
+    servings:Math.max(1,Math.round(asNum(r.servings,6))||6),
+    desc:asText(r.desc,'وصفة من وصفات العائلة.'),
+    ingredients:asArray(r.ingredients).map(normalizeIngredient),
+    steps:textList(r.steps).length?textList(r.steps):['ما زال ما تكتبتش الطريقة. عدّلي الوصفة وزيدي الخطوات.'],
+    tools:textList(r.tools),decoration:textList(r.decoration),checks:textList(r.checks),secrets:textList(r.secrets),
+    seasons:textList(r.seasons),family:!!r.family,
+    yield:r.yield&&typeof r.yield==='object'?{pieces:Math.max(1,Math.round(asNum(r.yield.pieces,r.servings||6))||6),unit:asText(r.yield.unit,'حبة'),weight:asText(r.yield.weight,'')}:undefined,
+    art:r.art&&typeof r.art==='object'?r.art:{shape:'round',bg:'#f7e3c3',main:'#d99a3d',accent:'#7a4a21'}
+  });
+}
+function normalizeRecordList(v,defaults){
+  return asArray(v).filter(x=>x&&typeof x==='object').map((x,i)=>Object.assign({},defaults||{},x,{id:asText(x.id,'item-'+i)||('item-'+i)}));
+}
+function weeklyProductionPlan(orders,startISO,days){
+  const start=Date.parse(String(startISO||'')+'T00:00:00Z');
+  const count=Math.min(14,Math.max(1,parseInt(days)||7));
+  if(Number.isNaN(start)) return [];
+  return Array.from({length:count},(_,i)=>{
+    const date=new Date(start+i*86400000).toISOString().slice(0,10);
+    const due=asArray(orders).filter(o=>o&&o.date===date&&o.status!=='تم التسليم');
+    const prepDate=new Date(start+(i-1)*86400000).toISOString().slice(0,10);
+    return {date,prepDate,orders:due,total:due.reduce((sum,o)=>sum+asNum(o.price),0),
+      tasks:due.map(o=>({customer:asText(o.customer),recipe:asText(o.recipe),qty:asText(o.qty),status:asText(o.status,'جديد')}))};
+  });
+}
+function expiryStatus(item,todayISO,warnDays){
+  const exp=asText(item&&item.expiry);
+  if(!exp) return {state:'none',daysLeft:null,label:'بلا تاريخ صلاحية'};
+  const days=daysBetweenISO(todayISO,exp);
+  if(Number.isNaN(days)) return {state:'invalid',daysLeft:null,label:'تاريخ صلاحية غير صحيح'};
+  const warn=Math.max(0,parseInt(warnDays)||3);
+  if(days<0) return {state:'expired',daysLeft:days,label:'فاتت الصلاحية من '+Math.abs(days)+' يوم'};
+  if(days===0) return {state:'today',daysLeft:0,label:'تخلص اليوم'};
+  if(days<=warn) return {state:'soon',daysLeft:days,label:'بقاو '+days+' يوم للصلاحية'};
+  return {state:'ok',daysLeft:days,label:'صالحة، بقاو '+days+' يوم'};
+}
+function marginPricing(cost,marginPct,competitorPrice,pieces){
+  const c=Math.max(0,asNum(cost)),m=Math.max(0,asNum(marginPct,40)),n=Math.max(1,parseInt(pieces)||1);
+  const round50=v=>Math.max(50,Math.round(v/50)*50);
+  const target=round50(c*(1+m/100)), competitor=asNum(competitorPrice);
+  const suggested=competitor>0?round50(Math.max(c*1.15,Math.min(target,competitor*0.98))):target;
+  return {cost:c,target,suggested,perPiece:suggested/n,profit:suggested-c,
+    marginOnPrice:suggested?Math.round((suggested-c)/suggested*100):0,
+    competitor:competitor||null,
+    note:competitor>0?(suggested<competitor?'السعر المقترح أقل شوية من المنافس مع الحفاظ على هامش فوق التكلفة.':'السعر المقترح قريب من المنافس أو أعلى؛ برّريه بالجودة والتغليف.'):'ما كانش سعر منافس، الحساب بالهامش برك.'};
+}
+function catalogQrText(shop,items,url){
+  const lines=[asText(shop&&shop.name,'دار موح')+' — قائمة الأسعار'];
+  asArray(items).forEach(i=>lines.push(asText(i.name)+(i.price?' — '+i.price+' دج':'')));
+  if(shop&&shop.phone) lines.push('للطلب: '+shop.phone);
+  if(url) lines.push(url);
+  return lines.join('\n');
+}
+
 if (typeof module !== "undefined" && module.exports) {
-  module.exports = { searchSuggestions, pushRecent, FONT_LEVELS, ingOptional, ingNote, copyIngredient, includedCostPrices, normalizeArabic, scaleQty, formatQty, parseIngredientLine, recipeMatches, convertApprox, calcCost, sortOrders, deliveredTotal, applyFilters, recipeOfDay, ordersStats, catalogText, makeBackup, validateBackup, imageSizePlan, cloneToFamily, monthlySales, topEntries, invoiceTotals, isValidPin, lowStockItems, suggestByIngredients, bigOrderPlan, productionPlan, substitutesFor, smartPrice, remindersList, SUBSTITUTES, GEMINI_MODELS, buildGeminiRequest, aiErrorMessage, parseRecipeJSON, geminiFetch, detectPlatform, extractSharedUrl, searchVideos, RECIPE_JSON_INSTRUCTION, SEASON_LABELS, SEASONAL_BOXES, boxPlan, SEASON_DATES, daysBetweenISO, upcomingSeasons, DEFAULT_ALERT_SETTINGS, smartAlerts, extractStepTimers, formatClock, kitchenConvert, ovenConvert, panArea, panScale, syncBundle, chooseSync, encryptSyncBundle, decryptSyncBundle, syncRowId, supabaseSyncUrl, isQuotaError, isDataImage, isPhotoRef, photoRefFor, familyForStorage, compactNotified, storageBytes, formatBytes };
+  module.exports = { searchSuggestions, pushRecent, FONT_LEVELS, ingOptional, ingNote, copyIngredient, includedCostPrices, normalizeArabic, scaleQty, formatQty, parseIngredientLine, recipeMatches, convertApprox, calcCost, sortOrders, deliveredTotal, applyFilters, recipeOfDay, ordersStats, catalogText, makeBackup, validateBackup, imageSizePlan, cloneToFamily, monthlySales, topEntries, invoiceTotals, isValidPin, lowStockItems, suggestByIngredients, bigOrderPlan, productionPlan, substitutesFor, smartPrice, remindersList, SUBSTITUTES, GEMINI_MODELS, buildGeminiRequest, aiErrorMessage, parseRecipeJSON, geminiFetch, detectPlatform, extractSharedUrl, searchVideos, RECIPE_JSON_INSTRUCTION, SEASON_LABELS, SEASONAL_BOXES, boxPlan, SEASON_DATES, daysBetweenISO, upcomingSeasons, DEFAULT_ALERT_SETTINGS, smartAlerts, extractStepTimers, formatClock, kitchenConvert, ovenConvert, panArea, panScale, syncBundle, chooseSync, encryptSyncBundle, decryptSyncBundle, syncRowId, supabaseSyncUrl, isQuotaError, isDataImage, isPhotoRef, photoRefFor, familyForStorage, compactNotified, storageBytes, formatBytes, asArray, asObject, normalizeIngredient, normalizeRecipe, normalizeRecordList, weeklyProductionPlan, expiryStatus, marginPricing, catalogQrText };
 }
 
 // ===== رسم SVG توضيحي لكل وصفة (بدون صور خارجية) =====
@@ -832,7 +912,7 @@ if (typeof document !== "undefined") {
     font: "halawiyat_font_level",
     recentSearches: "halawiyat_recent_searches", recentRecipes: "halawiyat_recent_recipes",
     alertSettings: "dar_mouh_alert_settings", notified: "dar_mouh_notified_alerts",
-    syncConfig: "dar_mouh_sync_config", syncMeta: "dar_mouh_sync_meta"
+    syncConfig: "dar_mouh_sync_config", syncMeta: "dar_mouh_sync_meta", readyProducts: "dar_mouh_ready_products"
   };
   // طبقة تخزين: لا كتابة عند الفتح، لا تنبيه إلا لحفظ مهم فشل فعلًا.
   // أخطاء الخلفية (بحث أخير/شوهد/إشعارات/حالة مزامنة) صامتة دائمًا،
@@ -1028,18 +1108,20 @@ if (typeof document !== "undefined") {
       ` صور وصفاتك تُحفظ في قاعدة صور أوسع (IndexedDB) حتى لا تمتلئ الذاكرة بسرعة.${estimate}`;
   }
 
-  let favorites = load(LS.fav, []);
-  let familyRecipes = load(LS.family, []);
-  let shopping = load(LS.shopping, []);
-  let orders = load(LS.orders, []);
-  let costs = load(LS.costs, {});
-  let notes = load(LS.notes, {});
-  let catalog = load(LS.catalog, {}); // {recipeId:{selected,price,note}}
-  let customers = load(LS.customers, []);
-  let inventory = load(LS.inventory, []);
-  let shop = load(LS.shop, { name: "دار موح", phone: "" });
+  let favorites = asArray(load(LS.fav, [])).map(String);
+  let familyRecipes = asArray(load(LS.family, [])).map((r,i)=>normalizeRecipe(Object.assign({},asObject(r),{family:true}),i));
+  let shopping = normalizeRecordList(load(LS.shopping, []), {name:"",qty:"",unit:"",done:false});
+  let orders = normalizeRecordList(load(LS.orders, []), {customer:"",recipe:"",qty:"",date:"",price:"",deposit:"",status:"جديد"});
+  let costs = asObject(load(LS.costs, {}));
+  let notes = asObject(load(LS.notes, {}));
+  let catalog = asObject(load(LS.catalog, {})); // {recipeId:{selected,price,note}}
+  let customers = normalizeRecordList(load(LS.customers, []), {name:"",phone:"",notes:""});
+  let inventory = normalizeRecordList(load(LS.inventory, []), {name:"",qty:"0",unit:"غ",alertAt:"0",expiry:""});
+  let readyProducts = normalizeRecordList(load(LS.readyProducts, []), {name:"",qty:"",expiry:"",price:""});
+  let shop = asObject(load(LS.shop, { name: "دار موح", phone: "" }));
+  shop = { name: asText(shop.name,"دار موح") || "دار موح", phone: asText(shop.phone,"") };
   if (!shop.name || shop.name === "حلويات أمي") shop.name = "دار موح"; // ترحيل بالذاكرة فقط، بلا كتابة عند الفتح
-  let alertSettings = Object.assign({}, DEFAULT_ALERT_SETTINGS, load(LS.alertSettings, {}));
+  let alertSettings = Object.assign({}, DEFAULT_ALERT_SETTINGS, asObject(load(LS.alertSettings, {})));
   let seasonFilter = "";
   const money = v => formatQty(Math.round(v), "دج") + " دج";
   let tab = "all", query = "";
@@ -1048,7 +1130,7 @@ if (typeof document !== "undefined") {
   let cookStep = 0, timer = { left: 0, handle: null };
 
   const $ = id => document.getElementById(id);
-  const allRecipes = () => RECIPES.concat(familyRecipes);
+  const allRecipes = () => asArray(typeof RECIPES!=='undefined'?RECIPES:[]).map((r,i)=>normalizeRecipe(r,i)).concat(familyRecipes);
   const catLabel = r => r.family ? "وصفات العائلة 👨‍👩‍👧" : (r.category === "savory" ? "مالحات جزائرية 🍕" : r.category === "dz" ? "جزائرية 🇩🇿" : "عالمية 🌍");
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   // شارة المكون الاختياري (غير الأساسي) مع توضيحه بالدارجة
@@ -1101,7 +1183,7 @@ if (typeof document !== "undefined") {
 
   // --- وصفة اليوم ---
   function currentAlerts() {
-    return smartAlerts({ orders, inventory, lastBackupISO: load(LS.lastBackup, ""),
+    return smartAlerts({ orders, inventory, readyProducts, lastBackupISO: load(LS.lastBackup, ""),
       today: new Date().toISOString().slice(0, 10),
       tomorrow: new Date(Date.now() + 86400000).toISOString().slice(0, 10),
       now: new Date(), settings: alertSettings });
@@ -1114,7 +1196,7 @@ if (typeof document !== "undefined") {
     if (badge) { badge.textContent = String(list.length); badge.classList.toggle("hidden", !list.length); }
     maybeBrowserNotify(list);
   }
-  let recentRecipes = (load(LS.recentRecipes, []) || []).slice(0, 5);
+  let recentRecipes = asArray(load(LS.recentRecipes, [])).map(String).slice(0, 5);
   function renderRecentViewed() {
     const box = $("recent-viewed");
     const list = recentRecipes.map(id => allRecipes().find(r => r.id === id)).filter(Boolean).slice(0, 5);
@@ -1189,9 +1271,9 @@ if (typeof document !== "undefined") {
     if (tab === "seasonal" && seasonFilter) list = list.filter(r => (r.seasons || []).includes(seasonFilter));
     $("grid").innerHTML = list.map(r => `
       <article class="card">
-        <div class="art">${recipeArtHTML(r)}${r.secretBadge ? `<span class="secret-badge">🤫 وصفة سرية</span>` : ""}${r.trending ? `<span class="trending-badge">🔥 رائجة</span>` : ""}${(r.seasons || []).length ? `<span class="season-badge">${r.seasons.map(x => SEASON_LABELS[x] || x).join(" · ")}</span>` : ""}</div>
+        <div class="art" data-open="${r.id}" role="button" tabindex="0" aria-label="افتحي ${esc(r.name)}">${recipeArtHTML(r)}${r.secretBadge ? `<span class="secret-badge">🤫 وصفة سرية</span>` : ""}${r.trending ? `<span class="trending-badge">🔥 رائجة</span>` : ""}${(r.seasons || []).length ? `<span class="season-badge">${r.seasons.map(x => SEASON_LABELS[x] || x).join(" · ")}</span>` : ""}</div>
         <div class="card-body">
-          <h3>${esc(r.name)}</h3>
+          <h3 data-open="${r.id}" role="button" tabindex="0">${esc(r.name)}</h3>
           <p class="desc">${esc(r.desc || "وصفة من وصفات العائلة، محفوظة بحب.")}</p>
           <div class="meta">
             <span>${catLabel(r)}</span><span>⏱ ${r.time} دقيقة</span>
@@ -1226,7 +1308,7 @@ if (typeof document !== "undefined") {
     const b = e.target.closest("[data-nav]"); if (!b) return;
     setTab(b.dataset.nav);
   });
-  let recentSearches = (load(LS.recentSearches, []) || []).slice(0, 5);
+  let recentSearches = asArray(load(LS.recentSearches, [])).map(String).slice(0, 5);
   function rememberSearch(text) {
     const v = String(text || "").trim();
     if (v.length < 2) return;
@@ -1287,6 +1369,13 @@ if (typeof document !== "undefined") {
       render();
     }
   });
+  document.addEventListener("click", e => {
+    const open = e.target.closest("[data-open]");
+    if (open && !e.target.closest("#grid,#recipe-of-day")) {
+      const r = allRecipes().find(x => x.id === open.dataset.open);
+      if (r) openDetail(r); else toast("ما لقيناش هذي الوصفة.", "warn");
+    }
+  });
   // أزرار الحالات الفارغة في اللوحات
   document.addEventListener("click", e => {
     const goto = e.target.closest("[data-goto]");
@@ -1310,6 +1399,14 @@ if (typeof document !== "undefined") {
     openDetail(allRecipes().find(r => r.id === open.dataset.open));
   });
 
+  document.addEventListener("keydown", e => {
+    if ((e.key === "Enter" || e.key === " ") && e.target.matches && e.target.matches("[data-open]")) {
+      e.preventDefault();
+      const r = allRecipes().find(x => x.id === e.target.dataset.open);
+      if (r) openDetail(r);
+    }
+    if (e.key === "Escape") ["detail","cook","addform","labelform"].forEach(id => { const el=$(id); if(el) el.classList.add("hidden"); });
+  });
   $("grid").addEventListener("click", e => {
     const open = e.target.closest("[data-open]"), fav = e.target.closest("[data-fav]"),
       del = e.target.closest("[data-del]"), edit = e.target.closest("[data-edit]");
@@ -1342,8 +1439,24 @@ if (typeof document !== "undefined") {
       return `<li class="${ingOptional(ing) ? "ing-optional" : ""}"><span>${esc(name)}${optionalBadgeHTML(ing)}</span><span class="qty">${formatQty(q, unit)} ${esc(unit)}${conv ? `<small>${conv}</small>` : ""}</span></li>`;
     }).join("");
   }
-  function openDetail(r) {
-    if (!r) return;
+  function openDetail(rawRecipe) {
+    const r = rawRecipe ? normalizeRecipe(rawRecipe, 0) : null;
+    if (!r) { toast("ما لقيناش هذي الوصفة، يمكن تحذفت. ارجعي للقائمة وجرّبي أخرى.", "warn"); return; }
+    try { openDetailUnsafe(r); }
+    catch (err) {
+      console.error("openDetail", err);
+      const box = $("detail-content");
+      if (box) box.innerHTML = `<button class="btn-soft back-btn" id="detail-error-back">⬅ رجوع للوصفات</button>
+        <div class="empty-box"><div class="empty-icon">🌸</div>
+        <h2>${esc(r.name)}</h2><p>صرا خلل صغير كي فتحنا الوصفة، بصح بياناتك ما ضاعتش. ارجعي للقائمة وافتحيها مرة أخرى، وإلا عدّليها من وصفات العائلة.</p>
+        <h3>المواد</h3><ul class="ingredients">${r.ingredients.map(i=>`<li><span>${esc(i[2])}</span><span class="qty">${esc(i[0])} ${esc(i[1])}</span></li>`).join("")}</ul>
+        <h3>الطريقة</h3><ol class="steps">${r.steps.map(x=>`<li>${esc(x)}</li>`).join("")}</ol></div>`;
+      $("detail").classList.remove("hidden"); $("detail").scrollTop = 0;
+      const back = $("detail-error-back");
+      if (back) back.addEventListener("click", () => $("detail").classList.add("hidden"));
+    }
+  }
+  function openDetailUnsafe(r) {
     current = r; currentServings = r.servings;
     recentRecipes = pushRecent(recentRecipes, r.id, 5);
     saveSoon(LS.recentRecipes, recentRecipes);
@@ -1403,6 +1516,17 @@ if (typeof document !== "undefined") {
           : `<button class="btn-soft" id="detail-copy">👨‍👩‍👧 انسخيها وعدّليها على ذوقك</button>`}
       </div>
 
+      <div class="pro-box" id="pan-scaler-box">
+        <h3>📐 تحويل مقادير بين قوالب/صواني</h3>
+        <p class="hint">اكتبي أبعاد قالب الوصفة والقالب الجديد بالسم. إلا خليتي العرض 0، الحساب دائري بالقطر.</p>
+        <div class="form-row">
+          <label>قالب الوصفة — قطر/طول<input id="detail-pan-from-a" type="number" min="1" step="any" class="wiz-input" value="22"></label>
+          <label>عرضه<input id="detail-pan-from-b" type="number" min="0" step="any" class="wiz-input" value="0"></label>
+          <label>القالب الجديد — قطر/طول<input id="detail-pan-to-a" type="number" min="1" step="any" class="wiz-input" value="26"></label>
+          <label>عرضه<input id="detail-pan-to-b" type="number" min="0" step="any" class="wiz-input" value="0"></label>
+        </div>
+        <div id="detail-pan-result" class="conv-result" aria-live="polite"></div>
+      </div>
       <div class="pro-box" id="cost-box"></div>
 
       <div class="pro-box">
@@ -1465,6 +1589,12 @@ if (typeof document !== "undefined") {
       openWizard(copy);
     });
     renderCostBox(r);
+    const drawDetailPan = () => {
+      const pan = panScale($("detail-pan-from-a").value,$("detail-pan-from-b").value,$("detail-pan-to-a").value,$("detail-pan-to-b").value);
+      $("detail-pan-result").innerHTML = pan ? `<b>اضربي المقادير في ${formatQty(pan.ratio,"مرة")}</b> باش يبقى نفس السمك.<ul class="ingredients">${r.ingredients.map(ing=>`<li><span>${esc(ing[2])}</span><span class="qty">${formatQty(asNum(ing[0])*pan.ratio*(currentServings/r.servings),ing[1])} ${esc(ing[1])}</span></li>`).join("")}</ul>` : "اكتبي أبعاد صحيحة أكبر من صفر.";
+    };
+    ["detail-pan-from-a","detail-pan-from-b","detail-pan-to-a","detail-pan-to-b"].forEach(id=>$(id).addEventListener("input",drawDetailPan));
+    drawDetailPan();
     // النجوم والملاحظة
     const myNote = notes[r.id] || { stars: 0, note: "" };
     const paintStars = () => document.querySelectorAll("#stars button").forEach(b =>
@@ -1753,7 +1883,7 @@ if (typeof document !== "undefined") {
     speechSynthesis.speak(u);
   }
   function openCook(r) {
-    const cookSteps = (r.steps || []).concat((r.decoration || []).map(d => "🎀 التزيين والتقديم: " + d));
+    r = normalizeRecipe(r,0); const cookSteps = r.steps.concat(r.decoration.map(d => "🎀 التزيين والتقديم: " + d));
     cookStep = 0; stopTimer(); timer.left = 0;
     keepScreenOn();
     $("cook-content").innerHTML = `
@@ -1764,7 +1894,7 @@ if (typeof document !== "undefined") {
       <div id="cook-step-timers" class="cook-step-timers"></div>
       <div class="cook-nav">
         <button class="btn-soft" id="cook-prev">⬅ السابق</button>
-        <button class="btn-soft" id="cook-speak">🔊 اقرئي لي الخطوة</button>
+        <button class="btn-soft" id="cook-speak">🔊 اقرئي لي الخطوة</button><button class="btn-soft" id="cook-speak-pause">⏸ وقّفي القراءة</button>
         <button class="btn-primary" id="cook-next" style="padding:12px 22px">التالي ➡</button>
       </div>
       <p class="hint">💡 الشاشة ستبقى مضيئة أثناء الطبخ إن دعم جوالك ذلك.</p>
@@ -1807,6 +1937,11 @@ if (typeof document !== "undefined") {
     $("cook-prev").addEventListener("click", () => { if (cookStep > 0) { cookStep--; show(); } });
     $("cook-speak").addEventListener("click", () =>
       speakStep(`الخطوة ${cookStep + 1} من ${cookSteps.length}. ${cookSteps[cookStep]}`));
+    $("cook-speak-pause").addEventListener("click", e => {
+      if (!("speechSynthesis" in window)) return;
+      if (speechSynthesis.paused) { speechSynthesis.resume(); e.target.textContent="⏸ وقّفي القراءة"; }
+      else if (speechSynthesis.speaking) { speechSynthesis.pause(); e.target.textContent="▶ كمّلي القراءة"; }
+    });
     $("cook-next").addEventListener("click", () => {
       if (cookStep < cookSteps.length - 1) { cookStep++; show(); }
       else { $("cook").classList.add("hidden"); stopTimer(); releaseScreen(); }
@@ -2148,6 +2283,18 @@ if (typeof document !== "undefined") {
     }).join("");
     renderCatalogPreview();
   }
+  function catalogQrData() {
+    return catalogQrText(shop, catalogItems(), location.href.split("#")[0]);
+  }
+  function renderCatalogQr() {
+    const box = $("catalog-qr"); if (!box) return;
+    const items = catalogItems();
+    if (!items.length) { box.innerHTML = `<p class="empty">اختاري حلوى واحدة على الأقل باش يتولّد QR.</p>`; return; }
+    const data = catalogQrData();
+    const src = "https://api.qrserver.com/v1/create-qr-code/?size=320x320&margin=12&data=" + encodeURIComponent(data);
+    box.innerHTML = `<img class="catalog-qr-img" src="${src}" alt="QR كتالوج ${esc(shop.name||"دار موح")}" width="220" height="220" loading="lazy">
+      <p class="hint">امسحيه بجوالك للتجربة قبل الطباعة.</p>`;
+  }
   function renderCatalogPreview() {
     const items = catalogItems();
     $("catalog-preview").innerHTML = items.length
@@ -2156,6 +2303,7 @@ if (typeof document !== "undefined") {
            <b>${i.price ? money(parseFloat(i.price)) : "—"}</b></div>`).join("")}
          ${shop.phone ? `<p class="hint">📞 للطلب: ${esc(shop.phone)}</p>` : ""}`
       : `<p class="empty">اختاري حلويات من القائمة أعلاه لتظهر هنا 🌸</p>`;
+    renderCatalogQr();
   }
   $("catalog-list").addEventListener("change", e => {
     const sel = e.target.closest("[data-cat-sel]"); if (!sel) return;
@@ -2189,6 +2337,21 @@ if (typeof document !== "undefined") {
   $("catalog-whatsapp").addEventListener("click", () => {
     if (!catalogItems().length) { toast("اختاري حلوى واحدة على الأقل أولًا.", "warn"); return; }
     window.open("https://wa.me/?text=" + encodeURIComponent(catalogFullText()), "_blank", "noopener");
+  });
+  $("catalog-qr-copy").addEventListener("click", async () => {
+    if (!catalogItems().length) { toast("اختاري حلوى واحدة على الأقل أولًا.", "warn"); return; }
+    try { await navigator.clipboard.writeText(catalogQrData()); toast("نُسخ نص QR 📋"); }
+    catch (e) { alert(catalogQrData()); }
+  });
+  $("catalog-qr-print").addEventListener("click", () => {
+    const items = catalogItems();
+    if (!items.length) { toast("اختاري حلوى واحدة على الأقل أولًا.", "warn"); return; }
+    const src = "https://api.qrserver.com/v1/create-qr-code/?size=420x420&margin=12&data=" + encodeURIComponent(catalogQrData());
+    $("print-area").innerHTML = `<h1>🍰 ${esc(shop.name || "دار موح")}</h1><p class="meta">قائمة الأسعار — امسحي QR</p>
+      <p style="text-align:center"><img src="${src}" alt="QR الكتالوج" width="300" height="300"></p>
+      <ul>${items.map(i => `<li>${esc(i.name)}${i.note ? " (" + esc(i.note) + ")" : ""} — <b>${i.price ? money(parseFloat(i.price)) : ""}</b></li>`).join("")}</ul>
+      ${shop.phone ? `<p class="meta">📞 للطلب: ${esc(shop.phone)}</p>` : ""}`;
+    window.print();
   });
   $("catalog-copy").addEventListener("click", async () => {
     if (!catalogItems().length) { toast("اختاري حلوى واحدة على الأقل أولًا.", "warn"); return; }
@@ -2248,7 +2411,7 @@ if (typeof document !== "undefined") {
   // --- النسخة الاحتياطية ---
   $("backup-export").addEventListener("click", async () => {
     await hydrateFamilyPhotos();
-    const data = makeBackup({ family: familyRecipes, favorites, orders, costs, notes, shopping, catalog, customers, inventory, shop, videos, alertSettings }, new Date());
+    const data = makeBackup({ family: familyRecipes, favorites, orders, costs, notes, shopping, catalog, customers, inventory, readyProducts, shop, videos, alertSettings }, new Date());
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
@@ -2268,16 +2431,22 @@ if (typeof document !== "undefined") {
       const problem = validateBackup(obj);
       if (problem) { alert(problem); return; }
       if (!confirm(`استيراد النسخة؟\nفيها ${obj.family.length} وصفة عائلة و${(obj.orders || []).length} طلب.\nستحل محل البيانات الحالية على هذا الجوال.`)) return;
-      familyRecipes = obj.family; favorites = obj.favorites || [];
-      orders = obj.orders || []; costs = obj.costs || {};
-      notes = obj.notes || {}; shopping = obj.shopping || []; catalog = obj.catalog || {};
-      customers = obj.customers || []; inventory = obj.inventory || []; videos = obj.videos || [];
-      if (obj.shop) shop = obj.shop;
+      familyRecipes = asArray(obj.family).map((r,i)=>normalizeRecipe(Object.assign({},asObject(r),{family:true}),i));
+      favorites = asArray(obj.favorites).map(String);
+      orders = normalizeRecordList(obj.orders,{customer:"",recipe:"",qty:"",date:"",price:"",deposit:"",status:"جديد"});
+      costs = asObject(obj.costs); notes = asObject(obj.notes);
+      shopping = normalizeRecordList(obj.shopping,{name:"",qty:"",unit:"",done:false});
+      catalog = asObject(obj.catalog);
+      customers = normalizeRecordList(obj.customers,{name:"",phone:"",notes:""});
+      inventory = normalizeRecordList(obj.inventory,{name:"",qty:"0",unit:"غ",alertAt:"0",expiry:""});
+      readyProducts = normalizeRecordList(obj.readyProducts,{name:"",qty:"",expiry:"",price:""});
+      videos = asArray(obj.videos);
+      if (obj.shop) shop = {name:asText(asObject(obj.shop).name,"دار موح")||"دار موح",phone:asText(asObject(obj.shop).phone,"")};
       if (obj.alertSettings) alertSettings = Object.assign({}, DEFAULT_ALERT_SETTINGS, obj.alertSettings);
       const familyOk = await saveFamily(familyRecipes);
       save(LS.fav, favorites); save(LS.orders, orders);
       save(LS.costs, costs); save(LS.notes, notes); save(LS.shopping, shopping); save(LS.catalog, catalog);
-      save(LS.customers, customers); save(LS.inventory, inventory); save(LS.shop, shop); save(LS.videos, videos);
+      save(LS.customers, customers); save(LS.inventory, inventory); save(LS.readyProducts, readyProducts); save(LS.shop, shop); save(LS.videos, videos);
       save(LS.alertSettings, alertSettings);
       $("backup-status").textContent = familyOk
         ? "استُوردت النسخة بنجاح ✔"
@@ -2326,7 +2495,14 @@ if (typeof document !== "undefined") {
     $("install-hint").textContent = "التطبيق مثبّت على جوالك ✔ يعمل حتى دون إنترنت.";
   });
   if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
-    navigator.serviceWorker.register("sw.js").catch(() => { /* دون إنترنت اختياري */ });
+    let swReloaded = false;
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      if (swReloaded || sessionStorage.getItem("dar-mouh-sw-reloaded")) return;
+      swReloaded = true; sessionStorage.setItem("dar-mouh-sw-reloaded","1");
+      location.reload();
+    });
+    navigator.serviceWorker.register("sw.js", { updateViaCache: "none" })
+      .then(reg => reg.update()).catch(() => { /* دون إنترنت اختياري */ });
   }
 
   // ===== قسم «شغلي» — لوحة أعمالها التجارية =====
@@ -2347,6 +2523,8 @@ if (typeof document !== "undefined") {
     const box = $("biz-content");
     if (bizView === "dashboard") box.innerHTML = bizDashboardHTML();
     else if (bizView === "production") { box.innerHTML = bizProductionHTML(); bindProduction(); }
+    else if (bizView === "planner") { box.innerHTML = bizPlannerHTML(); bindPlanner(); }
+    else if (bizView === "pricing") { box.innerHTML = bizPricingHTML(); bindPricing(); }
     else if (bizView === "customers") { box.innerHTML = bizCustomersHTML(); bindCustomers(); }
     else if (bizView === "inventory") { box.innerHTML = bizInventoryHTML(); bindInventory(); }
     else if (bizView === "reports") box.innerHTML = bizReportsHTML();
@@ -2396,6 +2574,87 @@ if (typeof document !== "undefined") {
         <button class="btn-soft" data-biz-goto="inventory">🧺 المخزون</button>
         <button class="btn-soft" data-biz-goto="reports">📊 التقارير</button>
       </div>`;
+  }
+  // --- مخطط إنتاج أسبوعي ---
+  function bizPlannerHTML() {
+    const plan = weeklyProductionPlan(orders, todayISO(), 7);
+    const dayName = iso => new Date(iso+"T12:00:00").toLocaleDateString("ar-DZ",{weekday:"long"});
+    return `<h3>🗓️ مخطط إنتاج الأسبوع</h3>
+      <p class="hint">من طلباتك غير المسلّمة: وش تحضّري كل يوم، ووش تجهّزيه من الليلة اللي قبلها.</p>
+      <div class="panel-actions"><button class="btn-primary" id="planner-shopping">🛒 مكونات طلبات الأسبوع للتسوق</button>
+      <button class="btn-soft" id="planner-print">🖨 طباعة المخطط</button></div>
+      ${plan.map(d=>`<div class="order-card planner-day">
+        <div class="info"><b>${dayName(d.date)} — ${esc(d.date)}</b>
+        ${d.orders.length?`<br>${d.tasks.map(t=>`🧁 ${esc(t.recipe)}${t.qty?" ("+esc(t.qty)+")":""} — ${esc(t.customer)} · ${esc(t.status)}`).join("<br>")}
+        <br><span class="hint">ليلة ${esc(d.prepDate)}: جهّزي المكونات والحشوات والعلب، وراجعي الصلاحية والمخزون.</span>
+        <br><span class="hint">قيمة طلبات اليوم: ${money(d.total)}</span>`
+        :`<br><span class="hint">ما كانش طلبات تسليم هذا اليوم 🌸 استغليه للتحضير أو تجربة وصفة.</span>`}</div>
+      </div>`).join("")}`;
+  }
+  function bindPlanner() {
+    const shopBtn=$("planner-shopping"), printBtn=$("planner-print");
+    if (shopBtn) shopBtn.addEventListener("click",()=>{
+      const plan=weeklyProductionPlan(orders,todayISO(),7);
+      const names=new Set(plan.flatMap(d=>d.orders.map(o=>o.recipe)));
+      let added=0;
+      names.forEach(name=>{
+        const r=allRecipes().find(x=>x.name===name); if(!r) return;
+        r.ingredients.filter(i=>!ingOptional(i)).forEach(ing=>{
+          shopping.push({id:"shop-"+Date.now()+"-"+Math.random().toString(36).slice(2,7),
+            name:ing[2],qty:formatQty(ing[0],ing[1]),unit:ing[1],from:"مخطط الأسبوع — "+r.name,done:false,optional:false});
+          added++;
+        });
+      });
+      save(LS.shopping,shopping);
+      toast(added?`تزيدت ${added} مكونات لقائمة التسوق 🛒`:"ما كانش طلبات هذا الأسبوع باش نزيدو مكوناتها.",added?"success":"warn");
+    });
+    if (printBtn) printBtn.addEventListener("click",()=>{
+      const plan=weeklyProductionPlan(orders,todayISO(),7);
+      $("print-area").innerHTML=`<h1>🗓️ مخطط إنتاج الأسبوع — ${esc(shop.name||"دار موح")}</h1>`+
+        plan.map(d=>`<h2>${esc(d.date)}</h2>${d.orders.length?`<ul>${d.tasks.map(t=>`<li>${esc(t.recipe)} ${esc(t.qty)} — ${esc(t.customer)} (${esc(t.status)})</li>`).join("")}</ul><p>التحضير من ليلة ${esc(d.prepDate)}</p>`:"<p>لا طلبات.</p>"}`).join("");
+      window.print();
+    });
+  }
+  // --- هامش ربح وسعر سوق ---
+  function bizPricingHTML() {
+    const opts=allRecipes().map(r=>`<option value="${r.id}">${esc(r.name)}</option>`).join("");
+    return `<h3>💹 حاسبة هامش الربح وسعر السوق</h3>
+      <p class="hint">اكتبي تكلفة الدفعة كاملة، الهامش اللي تبغيه، وسعر المنافس إن تعرفيه. نقترحو سعرًا يحفظ ربحك وما يبعدش على السوق.</p>
+      <div class="form-row">
+        <label>الوصفة<select id="pricing-recipe" class="wiz-input">${opts}</select></label>
+        <label>تكلفة الدفعة (دج)<input id="pricing-cost" type="number" min="0" step="any" class="wiz-input"></label>
+        <label>هامش الربح على التكلفة %<input id="pricing-margin" type="number" min="0" step="any" class="wiz-input" value="50"></label>
+        <label>سعر المنافس لنفس الدفعة (دج)<input id="pricing-competitor" type="number" min="0" step="any" class="wiz-input"></label>
+        <label>عدد الحبات<input id="pricing-pieces" type="number" min="1" class="wiz-input" value="20"></label>
+      </div>
+      <div id="pricing-result" class="conv-result" aria-live="polite"></div>
+      <div class="panel-actions"><button class="btn-primary" id="pricing-apply">✅ اعتمدي السعر المقترح في الكتالوج</button></div>`;
+  }
+  function bindPricing() {
+    const draw=()=>{
+      const r=allRecipes().find(x=>x.id===$("pricing-recipe").value);
+      const res=marginPricing($("pricing-cost").value,$("pricing-margin").value,$("pricing-competitor").value,$("pricing-pieces").value);
+      $("pricing-result").innerHTML=res.cost?`<div class="sales-summary">
+        <div class="box">سعر الهامش المستهدف<b>${money(res.target)}</b></div>
+        <div class="box">السعر المقترح<b>${money(res.suggested)}</b><small>${money(res.perPiece)} للحبة</small></div>
+        <div class="box">الربح في الدفعة<b>${money(res.profit)}</b><small>هامش ${res.marginOnPrice}% من سعر البيع</small></div></div>
+        <p>${esc(res.note)}</p>`:"اكتبي تكلفة الدفعة أولًا. إلا حسبتيها في صفحة الوصفة، اختاري الوصفة وتتعبّى وحدها.";
+      return {r,res};
+    };
+    const fill=()=>{
+      const r=allRecipes().find(x=>x.id===$("pricing-recipe").value); const c=r&&costs[r.id];
+      if(c){ const calc=calcCost(includedCostPrices(r,c),c.extra,c.margin,c.pieces);
+        if(calc.batch>0) $("pricing-cost").value=Math.round(calc.batch);
+        $("pricing-margin").value=c.margin??50; $("pricing-pieces").value=c.pieces||((r.yield&&r.yield.pieces)||r.servings); }
+      draw();
+    };
+    ["pricing-cost","pricing-margin","pricing-competitor","pricing-pieces"].forEach(id=>$(id).addEventListener("input",draw));
+    $("pricing-recipe").addEventListener("change",fill); fill();
+    $("pricing-apply").addEventListener("click",()=>{
+      const {r,res}=draw(); if(!r||!res.cost){toast("اكتبي التكلفة أولًا 💹","warn");return;}
+      catalog[r.id]=Object.assign({},catalog[r.id],{selected:true,price:String(Math.round(res.suggested))});
+      save(LS.catalog,catalog); toast(`اعتمدنا ${money(res.suggested)} ل${r.name} في الكتالوج ✅`);
+    });
   }
   // --- الزبائن ---
   function customerOrders(c) {
@@ -2467,20 +2726,39 @@ if (typeof document !== "undefined") {
           <label>الكمية<input name="qty" type="number" min="0" step="any" inputmode="decimal" value="1000"></label>
           <label>الوحدة<select name="unit">${UNITS.map(u => `<option>${u}</option>`).join("")}</select></label>
           <label>نبّهيني إذا نقص عن<input name="alertAt" type="number" min="0" step="any" inputmode="decimal" value="200"></label>
+          <label>تاريخ الصلاحية<input name="expiry" type="date"></label>
         </div>
         <button type="submit" class="btn-primary big">حفظ في المخزون 💾</button>
       </form>
       ${inventory.length ? inventory.map(i => {
         const isLow = (parseFloat(i.qty) || 0) <= (parseFloat(i.alertAt) || 0);
-        return `<div class="order-card ${isLow ? "low-stock" : ""}">
+        const exp = expiryStatus(i, todayISO(), alertSettings.expiryWarnDays);
+        return `<div class="order-card ${isLow || exp.state==="expired" ? "low-stock" : ""}">
           <div class="info"><b>${isLow ? "⚠️ " : "🧺 "}${esc(i.name)}</b> — ${esc(i.qty)} ${esc(i.unit)}
-            <span class="hint">(تنبيه عند ${esc(i.alertAt)} ${esc(i.unit)})</span></div>
+            <span class="hint">(تنبيه عند ${esc(i.alertAt)} ${esc(i.unit)})</span>
+            ${i.expiry?`<br><span class="expiry-badge ${exp.state}">📅 ${esc(exp.label)} (${esc(i.expiry)})</span>`:""}</div>
+          <label class="inv-expiry">الصلاحية<input type="date" data-inv-expiry="${i.id}" value="${esc(i.expiry||"")}"></label>
           <input type="number" min="0" step="any" inputmode="decimal" class="inv-qty"
             data-inv-qty="${i.id}" value="${esc(i.qty)}" aria-label="كمية ${esc(i.name)}">
           <button class="icon-btn" data-inv-del="${i.id}" aria-label="حذف">🗑</button>
         </div>`;
       }).join("") : `<p class="empty">المخزون فارغ 🧺 أضيفي مكوناتك لتنبيهك قبل أن تخلص.</p>`}
-      <p class="hint">من صفحة أي طلب يمكنك خصم مكونات الوصفة من المخزون بضغطة واحدة.</p>`;
+      <p class="hint">من صفحة أي طلب يمكنك خصم مكونات الوصفة من المخزون بضغطة واحدة.</p>
+      <form id="ready-form" class="order-form">
+        <h3>🧁 منتجات جاهزة وصلاحيتها</h3>
+        <div class="form-row">
+          <label>المنتج *<input name="name" required></label>
+          <label>الكمية<input name="qty"></label>
+          <label>يُستهلك قبل<input name="expiry" type="date"></label>
+          <label>السعر (دج)<input name="price" type="number" min="0" step="any"></label>
+        </div>
+        <button type="submit" class="btn-primary big">حفظ المنتج الجاهز 💾</button>
+      </form>
+      ${readyProducts.length?readyProducts.map(i=>{const exp=expiryStatus(i,todayISO(),alertSettings.expiryWarnDays);
+        return `<div class="order-card ${exp.state==="expired"?"low-stock":""}"><div class="info"><b>🧁 ${esc(i.name)}</b>${i.qty?" — "+esc(i.qty):""}${i.price?" · "+money(parseFloat(i.price)):""}
+        ${i.expiry?`<br><span class="expiry-badge ${exp.state}">📅 ${esc(exp.label)} (${esc(i.expiry)})</span>`:""}</div>
+        <button class="icon-btn" data-ready-del="${i.id}" aria-label="حذف المنتج">🗑</button></div>`;}).join("")
+        :`<p class="empty">ما كانش منتجات جاهزة مسجلة 🧁 سجّليها باش ننبهوك قبل ما تخلص صلاحيتها.</p>`}`;
   }
   function bindInventory() {
     const form = $("inventory-form");
@@ -2488,13 +2766,33 @@ if (typeof document !== "undefined") {
       e.preventDefault();
       const f = new FormData(e.target);
       inventory.push({ id: "inv-" + Date.now(), name: String(f.get("name")).trim(),
-        qty: String(f.get("qty") || "0"), unit: String(f.get("unit")), alertAt: String(f.get("alertAt") || "0") });
+        qty: String(f.get("qty") || "0"), unit: String(f.get("unit")), alertAt: String(f.get("alertAt") || "0"),
+        expiry: String(f.get("expiry") || "") });
       save(LS.inventory, inventory); renderBusiness();
     });
     document.querySelectorAll("[data-inv-qty]").forEach(inp =>
       inp.addEventListener("change", () => {
         const it = inventory.find(x => x.id === inp.dataset.invQty);
         if (it) { it.qty = inp.value; save(LS.inventory, inventory); renderBusiness(); }
+      }));
+    document.querySelectorAll("[data-inv-expiry]").forEach(inp =>
+      inp.addEventListener("change", () => {
+        const it = inventory.find(x => x.id === inp.dataset.invExpiry);
+        if (it) { it.expiry = inp.value; save(LS.inventory, inventory); renderBusiness(); renderReminders(); }
+      }));
+    const readyForm = $("ready-form");
+    if (readyForm) readyForm.addEventListener("submit", e => {
+      e.preventDefault(); const f = new FormData(e.target);
+      readyProducts.push({ id: "ready-" + Date.now(), name: String(f.get("name")).trim(),
+        qty: String(f.get("qty") || "").trim(), expiry: String(f.get("expiry") || ""),
+        price: String(f.get("price") || "") });
+      save(LS.readyProducts, readyProducts); renderBusiness(); renderReminders();
+      toast("حُفظ المنتج الجاهز 🧁");
+    });
+    document.querySelectorAll("[data-ready-del]").forEach(b =>
+      b.addEventListener("click", () => {
+        readyProducts = readyProducts.filter(x => x.id !== b.dataset.readyDel);
+        save(LS.readyProducts, readyProducts); renderBusiness(); renderReminders();
       }));
     document.querySelectorAll("[data-inv-del]").forEach(b =>
       b.addEventListener("click", () => {
@@ -2661,7 +2959,7 @@ if (typeof document !== "undefined") {
     "ماء زهر", "قرفة", "سمسم", "خميرة", "نشا", "فانيليا", "ليمون", "جوز هند", "بسكويت",
     "طماطم", "بصل", "فلفل", "زيتون", "جبن مبشور", "جبن مثلثات", "دجاج", "تونة",
     "لحم مفروم", "هريسة", "مارغرين", "ثوم", "معدنوس"];
-  let pantryHave = load(LS.pantry, []);
+  let pantryHave = asArray(load(LS.pantry, [])).map(String);
   function renderPantry() {
     $("pantry-chips").innerHTML = PANTRY_COMMON.map(name => `
       <button class="pantry-chip ${pantryHave.includes(name) ? "on" : ""}" data-pantry="${esc(name)}">
@@ -3155,7 +3453,7 @@ if (typeof document !== "undefined") {
   });
 
   const ALERT_ICONS = { late: "⏰", "due-today": "📦", "due-tomorrow": "📅",
-    "stock-low": "⚠️", "stock-near": "🧺", backup: "💾" };
+    "stock-low": "⚠️", "stock-near": "🧺", expiry: "📅", backup: "💾" };
   function alertIcon(a) {
     return ALERT_ICONS[a.id] || (String(a.id).startsWith("season-") ? "🌙" : "🔔");
   }
@@ -3176,6 +3474,7 @@ if (typeof document !== "undefined") {
       check("orders", "📦 طلبات اليوم وغدًا") +
       check("late", "⏰ الطلبات المتأخرة") +
       check("stock", "🧺 المخزون الناقص والقارب يخلص") +
+      check("expiry", "📅 صلاحية المخزون والمنتجات الجاهزة") +
       check("backup", "💾 النسخة الاحتياطية القديمة") +
       check("seasons", "🌙 تجهيز رمضان والعيد") +
       `<div class="alert-setting"><label><input type="checkbox" data-alert-setting="browserNotify"
@@ -3411,27 +3710,33 @@ create policy "dar mouh sync update" on public.dar_mouh_sync
   let syncTimer = null, syncBusy = false;
   function collectSyncData() {
     return { family: familyRecipes, favorites, orders, costs, notes, shopping, catalog,
-      customers, inventory, shop, videos, alertSettings, pantry: pantryHave,
+      customers, inventory, readyProducts, shop, videos, alertSettings, pantry: pantryHave,
       production: load(LS.production, {}) };
   }
   async function applySyncData(data) {
     syncApplying = true;
     try {
-      familyRecipes = data.family || []; favorites = data.favorites || [];
-      orders = data.orders || []; costs = data.costs || {}; notes = data.notes || {};
-      shopping = data.shopping || []; catalog = data.catalog || {};
-      customers = data.customers || []; inventory = data.inventory || [];
-      if (data.shop) shop = data.shop;
-      videos = data.videos || [];
+      data = asObject(data);
+      familyRecipes = asArray(data.family).map((r,i)=>normalizeRecipe(Object.assign({},asObject(r),{family:true}),i));
+      favorites = asArray(data.favorites).map(String);
+      orders = normalizeRecordList(data.orders,{customer:"",recipe:"",qty:"",date:"",price:"",deposit:"",status:"جديد"});
+      costs = asObject(data.costs); notes = asObject(data.notes);
+      shopping = normalizeRecordList(data.shopping,{name:"",qty:"",unit:"",done:false});
+      catalog = asObject(data.catalog);
+      customers = normalizeRecordList(data.customers,{name:"",phone:"",notes:""});
+      inventory = normalizeRecordList(data.inventory,{name:"",qty:"0",unit:"غ",alertAt:"0",expiry:""});
+      readyProducts = normalizeRecordList(data.readyProducts,{name:"",qty:"",expiry:"",price:""});
+      if (data.shop) shop = {name:asText(asObject(data.shop).name,"دار موح")||"دار موح",phone:asText(asObject(data.shop).phone,"")};
+      videos = asArray(data.videos);
       if (data.alertSettings)
         alertSettings = Object.assign({}, DEFAULT_ALERT_SETTINGS, data.alertSettings);
-      pantryHave = data.pantry || [];
+      pantryHave = asArray(data.pantry).map(String);
       const bg = { important: false };
       await saveFamily(familyRecipes, bg);
       save(LS.fav, favorites, bg); save(LS.orders, orders, bg);
       save(LS.costs, costs, bg); save(LS.notes, notes, bg); save(LS.shopping, shopping, bg);
       save(LS.catalog, catalog, bg); save(LS.customers, customers, bg);
-      save(LS.inventory, inventory, bg); save(LS.shop, shop, bg); save(LS.videos, videos, bg);
+      save(LS.inventory, inventory, bg); save(LS.readyProducts, readyProducts, bg); save(LS.shop, shop, bg); save(LS.videos, videos, bg);
       save(LS.alertSettings, alertSettings, bg); save(LS.pantry, pantryHave, bg);
       save(LS.production, data.production || {}, bg);
     } finally { syncApplying = false; }

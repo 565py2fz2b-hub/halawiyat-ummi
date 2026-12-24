@@ -1,11 +1,11 @@
 // خدمة العمل دون إنترنت — دار موح
-const CACHE = "halawiyat-ummi-v9";
+const CACHE = "halawiyat-ummi-v10";
 const ASSETS = [
   "./",
   "index.html",
-  "styles.css",
-  "app.js",
-  "recipes.js",
+  "styles.css?v=10",
+  "app.js?v=10",
+  "recipes.js?v=10",
   "manifest.webmanifest",
   "icons/icon-192.png",
   "icons/icon-512.png",

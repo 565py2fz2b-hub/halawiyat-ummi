@@ -31,7 +31,7 @@
 .card-body{order:1;flex:1 1 auto}
 .card .art img{width:100%;height:100%;object-fit:cover;display:block}
 </style>
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=10">
 </head>
 <body>
 
@@ -40,7 +40,7 @@
     <span class="brand-icon">🧁</span>
     <div>
       <h1>دار موح</h1>
-      <p>مطبخ الدار، على كيفك</p>
+      <p>حلويات ومالحات جزائرية وعالمية</p>
     </div>
   </div>
   <div class="topbar-actions">
@@ -54,13 +54,21 @@
 <main>
   <section id="hero" class="hero">
     <div id="recipe-of-day" class="recipe-of-day"></div>
+    <button id="add-recipe-btn" class="btn-primary hero-add">➕ أضيفي وصفة</button>
+    <p class="hero-hint">أضيفي وصفاتك الخاصة: صوّريها، اكتبيها أو امليها بصوتك، واحفظيها هنا.</p>
     <div id="reminders" class="reminders"></div>
     <div id="recent-viewed" class="recent-viewed hidden"></div>
     <div class="shortcuts" aria-label="اختصارات سريعة">
-      <button id="add-recipe-btn" type="button"><span>＋</span>وصفة جديدة</button>
-      <button data-shortcut="shopping" type="button"><span>🛒</span>التسوق</button>
-      <button data-shortcut="kitchen" type="button"><span>⏱</span>المؤقت</button>
-      <button data-shortcut="pantry" type="button"><span>🧺</span>عندي مكونات</button>
+      <button data-shortcut="orders"><span>📦</span>طلب جديد</button>
+      <button data-shortcut="wizard"><span>➕</span>وصفتي</button>
+      <button data-shortcut="bigorder"><span>🎂</span>طلب كبير/عرس</button>
+      <button data-shortcut="pantry"><span>🧺</span>عندي مكونات</button>
+      <button data-shortcut="shopping"><span>🛒</span>قائمة التسوق</button>
+      <button data-shortcut="business"><span>💼</span>شغلي</button>
+      <button data-shortcut="ai"><span>🤖</span>مساعد ذكي</button>
+      <button data-shortcut="videos"><span>🎬</span>احفظي فيديو</button>
+      <button data-shortcut="seasonal"><span>🌙</span>موسمية وبوكسات</button>
+      <button data-shortcut="kitchen"><span>⏱️</span>كرونو ومؤقتات</button>
     </div>
   </section>
 
@@ -72,8 +80,6 @@
     <div id="search-suggestions" class="search-suggestions hidden" role="listbox" aria-label="اقتراحات البحث"></div>
   </div>
 
-  <details class="fold filters-fold" id="filters-fold">
-    <summary>صفّي الوصفات</summary>
   <div class="filters" id="filters" aria-label="فلاتر الوصفات">
     <select id="filter-time" aria-label="حسب الوقت">
       <option value="">⏱ كل الأوقات</option>
@@ -99,15 +105,27 @@
       <option value="servings-desc">الأكثر أشخاصًا</option>
     </select>
   </div>
-  </details>
 
   <nav class="tabs" id="tabs" aria-label="أقسام الوصفات">
-    <button data-tab="all" class="tab active" type="button">الكل</button>
-    <button data-tab="dz" class="tab" type="button">جزائرية</button>
-    <button data-tab="world" class="tab" type="button">عالمية</button>
-    <button data-tab="savory" class="tab" type="button">مالحات</button>
-    <button data-tab="seasonal" class="tab" type="button">موسمية</button>
-    <button data-tab="fav" class="tab" type="button">المفضلة</button>
+    <button data-tab="all" class="tab active">الكل</button>
+    <button data-tab="dz" class="tab">🇩🇿 جزائرية</button>
+    <button data-tab="world" class="tab">🌍 عالمية</button>
+    <button data-tab="savory" class="tab">🍕 مالحات</button>
+    <button data-tab="seasonal" class="tab">🌙 موسمية</button>
+    <button data-tab="kitchen" class="tab">⏱️ أدوات الطبخ</button>
+    <button data-tab="alerts" class="tab">🔔 التنبيهات</button>
+    <button data-tab="fav" class="tab">❤️ المفضلة</button>
+    <button data-tab="family" class="tab">👨‍👩‍👧 وصفات العائلة</button>
+    <button data-tab="shopping" class="tab">🛒 قائمة التسوق</button>
+    <button data-tab="orders" class="tab">📦 طلبات الزبائن</button>
+    <button data-tab="secrets" class="tab">🤫 أسرار الشيف</button>
+    <button data-tab="business" class="tab">💼 شغلي</button>
+    <button data-tab="catalog" class="tab">🧾 كتالوج الأسعار</button>
+    <button data-tab="pantry" class="tab">🧺 عندي مكونات</button>
+    <button data-tab="bigorder" class="tab">🎂 طلب كبير</button>
+    <button data-tab="videos" class="tab">🎬 مكتبة فيديوهاتي</button>
+    <button data-tab="ai" class="tab">🤖 مساعد الشيف الذكي</button>
+    <button data-tab="more" class="tab">⚙️ المزيد</button>
   </nav>
 
 
@@ -150,7 +168,6 @@
   <!-- أدوات الطبخ: كرونو ومؤقتات ومحولات -->
   <section id="kitchen-view" class="panel hidden">
     <h2>⏱️ أدوات الطبخ والكرونو</h2>
-    <p class="hint"><button type="button" class="btn-soft" data-goto="protools">أدوات مطوّرة: تقسيم العجين، الخميرة، الشربات وسعر البيع</button></p>
     <div class="kitchen-grid">
       <div class="more-block chrono-box">
         <h3>⏱️ كرونومتر — chronomètre</h3>
@@ -275,6 +292,8 @@
     <nav class="tabs biz-tabs" id="biz-nav" aria-label="أقسام الشغل">
       <button data-biz="dashboard" class="tab active">🏠 لوحة التحكم</button>
       <button data-biz="production" class="tab">👩‍🍳 خطة إنتاج اليوم</button>
+      <button data-biz="planner" class="tab">🗓️ مخطط الأسبوع</button>
+      <button data-biz="pricing" class="tab">💹 هامش وسعر السوق</button>
       <button data-biz="customers" class="tab">👩 الزبائن</button>
       <button data-biz="inventory" class="tab">🧺 المخزون</button>
       <button data-biz="reports" class="tab">📊 التقارير</button>
@@ -294,6 +313,15 @@
       <button id="catalog-copy" class="btn-soft">📋 نسخ النص</button>
     </div>
     <div id="catalog-preview" class="catalog-preview"></div>
+    <div class="more-block" id="catalog-qr-box">
+      <h3>🔳 QR الكتالوج</h3>
+      <p class="hint">QR فيه اسم المحل والأسعار المختارة ورقم الطلب. اطبعيه والصقيه على العلبة أو في المحل، والزبونة تمسحه بجوالها. توليد الصورة يحتاج إنترنت أول مرة.</p>
+      <div id="catalog-qr" class="catalog-qr"></div>
+      <div class="panel-actions">
+        <button id="catalog-qr-print" class="btn-primary">🖨 طباعة QR مع الكتالوج</button>
+        <button id="catalog-qr-copy" class="btn-soft">📋 نسخ نص QR</button>
+      </div>
+    </div>
   </section>
 
   <!-- عندي مكونات -->
@@ -402,122 +430,12 @@
     </div>
   </section>
 
-  <!-- جودة الطبخ -->
-  <section id="quality-view" class="panel hidden">
-    <h2>جودة الطبخ</h2>
-    <p class="hint">كل قانون فيه معيار ورقمه، واختبار نجاح. إذا نجح الاختبار الدفعة تخرج قد المعيار. إذا فشل، وقفي وصلحي قبل ما تكملي. نفس البطاقة كاينة داخل كل وصفة وفي وضع الطبخ.</p>
-    <div id="quality-list" class="secrets-grid"></div>
-  </section>
-
-  <!-- معجونات -->
-  <section id="pastes-view" class="panel hidden">
-    <h2>معجونات بجودة أعلى</h2>
-    <p class="hint">كل معجون عنده طريقة، ومن داخل الوصفة تلقاي الحلويات اللي تستعملو. اضغطي ويفتح.</p>
-    <div id="pastes-list" class="secrets-grid"></div>
-  </section>
-
-  <!-- أدوات مطوّرة -->
-  <section id="protools-view" class="panel hidden">
-    <h2>أدوات مطوّرة</h2>
-    <p class="hint">حسابات المطبخ والمحل. النتيجة تطلع كي تكتبي، وما تحتاجي إنترنت.</p>
-
-    <div class="more-block">
-      <h3>قاسمة العجين</h3>
-      <p class="hint">وزن العجينة كاملة وعدد الحبات، ونقسمهم قد قد.</p>
-      <div class="form-row">
-        <label>وزن العجينة (غرام)<input id="dough-total" type="number" min="1" step="any" inputmode="decimal" class="wiz-input" value="1000"></label>
-        <label>عدد الحبات<input id="dough-pieces" type="number" min="1" step="1" inputmode="numeric" class="wiz-input" value="20"></label>
-      </div>
-      <div id="dough-result" class="conv-result" aria-live="polite"></div>
-    </div>
-
-    <div class="more-block">
-      <h3>محوّل الخميرة</h3>
-      <p class="hint">خميرة طرية، جافة، ولا فورية. نفس القوة، والكمية تتبدل.</p>
-      <div class="form-row">
-        <label>الكمية (غرام)<input id="yeast-qty" type="number" min="0.1" step="any" inputmode="decimal" class="wiz-input" value="20"></label>
-        <label>نوعها<select id="yeast-from" class="wiz-input">
-          <option value="fresh">طرية</option>
-          <option value="dry">جافة</option>
-          <option value="instant">فورية</option>
-        </select></label>
-      </div>
-      <div id="yeast-result" class="conv-result" aria-live="polite"></div>
-    </div>
-
-    <div class="more-block">
-      <h3>شربات السكر</h3>
-      <p class="hint">اكتبي السكر واختاري الثقل. الليمون في الآخر، وماء الزهر والنار طافية.</p>
-      <div class="form-row">
-        <label>السكر (غرام)<input id="syrup-sugar" type="number" min="1" step="any" inputmode="decimal" class="wiz-input" value="500"></label>
-        <label>الثقل<select id="syrup-kind" class="wiz-input">
-          <option value="light">خفيف — بسبوسة وقلب اللوز</option>
-          <option value="medium">متوسط — كنافة وقطايف</option>
-          <option value="heavy">ثقيل — زلابية وقريوش</option>
-        </select></label>
-      </div>
-      <div id="syrup-result" class="conv-result" aria-live="polite"></div>
-    </div>
-
-    <div class="more-block">
-      <h3>سعر البيع السريع</h3>
-      <p class="hint">تكلفة الدفعة وعدد الحبات ونسبة الربح. إذا كتبتي سعر الحبة، نحسبولك الربح الحقيقي.</p>
-      <div class="form-row">
-        <label>تكلفة الدفعة (دج)<input id="price-cost" type="number" min="0" step="any" inputmode="decimal" class="wiz-input" value="2000"></label>
-        <label>عدد الحبات<input id="price-pieces" type="number" min="1" step="1" inputmode="numeric" class="wiz-input" value="24"></label>
-        <label>الربح ٪<input id="price-margin" type="number" min="0" step="any" inputmode="decimal" class="wiz-input" value="40"></label>
-        <label>سعر الحبة إذا عندك فكرة (دج)<input id="price-each" type="number" min="0" step="any" inputmode="decimal" class="wiz-input" placeholder="اختياري"></label>
-      </div>
-      <div id="price-result" class="conv-result" aria-live="polite"></div>
-    </div>
-
-    <div class="more-block">
-      <h3>دفتر المطبخ</h3>
-      <p class="hint">ملاحظة تبقى على هذا الجوال: زبونة بلا قرفة، سمن خلص، ولا فكرة وصفة.</p>
-      <div class="wiz-field">
-        <input id="note-input" class="wiz-input" placeholder="اكتبي الملاحظة…" maxlength="180">
-        <button id="note-add" class="btn-primary" type="button">زيدي</button>
-      </div>
-      <div id="note-list"></div>
-    </div>
-
-    <div class="more-block">
-      <h3>تجهيز طلب</h3>
-      <p class="hint">علّمي كل خطوة قبل التسليم. القائمة تبقى حتى تصفّريها.</p>
-      <label>اسم الطلب<input id="prep-title" class="wiz-input" maxlength="80" placeholder="مثال: عرس خالة سعاد — بقلاوة"></label>
-      <ul id="prep-list" class="shopping-list"></ul>
-      <p class="hint" id="prep-left"></p>
-      <button id="prep-reset" class="btn-soft" type="button">صفّري العلامات</button>
-    </div>
-  </section>
-
   <!-- المزيد: تثبيت ونسخة احتياطية -->
   <section id="more-view" class="panel hidden">
-    <h2>المزيد</h2>
-    <p class="hint">كل أدوات المطبخ والشغل هنا. الوصفات تبقى في الرئيسية.</p>
-    <div class="tool-grid" aria-label="أدوات التطبيق">
-      <button type="button" data-goto="quality">جودة الطبخ</button>
-      <button type="button" data-goto="pastes">معجونات</button>
-      <button type="button" data-goto="protools">أدوات مطوّرة</button>
-      <button type="button" data-goto="orders">طلبات الزبائن</button>
-      <button type="button" data-goto="shopping">قائمة التسوق</button>
-      <button type="button" data-goto="business">شغلي</button>
-      <button type="button" data-goto="catalog">كتالوج الأسعار</button>
-      <button type="button" data-goto="bigorder">طلب عرس</button>
-      <button type="button" data-goto="pantry">عندي مكونات</button>
-      <button type="button" data-goto="kitchen">مؤقت وكرونو</button>
-      <button type="button" data-goto="secrets">أسرار الشيف</button>
-      <button type="button" data-goto="videos">فيديوهاتي</button>
-      <button type="button" data-goto="ai">مساعد الشيف</button>
-      <button type="button" data-goto="alerts">التنبيهات</button>
-      <button type="button" data-goto="family">وصفاتي</button>
-    </div>
+    <h2>⚙️ المزيد</h2>
     <div class="more-block">
       <h3>🧭 وش كاين في كل قسم؟</h3>
       <ul class="guide-list">
-        <li><b>جودة الطبخ:</b> معيار واختبار لكل نوع: قلي، شربات، سميد، ديول، فور، خميرة وكريمة.</li>
-        <li><b>معجونات:</b> غرس التمر ومعجون اللوز والفستق، بطريقة مربوطة بالوصفة اللي تستعملهم.</li>
-        <li><b>أدوات مطوّرة:</b> تقسيم العجين، تحويل الخميرة، شربات السكر، سعر البيع، دفتر ملاحظات، وقائمة تجهيز الطلب.</li>
         <li><b>الوصفات:</b> حلويات ومالحات بالصور والفيديو، والطريقة بالدارجة.</li>
         <li><b>وصفاتي:</b> وصفاتك أنت، زيديهم بصورتك وصوتك واحفظيهم هنا.</li>
         <li><b>شغلي:</b> مبيعاتك وزبائنك ومخزونك وفواتيرك، كلش في بلاصة وحدة.</li>
@@ -577,11 +495,11 @@
 </main>
 
 <nav class="bottom-nav" id="bottom-nav" aria-label="التنقل السريع">
-  <button type="button" data-nav="all"><span>⌂</span>الوصفات</button>
-  <button type="button" data-nav="family"><span>✎</span>وصفاتي</button>
-  <button type="button" data-nav="orders"><span>▢</span>الطلبات</button>
-  <button type="button" data-nav="business"><span>◈</span>شغلي</button>
-  <button type="button" data-nav="more"><span>⋯</span>المزيد</button>
+  <button data-nav="all"><span>🏠</span>الرئيسية</button>
+  <button data-nav="dz"><span>🧁</span>الوصفات</button>
+  <button data-nav="family"><span>👨‍👩‍👧</span>وصفاتي</button>
+  <button data-nav="business"><span>💼</span>شغلي</button>
+  <button data-nav="more"><span>⚙️</span>المزيد</button>
 </nav>
 
 <div id="print-area" class="print-only"></div>
@@ -637,7 +555,7 @@
 
 <footer>دار موح 🧁</footer>
 
-<script src="recipes.js"></script>
-<script src="app.js"></script>
+<script src="recipes.js?v=10"></script>
+<script src="app.js?v=10"></script>
 </body>
 </html>
