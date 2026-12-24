@@ -193,6 +193,41 @@ function imageSizePlan(w, h, maxDim) {
   const scale = Math.min(1, m / Math.max(w, h));
   return { width: Math.max(1, Math.round(w * scale)), height: Math.max(1, Math.round(h * scale)) };
 }
+// ===== تخزين اقتصادي وآمن =====
+function isQuotaError(e) {
+  return !!e && (e.name === "QuotaExceededError" || e.name === "NS_ERROR_DOM_QUOTA_REACHED" ||
+    e.code === 22 || e.code === 1014 || /quota|storage.*full|امتلأت/i.test(String(e.message || "")));
+}
+function isDataImage(v) { return typeof v === "string" && /^data:image\//i.test(v); }
+function photoRefFor(recipeId) { return "idb:" + String(recipeId || ""); }
+function isPhotoRef(v) { return typeof v === "string" && v.startsWith("idb:"); }
+// نسخة التخزين المحلي من وصفات العائلة: الصور base64 تخرج إلى IndexedDB ويبقى مرجع صغير
+function familyForStorage(recipes) {
+  const photos = [];
+  const stored = (recipes || []).map(r => {
+    if (!r || !isDataImage(r.image)) return r;
+    const id = String(r.id || ("family-" + photos.length));
+    photos.push({ id, dataUrl: r.image });
+    return Object.assign({}, r, { image: photoRefFor(id) });
+  });
+  return { recipes: stored, photos };
+}
+function compactNotified(notified, todayKey, max) {
+  const entries = Object.entries(notified || {})
+    .filter(([k]) => !todayKey || k.startsWith(todayKey))
+    .slice(-(max || 30));
+  return Object.fromEntries(entries);
+}
+function storageBytes(entries) {
+  return (entries || []).reduce((sum, [k, v]) =>
+    sum + String(k || "").length * 2 + String(v || "").length * 2, 0);
+}
+function formatBytes(bytes) {
+  const n = Math.max(0, Number(bytes) || 0);
+  if (n < 1024) return n + " بايت";
+  if (n < 1024 * 1024) return (n / 1024).toFixed(n < 10240 ? 1 : 0) + " كيلوبايت";
+  return (n / 1024 / 1024).toFixed(2) + " ميغابايت";
+}
 // تحويل وصفة جاهزة إلى نسخة عائلة قابلة للتعديل
 function cloneToFamily(recipe, newId) {
   return {
@@ -746,7 +781,7 @@ function supabaseSyncUrl(projectUrl, rowId) {
 }
 
 if (typeof module !== "undefined" && module.exports) {
-  module.exports = { searchSuggestions, pushRecent, FONT_LEVELS, ingOptional, ingNote, copyIngredient, includedCostPrices, normalizeArabic, scaleQty, formatQty, parseIngredientLine, recipeMatches, convertApprox, calcCost, sortOrders, deliveredTotal, applyFilters, recipeOfDay, ordersStats, catalogText, makeBackup, validateBackup, imageSizePlan, cloneToFamily, monthlySales, topEntries, invoiceTotals, isValidPin, lowStockItems, suggestByIngredients, bigOrderPlan, productionPlan, substitutesFor, smartPrice, remindersList, SUBSTITUTES, GEMINI_MODELS, buildGeminiRequest, aiErrorMessage, parseRecipeJSON, geminiFetch, detectPlatform, extractSharedUrl, searchVideos, RECIPE_JSON_INSTRUCTION, SEASON_LABELS, SEASONAL_BOXES, boxPlan, SEASON_DATES, daysBetweenISO, upcomingSeasons, DEFAULT_ALERT_SETTINGS, smartAlerts, extractStepTimers, formatClock, kitchenConvert, ovenConvert, panArea, panScale, syncBundle, chooseSync, encryptSyncBundle, decryptSyncBundle, syncRowId, supabaseSyncUrl };
+  module.exports = { searchSuggestions, pushRecent, FONT_LEVELS, ingOptional, ingNote, copyIngredient, includedCostPrices, normalizeArabic, scaleQty, formatQty, parseIngredientLine, recipeMatches, convertApprox, calcCost, sortOrders, deliveredTotal, applyFilters, recipeOfDay, ordersStats, catalogText, makeBackup, validateBackup, imageSizePlan, cloneToFamily, monthlySales, topEntries, invoiceTotals, isValidPin, lowStockItems, suggestByIngredients, bigOrderPlan, productionPlan, substitutesFor, smartPrice, remindersList, SUBSTITUTES, GEMINI_MODELS, buildGeminiRequest, aiErrorMessage, parseRecipeJSON, geminiFetch, detectPlatform, extractSharedUrl, searchVideos, RECIPE_JSON_INSTRUCTION, SEASON_LABELS, SEASONAL_BOXES, boxPlan, SEASON_DATES, daysBetweenISO, upcomingSeasons, DEFAULT_ALERT_SETTINGS, smartAlerts, extractStepTimers, formatClock, kitchenConvert, ovenConvert, panArea, panScale, syncBundle, chooseSync, encryptSyncBundle, decryptSyncBundle, syncRowId, supabaseSyncUrl, isQuotaError, isDataImage, isPhotoRef, photoRefFor, familyForStorage, compactNotified, storageBytes, formatBytes };
 }
 
 // ===== رسم SVG توضيحي لكل وصفة (بدون صور خارجية) =====
@@ -778,7 +813,7 @@ function artSVG(recipe) {
 
 // صورة حقيقية إن وجدت، وإلا رسم SVG احتياطي
 function recipeArtHTML(r) {
-  if (r.image) return `<img class="recipe-photo" src="${r.image}" alt="${r.name}" loading="lazy" decoding="async" data-art-fallback="${r.id}">`;
+  if (r.image && !isPhotoRef(r.image)) return `<img class="recipe-photo" src="${r.image}" alt="${r.name}" loading="lazy" decoding="async" data-art-fallback="${r.id}">`;
   return artSVG(r);
 }
 
@@ -798,21 +833,199 @@ if (typeof document !== "undefined") {
     alertSettings: "dar_mouh_alert_settings", notified: "dar_mouh_notified_alerts",
     syncConfig: "dar_mouh_sync_config", syncMeta: "dar_mouh_sync_meta"
   };
-  const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch { return d; } };
+  // طبقة تخزين: لا كتابة عند الفتح، لا تنبيه إلا لحفظ مهم فشل فعلًا.
+  // أخطاء الخلفية (بحث أخير/شوهد/إشعارات/حالة مزامنة) صامتة دائمًا،
+  // لأن بعض المتصفحات داخل التطبيقات تمنع localStorage أصلًا فترمي خطأ
+  // ليس امتلاءً؛ عرض ذلك كـ«امتلأت الذاكرة» عند الفتح كان الخلل.
+  const BACKGROUND_KEYS = new Set([LS.recentSearches, LS.recentRecipes, LS.notified,
+    LS.syncMeta, LS.lastBackup, LS.theme, LS.font, LS.production,
+    "halawiyat_gemini_model"]);
+  const NONESSENTIAL_KEYS = [LS.recentSearches, LS.recentRecipes, LS.notified, LS.production];
+  const storageCache = new Map();
+  const storageLog = [];
+  let lastStorageToastAt = 0;
   let syncApplying = false;
-  const save = (k, v) => {
-    try {
-      localStorage.setItem(k, JSON.stringify(v));
-      const noSync = [LS.syncConfig, LS.syncMeta, LS.pin, LS.theme, LS.font,
-        LS.recentSearches, LS.recentRecipes, LS.notified];
-      if (!syncApplying && !noSync.includes(k) && typeof markSyncDirty === "function") markSyncDirty();
-      return true;
+  function rawGet(k) {
+    if (storageCache.has(k)) return storageCache.get(k);
+    let v = null;
+    try { v = localStorage.getItem(k); } catch (e) { storageLog.push({ k, op: "get", error: String(e && e.name || e) }); }
+    storageCache.set(k, v);
+    return v;
+  }
+  const load = (k, d) => {
+    try { const raw = rawGet(k); const v = raw == null ? null : JSON.parse(raw); return v ?? d; }
+    catch { return d; }
+  };
+  function removeStored(k) {
+    storageCache.set(k, null);
+    try { localStorage.removeItem(k); return true; }
+    catch (e) { storageLog.push({ k, op: "remove", error: String(e && e.name || e) }); return false; }
+  }
+  function compactForKey(k, v) {
+    if ((k === LS.recentSearches || k === LS.recentRecipes) && Array.isArray(v)) return v.slice(0, 5);
+    if (k === LS.notified && v && typeof v === "object")
+      return compactNotified(v, new Date().toISOString().slice(0, 10), 30);
+    if (k === LS.production && v && typeof v === "object") {
+      const cutoff = new Date(Date.now() - 14 * 86400000).toISOString().slice(0, 10);
+      return Object.fromEntries(Object.entries(v).filter(([, d]) => String(d) >= cutoff));
     }
+    return v;
+  }
+  function pruneNonEssential(exceptKey) {
+    let freed = 0;
+    NONESSENTIAL_KEYS.forEach(k => {
+      if (k === exceptKey) return;
+      const raw = rawGet(k);
+      if (raw) { freed += raw.length; removeStored(k); }
+    });
+    return freed;
+  }
+  function storageToast(quota) {
+    const now = Date.now();
+    if (now - lastStorageToastAt < 30000) return;
+    lastStorageToastAt = now;
+    const msg = quota
+      ? "ما قدرناش نحفظو هذي المرة: ذاكرة المتصفح عامرة. نزّلي نسخة احتياطية من «المزيد» ثم احذفي ما لا تحتاجينه."
+      : "ما قدرناش نحفظو هذي المرة: المتصفح منع الحفظ. جرّبي فتح التطبيق في سفاري/كروم مباشرة، أو نزّلي نسخة احتياطية من «المزيد».";
+    try { toast(msg, "error"); } catch (e) { console.warn(msg); }
+  }
+  const save = (k, v, opts) => {
+    opts = opts || {};
+    const important = opts.important !== undefined ? !!opts.important : !BACKGROUND_KEYS.has(k);
+    let serialized;
+    try { serialized = JSON.stringify(compactForKey(k, v)); }
     catch (e) {
-      alert("امتلأت ذاكرة الجوال المخصصة للتطبيق 😔\nاحذفي بعض الوصفات المصورة القديمة أو نزّلي نسخة احتياطية ثم احذفي ما لا تحتاجينه.");
+      storageLog.push({ k, op: "serialize", error: String(e && e.name || e) });
+      if (important) storageToast(false);
       return false;
     }
+    if (rawGet(k) === serialized) return true; // لا تغير فعلي = لا كتابة
+    const attempt = () => { localStorage.setItem(k, serialized); storageCache.set(k, serialized); };
+    try { attempt(); }
+    catch (e) {
+      storageLog.push({ k, op: "set", error: String(e && e.name || e) });
+      let recovered = false;
+      if (isQuotaError(e)) {
+        pruneNonEssential(k);
+        try { attempt(); recovered = true; }
+        catch (e2) { storageLog.push({ k, op: "retry", error: String(e2 && e2.name || e2) }); }
+      }
+      if (!recovered) {
+        if (important) storageToast(isQuotaError(e));
+        return false;
+      }
+    }
+    const noSync = [LS.syncConfig, LS.syncMeta, LS.pin, LS.theme, LS.font,
+      LS.recentSearches, LS.recentRecipes, LS.notified, LS.lastBackup, LS.production];
+    if (!syncApplying && !noSync.includes(k) && typeof markSyncDirty === "function") markSyncDirty();
+    return true;
   };
+  // كتابات خلفية ممهّلة: تجمع التكرار ولا تكتب إلا عند تغير فعلي (داخل save)
+  const pendingSaves = new Map();
+  function saveSoon(k, v, opts) {
+    const old = pendingSaves.get(k);
+    if (old) clearTimeout(old.timer);
+    const saveOpts = opts || { important: false };
+    pendingSaves.set(k, { v, opts: saveOpts, timer: setTimeout(() => {
+      pendingSaves.delete(k); save(k, v, saveOpts);
+    }, 600) });
+  }
+  function flushPendingSaves() {
+    pendingSaves.forEach(({ v, opts, timer }, k) => { clearTimeout(timer); save(k, v, opts); });
+    pendingSaves.clear();
+  }
+  window.addEventListener("pagehide", flushPendingSaves);
+  document.addEventListener("visibilitychange", () => { if (document.hidden) flushPendingSaves(); });
+
+  // صور وصفات العائلة في IndexedDB (أوسع بكثير من localStorage)
+  let photoDbPromise = null, photoDbUnavailable = false;
+  function openPhotoDb() {
+    if (photoDbUnavailable || !window.indexedDB) return Promise.resolve(null);
+    if (!photoDbPromise) {
+      photoDbPromise = new Promise(resolve => {
+        let req;
+        try { req = indexedDB.open("dar-mouh", 1); }
+        catch (e) { photoDbUnavailable = true; resolve(null); return; }
+        req.onupgradeneeded = () => {
+          if (!req.result.objectStoreNames.contains("photos"))
+            req.result.createObjectStore("photos");
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => { photoDbUnavailable = true; resolve(null); };
+        req.onblocked = () => resolve(null);
+      });
+    }
+    return photoDbPromise;
+  }
+  async function idbPhoto(op, id, value) {
+    const db = await openPhotoDb();
+    if (!db) return op === "get" ? null : false;
+    return new Promise(resolve => {
+      try {
+        const tx = db.transaction("photos", op === "get" ? "readonly" : "readwrite");
+        const store = tx.objectStore("photos");
+        const req = op === "get" ? store.get(id) : op === "put" ? store.put(value, id) : store.delete(id);
+        req.onsuccess = () => resolve(op === "get" ? (req.result || null) : true);
+        req.onerror = () => resolve(op === "get" ? null : false);
+        tx.onerror = () => resolve(op === "get" ? null : false);
+      } catch (e) { resolve(op === "get" ? null : false); }
+    });
+  }
+  // حفظ وصفات العائلة: الصورة تذهب إلى IndexedDB أولًا، ولا يُكتب المرجع
+  // في localStorage إلا بعد نجاحها؛ إن تعذّر IndexedDB تبقى الصورة المضغوطة
+  // في localStorage كبديل رجوع آمن.
+  async function saveFamily(recipes, opts) {
+    opts = opts || {};
+    const prepared = familyForStorage(recipes);
+    if (!prepared.photos.length) return save(LS.family, prepared.recipes, opts);
+    let allStored = true;
+    for (const photo of prepared.photos) {
+      if (!(await idbPhoto("put", photo.id, photo.dataUrl))) { allStored = false; break; }
+    }
+    if (!allStored) return save(LS.family, recipes, opts);
+    return save(LS.family, prepared.recipes, opts);
+  }
+  async function hydrateFamilyPhotos() {
+    let changed = false;
+    for (const r of familyRecipes) {
+      if (r && isPhotoRef(r.image)) {
+        const dataUrl = await idbPhoto("get", r.image.slice(4));
+        if (dataUrl) { r.image = dataUrl; changed = true; }
+      }
+    }
+    // ترحيل آمن لصور قديمة base64 ما زالت في localStorage
+    if (familyRecipes.some(r => r && isDataImage(r.image))) {
+      await saveFamily(familyRecipes, { important: false });
+    }
+    if (changed && typeof render === "function") render();
+    return changed;
+  }
+  function localStorageUsage() {
+    const entries = [];
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k) entries.push([k, localStorage.getItem(k) || ""]);
+      }
+    } catch (e) { /* متصفح يمنع الوصول */ }
+    return { bytes: storageBytes(entries), keys: entries.length };
+  }
+  async function renderStorageUsage() {
+    const box = document.getElementById("storage-usage");
+    if (!box) return;
+    const local = localStorageUsage();
+    let estimate = "";
+    try {
+      if (navigator.storage && navigator.storage.estimate) {
+        const est = await navigator.storage.estimate();
+        if (est && est.usage != null)
+          estimate = ` مجموع ما يستعمله التطبيق على الجهاز (مع الصور والكاش): نحو ${formatBytes(est.usage)}` +
+            (est.quota ? ` من أصل ${formatBytes(est.quota)} متاحة للمتصفح.` : ".");
+      }
+    } catch (e) { /* اختياري */ }
+    box.textContent = `بياناتك النصية في ذاكرة المتصفح: نحو ${formatBytes(local.bytes)} (${local.keys} مفتاحًا).` +
+      ` صور وصفاتك تُحفظ في قاعدة صور أوسع (IndexedDB) حتى لا تمتلئ الذاكرة بسرعة.${estimate}`;
+  }
 
   let favorites = load(LS.fav, []);
   let familyRecipes = load(LS.family, []);
@@ -824,7 +1037,7 @@ if (typeof document !== "undefined") {
   let customers = load(LS.customers, []);
   let inventory = load(LS.inventory, []);
   let shop = load(LS.shop, { name: "دار موح", phone: "" });
-  if (!shop.name || shop.name === "دار موح") { shop.name = "دار موح"; save(LS.shop, shop); }
+  if (!shop.name || shop.name === "حلويات أمي") shop.name = "دار موح"; // ترحيل بالذاكرة فقط، بلا كتابة عند الفتح
   let alertSettings = Object.assign({}, DEFAULT_ALERT_SETTINGS, load(LS.alertSettings, {}));
   let seasonFilter = "";
   const money = v => formatQty(Math.round(v), "دج") + " دج";
@@ -847,7 +1060,7 @@ if (typeof document !== "undefined") {
   const buzz = () => { try { if (navigator.vibrate) navigator.vibrate(15); } catch (e) {} };
   let toastTimer = null;
   function toast(msg, kind) {
-    const box = $("toast"); if (!box) { alert(msg); return; }
+    const box = $("toast"); if (!box) { console.warn(msg); return; }
     box.textContent = msg;
     box.className = "toast show" + (kind ? " " + kind : "");
     if (!kind || kind === "success") buzz();
@@ -900,15 +1113,15 @@ if (typeof document !== "undefined") {
     if (badge) { badge.textContent = String(list.length); badge.classList.toggle("hidden", !list.length); }
     maybeBrowserNotify(list);
   }
-  let recentRecipes = load(LS.recentRecipes, []);
+  let recentRecipes = (load(LS.recentRecipes, []) || []).slice(0, 5);
   function renderRecentViewed() {
     const box = $("recent-viewed");
-    const list = recentRecipes.map(id => allRecipes().find(r => r.id === id)).filter(Boolean).slice(0, 8);
+    const list = recentRecipes.map(id => allRecipes().find(r => r.id === id)).filter(Boolean).slice(0, 5);
     if (!list.length) { box.classList.add("hidden"); box.innerHTML = ""; return; }
     box.innerHTML = `<h3 class="recent-title">👀 شفتيهم مؤخرًا</h3>
       <div class="recent-row">${list.map(r => `
         <button class="recent-chip" data-recent-open="${r.id}">
-          ${r.image ? `<img src="${r.image}" alt="" loading="lazy" decoding="async">` : `<span class="recent-emoji">🧁</span>`}
+          ${r.image && !isPhotoRef(r.image) ? `<img src="${r.image}" alt="" loading="lazy" decoding="async">` : `<span class="recent-emoji">🧁</span>`}
           <span>${esc(r.name)}</span>
         </button>`).join("")}</div>`;
     box.classList.remove("hidden");
@@ -967,7 +1180,7 @@ if (typeof document !== "undefined") {
     if (tab === "bigorder") { renderBigOrder(); $("empty").classList.add("hidden"); return; }
     if (tab === "ai") { renderAI(); $("empty").classList.add("hidden"); return; }
     if (tab === "videos") { renderVideos(); $("empty").classList.add("hidden"); return; }
-    if (tab === "more") { renderSyncUI(); $("empty").classList.add("hidden"); return; }
+    if (tab === "more") { renderSyncUI(); renderStorageUsage(); $("empty").classList.add("hidden"); return; }
     if (tab === "kitchen") { $("empty").classList.add("hidden"); return; }
     if (tab === "alerts") { renderAlertsCenter(); $("empty").classList.add("hidden"); return; }
     if (tab === "seasonal") renderSeasonalBoxes();
@@ -1012,12 +1225,12 @@ if (typeof document !== "undefined") {
     const b = e.target.closest("[data-nav]"); if (!b) return;
     setTab(b.dataset.nav);
   });
-  let recentSearches = load(LS.recentSearches, []);
+  let recentSearches = (load(LS.recentSearches, []) || []).slice(0, 5);
   function rememberSearch(text) {
     const v = String(text || "").trim();
     if (v.length < 2) return;
-    recentSearches = pushRecent(recentSearches, v, 8);
-    save(LS.recentSearches, recentSearches);
+    recentSearches = pushRecent(recentSearches, v, 5);
+    saveSoon(LS.recentSearches, recentSearches);
   }
   function renderSuggestions() {
     const box = $("search-suggestions");
@@ -1050,7 +1263,7 @@ if (typeof document !== "undefined") {
   });
   $("search-suggestions").addEventListener("click", e => {
     if (e.target.closest("[data-clear-recent]")) {
-      recentSearches = []; save(LS.recentSearches, recentSearches); hideSuggestions(); return;
+      recentSearches = []; removeStored(LS.recentSearches); hideSuggestions(); return;
     }
     const b = e.target.closest("[data-suggest]"); if (!b) return;
     query = b.dataset.suggest; $("search").value = query;
@@ -1108,7 +1321,9 @@ if (typeof document !== "undefined") {
       if (r && confirm(`حذف وصفة «${r.name}» نهائيًا؟`)) {
         familyRecipes = familyRecipes.filter(x => x.id !== r.id);
         favorites = favorites.filter(f => f !== r.id);
-        save(LS.family, familyRecipes); save(LS.fav, favorites); render();
+        saveFamily(familyRecipes); save(LS.fav, favorites);
+        idbPhoto("delete", r.id);
+        render();
       }
     } else if (edit) {
       openWizard(familyRecipes.find(x => x.id === edit.dataset.edit));
@@ -1129,8 +1344,8 @@ if (typeof document !== "undefined") {
   function openDetail(r) {
     if (!r) return;
     current = r; currentServings = r.servings;
-    recentRecipes = pushRecent(recentRecipes, r.id, 8);
-    save(LS.recentRecipes, recentRecipes);
+    recentRecipes = pushRecent(recentRecipes, r.id, 5);
+    saveSoon(LS.recentRecipes, recentRecipes);
     $("detail-content").innerHTML = `
       <button class="btn-soft back-btn" id="detail-back">⬅ رجوع للوصفات</button>
       <div class="detail-art">${recipeArtHTML(r)}${r.secretBadge ? `<span class="secret-badge">🤫 وصفة سرية</span>` : ""}${r.trending ? `<span class="trending-badge">🔥 رائجة</span>` : ""}</div>
@@ -1237,11 +1452,11 @@ if (typeof document !== "undefined") {
     $("detail-label").addEventListener("click", () => openLabel(r));
     const editBtn = $("detail-edit"), copyBtn = $("detail-copy");
     if (editBtn) editBtn.addEventListener("click", () => { $("detail").classList.add("hidden"); openWizard(r); });
-    if (copyBtn) copyBtn.addEventListener("click", () => {
+    if (copyBtn) copyBtn.addEventListener("click", async () => {
       const copy = cloneToFamily(r, "family-" + Date.now());
       copy.name = r.name + " (نسختي)";
       familyRecipes.push(copy);
-      if (!save(LS.family, familyRecipes)) { familyRecipes.pop(); return; }
+      if (!(await saveFamily(familyRecipes))) { familyRecipes.pop(); return; }
       $("detail").classList.add("hidden");
       toast(`نُسخت «${r.name}» إلى وصفات العائلة 🌸 عدّليها الآن على ذوقك.`);
       openWizard(copy);
@@ -1303,13 +1518,14 @@ if (typeof document !== "undefined") {
       <div class="cost-row"><span>هامش الربح ٪</span>
         <input type="number" min="0" step="any" id="cost-margin" value="${c.margin ?? 40}"></div>
       <div class="cost-results" id="cost-results"></div>`;
-    const update = () => {
+    const update = (persist) => {
       const prices = {};
       document.querySelectorAll("[data-cost-ing]").forEach(i => { if (i.value !== "") prices[i.dataset.costIng] = parseFloat(i.value) || 0; });
       const excludedOptional = {};
       document.querySelectorAll("[data-cost-opt]").forEach(i => { if (!i.checked) excludedOptional[i.dataset.costOpt] = true; });
       const saved = { prices, excludedOptional, extra: $("cost-extra").value, margin: $("cost-margin").value, pieces: $("cost-pieces").value };
-      costs[r.id] = saved; save(LS.costs, costs);
+      // العرض الأول لا يكتب شيئًا؛ الحفظ فقط عند إدخال فعلي من المستخدمة
+      if (persist) { costs[r.id] = saved; saveSoon(LS.costs, costs, { important: true }); }
       const res = calcCost(includedCostPrices(r, saved), saved.extra, saved.margin, saved.pieces);
       $("cost-results").innerHTML = `
         <div class="box">تكلفة الدفعة<b>${money(res.batch)}</b></div>
@@ -1329,9 +1545,9 @@ if (typeof document !== "undefined") {
           </div>`;
       }
     };
-    $("cost-box").addEventListener("input", update);
-    $("cost-box").addEventListener("change", update);
-    update();
+    $("cost-box").addEventListener("input", () => update(true));
+    $("cost-box").addEventListener("change", () => update(true));
+    update(false);
   }
 
   // --- طباعة ومشاركة ---
@@ -1458,7 +1674,8 @@ if (typeof document !== "undefined") {
       deposit: String(f.get("deposit") || ""),
       status: String(f.get("status"))
     });
-    save(LS.orders, orders); e.target.reset(); renderOrders();
+    if (!save(LS.orders, orders)) { orders.pop(); renderOrders(); return; }
+    e.target.reset(); renderOrders();
     toast("سُجّل الطلب 📦");
   });
   $("orders-list").addEventListener("change", e => {
@@ -1856,19 +2073,22 @@ if (typeof document !== "undefined") {
     const img = new Image();
     img.onload = () => {
       try {
-        const plan = imageSizePlan(img.naturalWidth, img.naturalHeight, 800);
+        const plan = imageSizePlan(img.naturalWidth, img.naturalHeight, 640);
         const canvas = document.createElement("canvas");
         canvas.width = plan.width; canvas.height = plan.height;
         canvas.getContext("2d").drawImage(img, 0, 0, plan.width, plan.height);
-        let dataUrl = canvas.toDataURL("image/jpeg", 0.72);
-        if (dataUrl.length > 350000) dataUrl = canvas.toDataURL("image/jpeg", 0.5);
+        let dataUrl = canvas.toDataURL("image/jpeg", 0.68);
+        for (const q of [0.55, 0.42, 0.32]) {
+          if (dataUrl.length <= 180000) break;
+          dataUrl = canvas.toDataURL("image/jpeg", q);
+        }
         URL.revokeObjectURL(url); done(dataUrl);
       } catch (e) { URL.revokeObjectURL(url); done(null); }
     };
     img.onerror = () => { URL.revokeObjectURL(url); done(null); };
     img.src = url;
   }
-  function saveWizard() {
+  async function saveWizard() {
     wizCollect();
     const d = wiz.draft;
     const recipe = {
@@ -1887,7 +2107,7 @@ if (typeof document !== "undefined") {
     const idx = familyRecipes.findIndex(r => r.id === recipe.id);
     const backup = familyRecipes.slice();
     if (idx >= 0) familyRecipes[idx] = recipe; else familyRecipes.push(recipe);
-    if (!save(LS.family, familyRecipes)) { familyRecipes = backup; return; }
+    if (!(await saveFamily(familyRecipes))) { familyRecipes = backup; return; }
     $("addform").classList.add("hidden");
     setTab("family");
     toast(`تم حفظ «${recipe.name}» في وصفات العائلة 🌸`);
@@ -1942,7 +2162,7 @@ if (typeof document !== "undefined") {
     if (p) catalog[p.dataset.catPrice] = Object.assign({}, catalog[p.dataset.catPrice], { price: p.value });
     else if (n) catalog[n.dataset.catNote] = Object.assign({}, catalog[n.dataset.catNote], { note: n.value });
     else return;
-    save(LS.catalog, catalog); renderCatalogPreview();
+    saveSoon(LS.catalog, catalog, { important: true }); renderCatalogPreview();
   });
   function catalogFullText() {
     let text = catalogText(catalogItems()).replace("دار موح", shop.name || "دار موح");
@@ -2011,8 +2231,17 @@ if (typeof document !== "undefined") {
     </div>`;
   }
 
+  const storageCleanBtn = $("storage-clean");
+  if (storageCleanBtn) storageCleanBtn.addEventListener("click", () => {
+    pruneNonEssential(null);
+    recentSearches = []; recentRecipes = [];
+    renderStorageUsage();
+    toast("تنظّفت البيانات غير الأساسية 🧹 وصفاتك وطلباتك ما تمسّوش.");
+  });
+
   // --- النسخة الاحتياطية ---
-  $("backup-export").addEventListener("click", () => {
+  $("backup-export").addEventListener("click", async () => {
+    await hydrateFamilyPhotos();
     const data = makeBackup({ family: familyRecipes, favorites, orders, costs, notes, shopping, catalog, customers, inventory, shop, videos, alertSettings }, new Date());
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
     const a = document.createElement("a");
@@ -2026,7 +2255,7 @@ if (typeof document !== "undefined") {
   $("backup-import").addEventListener("change", e => {
     const file = e.target.files && e.target.files[0]; if (!file) return;
     const reader = new FileReader();
-    reader.onload = () => {
+    reader.onload = async () => {
       let obj;
       try { obj = JSON.parse(String(reader.result)); }
       catch (err) { alert("تعذّر قراءة الملف، تأكدي أنه ملف النسخة الاحتياطية."); return; }
@@ -2039,11 +2268,14 @@ if (typeof document !== "undefined") {
       customers = obj.customers || []; inventory = obj.inventory || []; videos = obj.videos || [];
       if (obj.shop) shop = obj.shop;
       if (obj.alertSettings) alertSettings = Object.assign({}, DEFAULT_ALERT_SETTINGS, obj.alertSettings);
-      save(LS.family, familyRecipes); save(LS.fav, favorites); save(LS.orders, orders);
+      const familyOk = await saveFamily(familyRecipes);
+      save(LS.fav, favorites); save(LS.orders, orders);
       save(LS.costs, costs); save(LS.notes, notes); save(LS.shopping, shopping); save(LS.catalog, catalog);
       save(LS.customers, customers); save(LS.inventory, inventory); save(LS.shop, shop); save(LS.videos, videos);
       save(LS.alertSettings, alertSettings);
-      $("backup-status").textContent = "استُوردت النسخة بنجاح ✔";
+      $("backup-status").textContent = familyOk
+        ? "استُوردت النسخة بنجاح ✔"
+        : "استُوردت البيانات، لكن تعذّر حفظ بعض الصور على هذا الجوال؛ النسخة الأصلية ما زالت عندك في الملف.";
       setTab("family");
       toast("رجعت بياناتك كلها 🌸");
     };
@@ -2376,7 +2608,7 @@ if (typeof document !== "undefined") {
       e.preventDefault();
       const f = new FormData(e.target);
       shop = { name: String(f.get("name")).trim() || "دار موح", phone: String(f.get("phone") || "").trim() };
-      save(LS.shop, shop);
+      if (!save(LS.shop, shop)) return;
       toast("حُفظت إعدادات محلّك 🏪");
       renderBusiness();
     });
@@ -2384,7 +2616,7 @@ if (typeof document !== "undefined") {
     if (setBtn) setBtn.addEventListener("click", async () => {
       const pin = $("pin-new").value.trim();
       if (!/^\d{4}$/.test(pin)) { toast("الرقم السري يجب أن يكون 4 أرقام.", "warn"); return; }
-      save(LS.pin, await pinHash(pin));
+      if (!save(LS.pin, await pinHash(pin))) return;
       alert("فُعّل القفل 🔒 احفظي رقمك السري جيدًا، فلا يمكن استرجاعه.");
       renderBusiness();
     });
@@ -2392,7 +2624,7 @@ if (typeof document !== "undefined") {
       const pin = prompt("ادخلي رقمك السري الحالي لإلغاء القفل:");
       if (pin === null) return;
       if (await pinHash(pin.trim()) !== load(LS.pin, "")) { toast("الرقم السري غير صحيح.", "warn"); return; }
-      localStorage.removeItem(LS.pin);
+      removeStored(LS.pin);
       toast("أُلغي القفل.");
       renderBusiness();
     });
@@ -2610,14 +2842,14 @@ if (typeof document !== "undefined") {
           const btn = document.createElement("button");
           btn.className = "btn-primary ai-save-recipe";
           btn.textContent = "💾 احفظها في وصفاتي";
-          btn.addEventListener("click", () => {
+          btn.addEventListener("click", async () => {
             if (!aiLastRecipe) return;
             const r = Object.assign({}, aiLastRecipe, {
               id: "family-" + Date.now(), family: true, image: "",
               art: { shape: "flower", bg: "#f9e8e8", main: "#f3d9c8", accent: "#b0526b" }
             });
             familyRecipes.push(r);
-            if (!save(LS.family, familyRecipes)) { familyRecipes.pop(); return; }
+            if (!(await saveFamily(familyRecipes))) { familyRecipes.pop(); return; }
             btn.disabled = true; btn.textContent = "✔ حُفظت في وصفات العائلة";
             toast("حُفظت «" + r.name + "» في وصفاتك 🌸 جرّبيها وعدّليها على ذوقك.");
           });
@@ -2652,15 +2884,15 @@ if (typeof document !== "undefined") {
   $("ai-key-save").addEventListener("click", () => {
     const key = $("ai-key-input").value.trim();
     if (key.length < 10) { toast("المفتاح قصير جدًا، انسخيه كاملًا من Google AI Studio.", "warn"); return; }
-    save(LS_AI_KEY, key);
+    if (!save(LS_AI_KEY, key)) return;
     $("ai-key-input").value = "";
     renderAI();
     toast("حُفظ المفتاح على هذا الجوال فقط 🔒 جرّبي سؤال المساعد الآن.");
   });
   $("ai-key-remove").addEventListener("click", () => {
     if (!confirm("حذف مفتاح الذكاء الاصطناعي من هذا الجوال؟")) return;
-    localStorage.removeItem(LS_AI_KEY);
-    localStorage.removeItem(LS_AI_MODEL);
+    removeStored(LS_AI_KEY);
+    removeStored(LS_AI_MODEL);
     $("ai-messages").innerHTML = "";
     renderAI();
   });
@@ -3022,7 +3254,7 @@ if (typeof document !== "undefined") {
     });
     if (changed) {
       Object.keys(notified).forEach(k => { if (!k.startsWith(todayKey)) delete notified[k]; });
-      save(LS.notified, notified);
+      saveSoon(LS.notified, compactNotified(notified, todayKey, 30));
     }
   }
 
@@ -3176,7 +3408,7 @@ create policy "dar mouh sync update" on public.dar_mouh_sync
       customers, inventory, shop, videos, alertSettings, pantry: pantryHave,
       production: load(LS.production, {}) };
   }
-  function applySyncData(data) {
+  async function applySyncData(data) {
     syncApplying = true;
     try {
       familyRecipes = data.family || []; favorites = data.favorites || [];
@@ -3188,12 +3420,14 @@ create policy "dar mouh sync update" on public.dar_mouh_sync
       if (data.alertSettings)
         alertSettings = Object.assign({}, DEFAULT_ALERT_SETTINGS, data.alertSettings);
       pantryHave = data.pantry || [];
-      save(LS.family, familyRecipes); save(LS.fav, favorites); save(LS.orders, orders);
-      save(LS.costs, costs); save(LS.notes, notes); save(LS.shopping, shopping);
-      save(LS.catalog, catalog); save(LS.customers, customers);
-      save(LS.inventory, inventory); save(LS.shop, shop); save(LS.videos, videos);
-      save(LS.alertSettings, alertSettings); save(LS.pantry, pantryHave);
-      save(LS.production, data.production || {});
+      const bg = { important: false };
+      await saveFamily(familyRecipes, bg);
+      save(LS.fav, favorites, bg); save(LS.orders, orders, bg);
+      save(LS.costs, costs, bg); save(LS.notes, notes, bg); save(LS.shopping, shopping, bg);
+      save(LS.catalog, catalog, bg); save(LS.customers, customers, bg);
+      save(LS.inventory, inventory, bg); save(LS.shop, shop, bg); save(LS.videos, videos, bg);
+      save(LS.alertSettings, alertSettings, bg); save(LS.pantry, pantryHave, bg);
+      save(LS.production, data.production || {}, bg);
     } finally { syncApplying = false; }
     rodCacheKey = "";
     render(); renderReminders();
@@ -3236,7 +3470,7 @@ create policy "dar mouh sync update" on public.dar_mouh_sync
         syncMeta.lastSyncedAt);
       if (decision.action === "download") {
         const bundle = await decryptSyncBundle(remote.payload, syncConfig.secret);
-        applySyncData(bundle.data);
+        await applySyncData(bundle.data);
         syncMeta.lastSyncedAt = bundle.updatedAt;
         syncMeta.localUpdatedAt = bundle.updatedAt;
         save(LS.syncMeta, syncMeta);
@@ -3248,6 +3482,7 @@ create policy "dar mouh sync update" on public.dar_mouh_sync
         return decision;
       }
       if (decision.action === "upload") {
+        await hydrateFamilyPhotos();
         const updatedAt = localUpdatedAt || new Date().toISOString();
         const envelope = await encryptSyncBundle(
           syncBundle(collectSyncData(), updatedAt), syncConfig.secret);
@@ -3330,7 +3565,7 @@ create policy "dar mouh sync update" on public.dar_mouh_sync
         toast("اختاري رمز مزامنة سري فيه 10 حروف ولا أرقام على الأقل 🔐", "warn"); return;
       }
       syncConfig = { projectUrl, anonKey, secret };
-      save(LS.syncConfig, syncConfig);
+      if (!save(LS.syncConfig, syncConfig)) { syncConfig = null; return; }
       if (!syncMeta.localUpdatedAt) syncMeta.localUpdatedAt = new Date().toISOString();
       save(LS.syncMeta, syncMeta);
       renderSyncUI();
@@ -3343,7 +3578,7 @@ create policy "dar mouh sync update" on public.dar_mouh_sync
     if (removeBtn) removeBtn.addEventListener("click", () => {
       if (!confirm("نوقفو المزامنة في هذا الجوال؟ بياناتك المحلية تبقى، والنسخة المشفرة تبقى في السحابة.")) return;
       syncConfig = null;
-      localStorage.removeItem(LS.syncConfig);
+      removeStored(LS.syncConfig);
       setSyncStatus("المزامنة موقوفة في هذا الجوال؛ بياناتك محلية برك.");
       renderSyncUI();
     });
@@ -3356,6 +3591,7 @@ create policy "dar mouh sync update" on public.dar_mouh_sync
   checkPinLock();
   render();
   renderReminders();
+  hydrateFamilyPhotos().catch(() => {});
   if (syncConfig) syncNow(false);
   handleSharedUrl();
 }
