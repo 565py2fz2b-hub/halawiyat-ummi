@@ -13,6 +13,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="حلويات أمي">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -42,6 +45,7 @@
     </div>
   </div>
   <div class="topbar-actions">
+    <button id="font-toggle" class="btn-ghost" title="تكبير الخط" aria-label="تكبير الخط">🔤 خط عادي</button>
     <button id="theme-toggle" class="btn-ghost" title="الوضع الليلي" aria-label="تبديل الوضع الليلي">🌙</button>
     <button id="install-btn" class="btn-ghost hidden" title="تثبيت التطبيق">📲 ثبّتي التطبيق</button>
     <button id="reshow-welcome" class="btn-ghost" title="إعادة عرض رسالة المفاجأة">💌 الرسالة</button>
@@ -54,6 +58,7 @@
     <button id="add-recipe-btn" class="btn-primary hero-add">➕ أضيفي وصفتك يا أمي</button>
     <p class="hero-hint">وصفاتك أنت هي الكنز 🌸 صوّريها، اكتبيها أو امليها بصوتك، واحفظيها هنا.</p>
     <div id="reminders" class="reminders"></div>
+    <div id="recent-viewed" class="recent-viewed hidden"></div>
     <div class="shortcuts" aria-label="اختصارات سريعة">
       <button data-shortcut="orders"><span>📦</span>طلب جديد</button>
       <button data-shortcut="wizard"><span>➕</span>وصفتي</button>
@@ -66,9 +71,12 @@
     </div>
   </section>
 
-  <div class="search-row">
-    <input id="search" type="search" placeholder="🔍 ابحثي عن وصفة… مقروط، كنافة، كوكيز" aria-label="بحث عن وصفة">
-    <button id="search-mic" class="mic-btn hidden" title="ابحثي بصوتك" aria-label="بحث صوتي">🎤</button>
+  <div class="search-wrap">
+    <div class="search-row">
+      <input id="search" type="search" placeholder="🔍 ابحثي عن وصفة… مقروط، كنافة، كوكيز" aria-label="بحث عن وصفة" autocomplete="off">
+      <button id="search-mic" class="mic-btn hidden" title="ابحثي بصوتك" aria-label="بحث صوتي">🎤</button>
+    </div>
+    <div id="search-suggestions" class="search-suggestions hidden" role="listbox" aria-label="اقتراحات البحث"></div>
   </div>
 
   <div class="filters" id="filters" aria-label="فلاتر الوصفات">
@@ -116,7 +124,12 @@
     <button data-tab="more" class="tab">⚙️ المزيد</button>
   </nav>
 
-  <section id="grid" class="grid" aria-live="polite"></section>
+  <section id="grid" class="grid" aria-live="polite">
+    <div class="card skeleton" aria-hidden="true"><div class="sk-art"></div><div class="sk-line w70"></div><div class="sk-line"></div><div class="sk-line w50"></div></div>
+    <div class="card skeleton" aria-hidden="true"><div class="sk-art"></div><div class="sk-line w70"></div><div class="sk-line"></div><div class="sk-line w50"></div></div>
+    <div class="card skeleton" aria-hidden="true"><div class="sk-art"></div><div class="sk-line w70"></div><div class="sk-line"></div><div class="sk-line w50"></div></div>
+    <div class="card skeleton" aria-hidden="true"><div class="sk-art"></div><div class="sk-line w70"></div><div class="sk-line"></div><div class="sk-line w50"></div></div>
+  </section>
   <p id="empty" class="empty hidden"></p>
 
   <!-- قائمة التسوق -->
@@ -124,7 +137,11 @@
     <h2>🛒 قائمة التسوق</h2>
     <p class="hint">علّمي على ما اشتريتِه، واحذفي ما لا تحتاجينه.</p>
     <ul id="shopping-list" class="shopping-list"></ul>
-    <p id="shopping-empty" class="empty hidden">القائمة فارغة 🌸<br>افتحي أي وصفة واضغطي «أضيفي المكونات لقائمة التسوق».</p>
+    <div id="shopping-empty" class="empty-box hidden">
+      <div class="empty-icon">🛒</div>
+      <p>القائمة فارغة 🌸<br>افتحي أي وصفة واضغطي «أضيفي المكونات لقائمة التسوق».</p>
+      <button class="btn-primary" data-goto="dz">شوفي الوصفات 🧁</button>
+    </div>
     <div class="panel-actions">
       <button id="shopping-clear-done" class="btn-soft">مسح المشترى ✔</button>
       <button id="shopping-clear-all" class="btn-soft danger">مسح الكل 🗑</button>
@@ -166,7 +183,11 @@
       <button type="submit" class="btn-primary big">حفظ الطلب 💾</button>
     </form>
     <div id="orders-list"></div>
-    <p id="orders-empty" class="empty hidden">لا توجد طلبات بعد 🌸<br>أول زبونة قادمة بإذن الله، سجّلي طلبها هنا.</p>
+    <div id="orders-empty" class="empty-box hidden">
+      <div class="empty-icon">📦</div>
+      <p>لا توجد طلبات بعد 🌸<br>أول زبونة قادمة بإذن الله، سجّلي طلبها في النموذج فوق.</p>
+      <button class="btn-primary" data-focus-order>➕ سجّلي أول طلب</button>
+    </div>
   </section>
   <!-- أسرار الشيف -->
   <section id="secrets-view" class="panel hidden">
@@ -263,7 +284,11 @@
       </select>
     </div>
     <div id="videos-list" class="videos-grid"></div>
-    <p id="videos-empty" class="empty hidden">لا فيديوهات محفوظة بعد 🎬<br>الصقي أول رابط فوق.</p>
+    <div id="videos-empty" class="empty-box hidden">
+      <div class="empty-icon">🎬</div>
+      <p>لا فيديوهات محفوظة بعد 🎬<br>الصقي أول رابط فوق واحفظيه هنا.</p>
+      <button class="btn-primary" data-focus-video>الصقي رابط فيديو</button>
+    </div>
   </section>
 
   <!-- مساعد الشيف الذكي -->
@@ -327,8 +352,19 @@
       <p class="hint" id="backup-status"></p>
     </div>
     <div class="more-block">
-      <h3>🌙 المظهر</h3>
+      <h3>🌙 المظهر وحجم الخط</h3>
       <button id="theme-toggle-2" class="btn-soft">تبديل الوضع الليلي 🌙</button>
+      <p class="hint">حجم الخط في التطبيق كامل:</p>
+      <div class="font-levels" role="group" aria-label="حجم الخط">
+        <button class="btn-soft" data-font-level="0">🔤 عادي</button>
+        <button class="btn-soft" data-font-level="1">🔤 كبير</button>
+        <button class="btn-soft" data-font-level="2">🔤 أكبر</button>
+      </div>
+    </div>
+    <div class="more-block">
+      <h3>🧭 الجولة التعريفية</h3>
+      <p class="hint">جولة قصيرة بالدارجة تعرّفك على أقسام التطبيق.</p>
+      <button id="tour-replay" class="btn-soft">شوفي الجولة من جديد 🧭</button>
     </div>
   </section>
 </main>
@@ -387,6 +423,15 @@
       class="pin-entry" placeholder="••••" aria-label="الرقم السري">
     <p class="hint" id="pin-error" style="color:#b03a2e"></p>
     <button id="pin-unlock" class="btn-primary big">افتحي 🔓</button>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<!-- جولة تعريفية قصيرة -->
+<div id="tour" class="welcome tour hidden" role="dialog" aria-label="جولة تعريفية">
+  <div class="welcome-card tour-card">
+    <div id="tour-content"></div>
   </div>
 </div>
 

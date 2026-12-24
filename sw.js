@@ -1,5 +1,5 @@
 // خدمة العمل دون إنترنت — حلويات أمي
-const CACHE = "halawiyat-ummi-v3";
+const CACHE = "halawiyat-ummi-v4";
 const ASSETS = [
   "./",
   "index.html",
@@ -57,12 +57,28 @@ self.addEventListener("activate", e => {
 });
 self.addEventListener("fetch", e => {
   if (e.request.method !== "GET") return;
-  e.respondWith(
-    caches.match(e.request, { ignoreSearch: true }).then(hit => hit || fetch(e.request).then(res => {
-      const copy = res.clone();
-      if (res.ok && new URL(e.request.url).origin === location.origin)
-        caches.open(CACHE).then(c => c.put(e.request, copy));
-      return res;
-    }).catch(() => caches.match("index.html")))
-  );
+  const url = new URL(e.request.url);
+  const isFont = url.hostname === "fonts.googleapis.com" || url.hostname === "fonts.gstatic.com";
+  // الكود والصفحة: الشبكة أولًا حتى تصل التحديثات، والكاش بديل دون إنترنت.
+  // الصور والخطوط: الكاش أولًا للسرعة.
+  const networkFirst = e.request.mode === "navigate" ||
+    ["document", "script", "style"].includes(e.request.destination);
+  const putInCache = res => {
+    const copy = res.clone();
+    if (res.ok && (url.origin === location.origin || isFont))
+      caches.open(CACHE).then(c => c.put(e.request, copy));
+    return res;
+  };
+  if (networkFirst) {
+    e.respondWith(
+      fetch(e.request).then(putInCache)
+        .catch(() => caches.match(e.request, { ignoreSearch: true })
+          .then(hit => hit || caches.match("index.html")))
+    );
+  } else {
+    e.respondWith(
+      caches.match(e.request, { ignoreSearch: true }).then(hit => hit ||
+        fetch(e.request).then(putInCache).catch(() => caches.match("index.html")))
+    );
+  }
 });
